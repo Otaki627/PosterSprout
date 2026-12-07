@@ -36,8 +36,8 @@ SECONDS = 60
 WARMUP_FRAMES = 32
 VIDEO_RES = (1528, 2160)        # same 1:sqrt(2) portrait as the poster camera
 PREVIEW_RES = (764, 1080)
-VIDEO_DIR = "C:/Users/Otaki445/Desktop/Poster/Video"
-PREVIEW_DIR = "C:/Users/Otaki445/Desktop/Poster/Video/Preview"
+VIDEO_DIR = os.path.expanduser("~/Desktop/Poster/Video").replace("\\", "/")
+PREVIEW_DIR = VIDEO_DIR + "/Preview"
 
 GLOBE_LABEL = "SM_EarthRound_Mic"
 CAMERA_LABEL = "CineCameraActor"

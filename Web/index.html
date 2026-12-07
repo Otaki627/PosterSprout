@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>タイトル</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+  <link rel="preload" as="image" href="assets_web/loading_globe.webp">
+</head>
+<body>
+  <!-- 3D の画面（ページの後ろにずっと固定） -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div id="loading" role="status">
+    <!-- 読み込み中は 真っ白な画面の中央で 地球が回る（assets_web/loading_globe.webp を tools/make_loading_globe.py で作成） -->
+    <div class="globe-spin" aria-hidden="true"></div>
+    <p class="sr-only">読み込み中…</p>
+  </div>
+
+  <!-- 手前の文章（仮の文章。あとで差し替え） -->
+  <main id="content">
+    <section class="hero">
+      <h1>タイトル</h1>
+      <p class="lead">仮の文章です。仮の文章です。</p>
+      <p class="hint">↓ スクロール</p>
+    </section>
+
+    <section class="card">
+      <h2>タイトル</h2>
+      <p>仮の文章です。仮の文章です。仮の文章です。仮の文章です。</p>
+      <p>仮の文章です。仮の文章です。仮の文章です。</p>
+    </section>
+
+    <div class="spacer"></div>
+
+    <section class="card">
+      <h2>タイトル</h2>
+      <p>仮の文章です。仮の文章です。仮の文章です。仮の文章です。仮の文章です。</p>
+    </section>
+
+    <div class="spacer"></div>
+
+    <section class="card">
+      <h2>タイトル</h2>
+      <p>仮の文章です。仮の文章です。仮の文章です。</p>
+      <p><a href="#top" id="to-top">いちばん上へ戻る</a></p>
+    </section>
+
+    <div class="spacer"></div>
+  </main>
+
+  <div id="debug" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,3659 @@
+{
+ "actors": [
+  {
+   "name": "StaticMeshActor_1",
+   "label": "Plane2",
+   "class": "StaticMeshActor",
+   "loc": [
+    3500.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "DirectionalLight_1",
+   "label": "DirectionalLight",
+   "class": "DirectionalLight",
+   "loc": [
+    150.0,
+    680.0,
+    1440.0
+   ]
+  },
+  {
+   "name": "CineCameraActor_0",
+   "label": "CineCameraActor",
+   "class": "CineCameraActor",
+   "loc": [
+    -775.411468325065,
+    70.94287968309618,
+    719.2447961831947
+   ]
+  },
+  {
+   "name": "StaticMeshActor_166",
+   "label": "SM_Dia_Actinoptychus",
+   "class": "StaticMeshActor",
+   "loc": [
+    -90.0,
+    30.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_169",
+   "label": "SM_Dia_ArrowCurved",
+   "class": "StaticMeshActor",
+   "loc": [
+    640.0,
+    -190.0,
+    530.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_172",
+   "label": "SM_Dia_BacillariaStack",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    320.0,
+    300.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_176",
+   "label": "SM_Dia_CymbellaCrescent",
+   "class": "StaticMeshActor",
+   "loc": [
+    -50.0,
+    210.0,
+    330.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_186",
+   "label": "SM_Dia_NeedleLong",
+   "class": "StaticMeshActor",
+   "loc": [
+    -80.0,
+    60.0,
+    250.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_187",
+   "label": "SM_Dia_PentagonStar",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -80.0,
+    420.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_188",
+   "label": "SM_Dia_PleurosigmaS",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    70.0,
+    760.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_189",
+   "label": "SM_Dia_ShardPair",
+   "class": "StaticMeshActor",
+   "loc": [
+    230.0,
+    -210.0,
+    440.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_190",
+   "label": "SM_Dia_SmallDiscCluster",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -20.0,
+    510.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_193",
+   "label": "SM_Dia_TabellariaZigzag",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -170.0,
+    610.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_196",
+   "label": "SM_Mic_Acantharian",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    280.0,
+    270.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_198",
+   "label": "SM_Mic_AmphipodCurled",
+   "class": "StaticMeshActor",
+   "loc": [
+    -190.0,
+    -140.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_200",
+   "label": "SM_Mic_BeadChain",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -40.0,
+    700.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_209",
+   "label": "SM_Mic_CombJelly",
+   "class": "StaticMeshActor",
+   "loc": [
+    60.0,
+    -260.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_211",
+   "label": "SM_Mic_CopepodBlue",
+   "class": "StaticMeshActor",
+   "loc": [
+    -210.0,
+    -60.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_214",
+   "label": "SM_Mic_CrabZoea",
+   "class": "StaticMeshActor",
+   "loc": [
+    -200.0,
+    -170.0,
+    340.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_219",
+   "label": "SM_Mic_DiatomDisc",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    10.0,
+    620.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_221",
+   "label": "SM_Mic_DiatomStarColony",
+   "class": "StaticMeshActor",
+   "loc": [
+    160.0,
+    -90.0,
+    420.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_222",
+   "label": "SM_Mic_Doliolid",
+   "class": "StaticMeshActor",
+   "loc": [
+    600.0,
+    -250.0,
+    320.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_227",
+   "label": "SM_Mic_Euglena",
+   "class": "StaticMeshActor",
+   "loc": [
+    10.0,
+    210.0,
+    350.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_239",
+   "label": "SM_Mic_JellyBellBlue",
+   "class": "StaticMeshActor",
+   "loc": [
+    226.0,
+    -390.0,
+    320.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_240",
+   "label": "SM_Mic_JellyLantern",
+   "class": "StaticMeshActor",
+   "loc": [
+    90.0,
+    210.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_241",
+   "label": "SM_Mic_JellyPinkCap",
+   "class": "StaticMeshActor",
+   "loc": [
+    -50.0,
+    -120.0,
+    280.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_244",
+   "label": "SM_Mic_MysidGold",
+   "class": "StaticMeshActor",
+   "loc": [
+    220.0,
+    60.0,
+    300.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_251",
+   "label": "SM_Mic_Paramecium",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    10.0,
+    450.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_253",
+   "label": "SM_Mic_PhronimaBarrel",
+   "class": "StaticMeshActor",
+   "loc": [
+    150.0,
+    100.0,
+    320.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_256",
+   "label": "SM_Mic_PinkHaloJelly",
+   "class": "StaticMeshActor",
+   "loc": [
+    170.0,
+    -80.0,
+    270.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_257",
+   "label": "SM_Mic_Pluteus",
+   "class": "StaticMeshActor",
+   "loc": [
+    120.0,
+    -220.0,
+    285.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_261",
+   "label": "SM_Mic_RedAnemoneCell",
+   "class": "StaticMeshActor",
+   "loc": [
+    530.0,
+    -230.0,
+    270.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_270",
+   "label": "SM_Mic_Siphonophore",
+   "class": "StaticMeshActor",
+   "loc": [
+    140.0,
+    10.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_275",
+   "label": "SM_Mic_SunOrb",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -370.0,
+    330.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_281",
+   "label": "SM_Mic_Trochophore",
+   "class": "StaticMeshActor",
+   "loc": [
+    -30.0,
+    -40.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_284",
+   "label": "SM_Mic_Vorticella",
+   "class": "StaticMeshActor",
+   "loc": [
+    450.0,
+    -50.0,
+    300.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_289",
+   "label": "SM_Ngt_BlueShark",
+   "class": "StaticMeshActor",
+   "loc": [
+    370.0,
+    0.0,
+    280.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_291",
+   "label": "SM_Ngt_DarkConeTree",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -340.0,
+    390.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_294",
+   "label": "SM_Ngt_GlowBowlLamp",
+   "class": "StaticMeshActor",
+   "loc": [
+    40.0,
+    -290.0,
+    350.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_297",
+   "label": "SM_Ngt_GreenSpiderCrab",
+   "class": "StaticMeshActor",
+   "loc": [
+    10.0,
+    130.0,
+    280.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_299",
+   "label": "SM_Ngt_OrangeBear",
+   "class": "StaticMeshActor",
+   "loc": [
+    140.0,
+    180.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_305",
+   "label": "SM_Ngt_RedWeed",
+   "class": "StaticMeshActor",
+   "loc": [
+    250.0,
+    -80.0,
+    360.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_7",
+   "label": "Plane8",
+   "class": "StaticMeshActor",
+   "loc": [
+    290.0,
+    -160.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_9",
+   "label": "SM_EarthRound_Mic",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    170.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_12",
+   "label": "SM_GeidaiKun_Mic",
+   "class": "StaticMeshActor",
+   "loc": [
+    600.0,
+    -200.0,
+    460.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_14",
+   "label": "SM_GrassClump4_Mic",
+   "class": "StaticMeshActor",
+   "loc": [
+    30.0,
+    10.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_20",
+   "label": "SM_GrassStrip_Mic_len5",
+   "class": "StaticMeshActor",
+   "loc": [
+    40.0,
+    -150.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_22",
+   "label": "SM_GrassStrip_Mic_len3",
+   "class": "StaticMeshActor",
+   "loc": [
+    30.0,
+    -20.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_24",
+   "label": "SM_GrassStrip_Mic_len4",
+   "class": "StaticMeshActor",
+   "loc": [
+    60.0,
+    0.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_26",
+   "label": "SM_GrassStrip_Mic_len6",
+   "class": "StaticMeshActor",
+   "loc": [
+    20.0,
+    -190.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_28",
+   "label": "SM_GrassStrip_Mic_len7",
+   "class": "StaticMeshActor",
+   "loc": [
+    30.0,
+    -170.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_30",
+   "label": "SM_GrassStrip_Mic_len8",
+   "class": "StaticMeshActor",
+   "loc": [
+    6.041965828104367,
+    -162.03164703768596,
+    290.0000003447512
+   ]
+  },
+  {
+   "name": "StaticMeshActor_31",
+   "label": "SM_GrassStrip_Mic_len9",
+   "class": "StaticMeshActor",
+   "loc": [
+    66.041966,
+    17.96835299999998,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_32",
+   "label": "SM_GrassClump4_Mic2",
+   "class": "StaticMeshActor",
+   "loc": [
+    -30.0,
+    -80.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_33",
+   "label": "SM_GrassClump4_Mic3",
+   "class": "StaticMeshActor",
+   "loc": [
+    110.0,
+    -330.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_41",
+   "label": "SM_GrassClump4_Mic4",
+   "class": "StaticMeshActor",
+   "loc": [
+    130.0,
+    -320.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_44",
+   "label": "SM_GrassStrip_Mic_len10",
+   "class": "StaticMeshActor",
+   "loc": [
+    220.0,
+    150.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_47",
+   "label": "SM_GrassStrip_Mic_len11",
+   "class": "StaticMeshActor",
+   "loc": [
+    190.0,
+    130.0,
+    310.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_48",
+   "label": "SM_GrassStrip_Mic_len12",
+   "class": "StaticMeshActor",
+   "loc": [
+    250.0,
+    240.0,
+    310.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_49",
+   "label": "SM_GrassStrip_Mic_len13",
+   "class": "StaticMeshActor",
+   "loc": [
+    346.041966,
+    -182.031647,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_50",
+   "label": "SM_GrassStrip_Mic_len14",
+   "class": "StaticMeshActor",
+   "loc": [
+    336.041966,
+    -172.031647,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_51",
+   "label": "SM_GrassStrip_Mic_len15",
+   "class": "StaticMeshActor",
+   "loc": [
+    356.041966,
+    -152.031647,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_52",
+   "label": "SM_GrassStrip_Mic_len16",
+   "class": "StaticMeshActor",
+   "loc": [
+    110.0,
+    -350.0,
+    290.0
+   ]
+  },
+  {
+   "name": "PointLight_0",
+   "label": "PointLight",
+   "class": "PointLight",
+   "loc": [
+    130.0,
+    80.0,
+    550.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_5",
+   "label": "SM_Dia_FlowerDiatom",
+   "class": "StaticMeshActor",
+   "loc": [
+    90.0,
+    90.0,
+    180.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_66",
+   "label": "SM_StemLeafy_Mic",
+   "class": "StaticMeshActor",
+   "loc": [
+    40.0,
+    -130.0,
+    290.0
+   ]
+  },
+  {
+   "name": "StaticMeshActor_67",
+   "label": "SM_GrassClump4_Mic5",
+   "class": "StaticMeshActor",
+   "loc": [
+    0.0,
+    -110.0,
+    290.0
+   ]
+  }
+ ],
+ "models": [
+  {
+   "name": "SM_Dia_Actinoptychus",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.12055587768554688,
+    -0.0036640167236328125,
+    49.27941165398806
+   ],
+   "bounds_extent": [
+    52.00943374633789,
+    31.90021514892578,
+    49.29549374151975
+   ],
+   "tris": 7078
+  },
+  {
+   "name": "SM_Dia_AmphoraLens",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.027141571044921875,
+    -0.03957176208496094,
+    31.154704984277487
+   ],
+   "bounds_extent": [
+    52.67340850830078,
+    12.885892868041992,
+    31.225696627050638
+   ],
+   "tris": 6538
+  },
+  {
+   "name": "SM_Dia_Arachnoidiscus",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.005645751953125,
+    0.006817817687988281,
+    58.629109292291105
+   ],
+   "bounds_extent": [
+    61.638763427734375,
+    25.170096397399902,
+    58.65040120575577
+   ],
+   "tris": 9470
+  },
+  {
+   "name": "SM_Dia_ArrowCurved",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.006500244140625,
+    0.016352176666259766,
+    47.28932422026992
+   ],
+   "bounds_extent": [
+    68.56884002685547,
+    8.990967273712158,
+    47.383245054632425
+   ],
+   "tris": 5266
+  },
+  {
+   "name": "SM_Dia_Asterolampra",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.022857666015625,
+    -0.06454086303710938,
+    45.56076952069998
+   ],
+   "bounds_extent": [
+    47.901519775390625,
+    25.087251663208008,
+    45.71790937334299
+   ],
+   "tris": 7812
+  },
+  {
+   "name": "SM_Dia_AuliscusDisc",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.052150726318359375,
+    0.07370471954345703,
+    47.84832841902971
+   ],
+   "bounds_extent": [
+    51.9283332824707,
+    26.5286283493042,
+    47.737830333411694
+   ],
+   "tris": 7866
+  },
+  {
+   "name": "SM_Dia_BacillariaStack",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.031711578369140625,
+    -0.08403205871582031,
+    57.9706128872931
+   ],
+   "bounds_extent": [
+    78.7030143737793,
+    19.308298110961914,
+    58.05557119473815
+   ],
+   "tris": 7380
+  },
+  {
+   "name": "SM_Dia_BiddulphiaBowtie",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.00942230224609375,
+    -0.060294151306152344,
+    50.039482183754444
+   ],
+   "bounds_extent": [
+    64.51937103271484,
+    23.1669340133667,
+    49.89936821907759
+   ],
+   "tris": 5960
+  },
+  {
+   "name": "SM_Dia_CampylodiscusSaddle",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.031019210815429688,
+    -0.021762847900390625,
+    47.87596935406327
+   ],
+   "bounds_extent": [
+    49.55849647521973,
+    34.380393981933594,
+    47.83304553851485
+   ],
+   "tris": 7384
+  },
+  {
+   "name": "SM_Dia_CoscinodiscusIrid",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.09796905517578125,
+    -0.03437519073486328,
+    48.34719423484057
+   ],
+   "bounds_extent": [
+    51.810089111328125,
+    24.727023124694824,
+    48.32884641457349
+   ],
+   "tris": 6758
+  },
+  {
+   "name": "SM_Dia_CymbellaCrescent",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.002368927001953125,
+    0.014232635498046875,
+    33.23067203164101
+   ],
+   "bounds_extent": [
+    66.76651382446289,
+    21.0249080657959,
+    33.0720394551754
+   ],
+   "tris": 6558
+  },
+  {
+   "name": "SM_Dia_DiamondRhomb",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.04437446594238281,
+    0.005252361297607422,
+    41.19335942529142
+   ],
+   "bounds_extent": [
+    61.038530349731445,
+    14.964681148529053,
+    41.23917383886874
+   ],
+   "tris": 6566
+  },
+  {
+   "name": "SM_Dia_DottedSquare",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.013364791870117188,
+    0.02263164520263672,
+    37.43599665351212
+   ],
+   "bounds_extent": [
+    40.57901573181152,
+    12.292882919311523,
+    37.45971715264022
+   ],
+   "tris": 6382
+  },
+  {
+   "name": "SM_Dia_EyeDisc",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.013034820556640625,
+    0.02343273162841797,
+    41.270296793431044
+   ],
+   "bounds_extent": [
+    48.20125961303711,
+    23.42784023284912,
+    41.3273213095963
+   ],
+   "tris": 7108
+  },
+  {
+   "name": "SM_Dia_FlowerDiatom",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0076389312744140625,
+    -0.005024909973144531,
+    39.63716917484999
+   ],
+   "bounds_extent": [
+    43.776018142700195,
+    19.100781440734863,
+    39.80886048823595
+   ],
+   "tris": 5886
+  },
+  {
+   "name": "SM_Dia_FragilariaRibbon",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.14211082458496094,
+    0.03021526336669922,
+    51.87527762167156
+   ],
+   "bounds_extent": [
+    53.93597221374512,
+    15.45535659790039,
+    51.819508450105786
+   ],
+   "tris": 7134
+  },
+  {
+   "name": "SM_Dia_GirdleBox",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.03493690490722656,
+    -0.054327964782714844,
+    31.20811818819493
+   ],
+   "bounds_extent": [
+    48.47150993347168,
+    16.498406410217285,
+    31.220768225379288
+   ],
+   "tris": 5472
+  },
+  {
+   "name": "SM_Dia_GomphonemaClub",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.04245948791503906,
+    0.014383316040039062,
+    72.22121844254434
+   ],
+   "bounds_extent": [
+    33.40139961242676,
+    20.526762008666992,
+    72.24933209456503
+   ],
+   "tris": 6420
+  },
+  {
+   "name": "SM_Dia_LicmophoraFan",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0355377197265625,
+    -0.028802871704101562,
+    82.46047188714147
+   ],
+   "bounds_extent": [
+    74.15755462646484,
+    16.19632911682129,
+    82.35327933356166
+   ],
+   "tris": 10368
+  },
+  {
+   "name": "SM_Dia_NaviculaBoat",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.041469573974609375,
+    0.03423595428466797,
+    27.972494181245565
+   ],
+   "bounds_extent": [
+    72.54863357543945,
+    22.007472038269043,
+    28.05835909023881
+   ],
+   "tris": 6920
+  },
+  {
+   "name": "SM_Dia_NeedleLong",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.042842864990234375,
+    0.015512943267822266,
+    39.210944663733244
+   ],
+   "bounds_extent": [
+    90.19431686401367,
+    12.408183574676514,
+    39.309380043298006
+   ],
+   "tris": 5790
+  },
+  {
+   "name": "SM_Dia_PentagonStar",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.013523101806640625,
+    -0.023838043212890625,
+    40.0465681895148
+   ],
+   "bounds_extent": [
+    35.70939254760742,
+    22.68504524230957,
+    40.054300035582855
+   ],
+   "tris": 5038
+  },
+  {
+   "name": "SM_Dia_PleurosigmaS",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.0346527099609375,
+    0.053955078125,
+    53.464310970157385
+   ],
+   "bounds_extent": [
+    78.60707092285156,
+    20.41937255859375,
+    53.53591028228402
+   ],
+   "tris": 7046
+  },
+  {
+   "name": "SM_Dia_ShardPair",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.0628662109375,
+    0.04126119613647461,
+    65.6384026708547
+   ],
+   "bounds_extent": [
+    43.92071533203125,
+    14.319033145904541,
+    65.64611271000467
+   ],
+   "tris": 7770
+  },
+  {
+   "name": "SM_Dia_SmallDiscCluster",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.003864288330078125,
+    -0.02247142791748047,
+    50.214726571924984
+   ],
+   "bounds_extent": [
+    55.55644989013672,
+    22.645819664001465,
+    50.1994045926258
+   ],
+   "tris": 9362
+  },
+  {
+   "name": "SM_Dia_SpindleIrid",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.04135608673095703,
+    -0.0027260780334472656,
+    82.08613096177578
+   ],
+   "bounds_extent": [
+    26.17628002166748,
+    12.860973834991455,
+    82.16385377943516
+   ],
+   "tris": 5742
+  },
+  {
+   "name": "SM_Dia_SurirellaOval",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.013223648071289062,
+    0.058091163635253906,
+    71.20954545587301
+   ],
+   "bounds_extent": [
+    54.680715560913086,
+    17.977503776550293,
+    71.30897871404886
+   ],
+   "tris": 9028
+  },
+  {
+   "name": "SM_Dia_TabellariaZigzag",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0032196044921875,
+    0.13197708129882812,
+    40.700476095080376
+   ],
+   "bounds_extent": [
+    72.71312713623047,
+    17.275718688964844,
+    40.76297910511494
+   ],
+   "tris": 6838
+  },
+  {
+   "name": "SM_Dia_Triangle",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.01556396484375,
+    0.014710426330566406,
+    49.589829893782735
+   ],
+   "bounds_extent": [
+    51.184112548828125,
+    21.068058967590332,
+    49.64642193727195
+   ],
+   "tris": 5994
+  },
+  {
+   "name": "SM_Dia_TriceratiumStar",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.002071380615234375,
+    -0.019356727600097656,
+    50.39929772820324
+   ],
+   "bounds_extent": [
+    57.235565185546875,
+    23.90449810028076,
+    50.37410925421864
+   ],
+   "tris": 6172
+  },
+  {
+   "name": "SM_Mic_Acantharian",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.040279388427734375,
+    0.12329292297363281,
+    73.26274554478005
+   ],
+   "bounds_extent": [
+    68.62977981567383,
+    34.73981285095215,
+    73.25451214564964
+   ],
+   "tris": 7196
+  },
+  {
+   "name": "SM_Mic_AmoebaPink",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.07992172241210938,
+    0.03934526443481445,
+    70.09067786997184
+   ],
+   "bounds_extent": [
+    63.881019592285156,
+    15.129086971282959,
+    70.10452781850472
+   ],
+   "tris": 5090
+  },
+  {
+   "name": "SM_Mic_AmphipodCurled",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.044628143310546875,
+    0.1140432357788086,
+    46.69672400504351
+   ],
+   "bounds_extent": [
+    68.03061294555664,
+    26.32804775238037,
+    46.59658043831587
+   ],
+   "tris": 7002
+  },
+  {
+   "name": "SM_Mic_ArrowWorm",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.01047515869140625,
+    -0.0216217041015625,
+    40.8677361542359
+   ],
+   "bounds_extent": [
+    90.69025421142578,
+    23.211647033691406,
+    40.88624638970941
+   ],
+   "tris": 7698
+  },
+  {
+   "name": "SM_Mic_BeadChain",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.015659332275390625,
+    0.031223773956298828,
+    46.826103661209345
+   ],
+   "bounds_extent": [
+    77.02820205688477,
+    14.39129114151001,
+    46.89714005216956
+   ],
+   "tris": 5516
+  },
+  {
+   "name": "SM_Mic_Bipinnaria",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.03733634948730469,
+    0.02199268341064453,
+    56.63672310113907
+   ],
+   "bounds_extent": [
+    51.53151893615723,
+    20.17122173309326,
+    56.812762677669525
+   ],
+   "tris": 6228
+  },
+  {
+   "name": "SM_Mic_BlackSporeCluster",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.0485687255859375,
+    0.04581642150878906,
+    58.07040323317051
+   ],
+   "bounds_extent": [
+    76.3474349975586,
+    28.95957374572754,
+    58.29892812669277
+   ],
+   "tris": 7976
+  },
+  {
+   "name": "SM_Mic_BluePompom",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.018445968627929688,
+    -0.003231048583984375,
+    67.75418482720852
+   ],
+   "bounds_extent": [
+    42.01779365539551,
+    36.788265228271484,
+    67.59907139837742
+   ],
+   "tris": 9458
+  },
+  {
+   "name": "SM_Mic_BlueTentacleTuft",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.012615203857421875,
+    0.043994903564453125,
+    68.79596321284771
+   ],
+   "bounds_extent": [
+    59.26214599609375,
+    34.67800521850586,
+    68.59441764652729
+   ],
+   "tris": 7446
+  },
+  {
+   "name": "SM_Mic_BristleWorm",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.13469314575195312,
+    0.44537830352783203,
+    56.76799041032791
+   ],
+   "bounds_extent": [
+    83.16424942016602,
+    19.543679237365723,
+    57.96048706769943
+   ],
+   "tris": 8606
+  },
+  {
+   "name": "SM_Mic_Ceratium",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.00019073486328125,
+    -1.33514404296875e-05,
+    73.01880137622356
+   ],
+   "bounds_extent": [
+    72.31311798095703,
+    36.89814567565918,
+    72.52422840893269
+   ],
+   "tris": 4874
+  },
+  {
+   "name": "SM_Mic_ChrysanthemumDisc",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.001499176025390625,
+    -0.09485530853271484,
+    68.07395930588245
+   ],
+   "bounds_extent": [
+    67.07490158081055,
+    27.398293495178223,
+    68.03492741286755
+   ],
+   "tris": 6786
+  },
+  {
+   "name": "SM_Mic_Coccolith",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.03258705139160156,
+    0.03369140625,
+    54.18222438916564
+   ],
+   "bounds_extent": [
+    47.2114315032959,
+    41.81679153442383,
+    54.22574222460389
+   ],
+   "tris": 6110
+  },
+  {
+   "name": "SM_Mic_CombJelly",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.017641067504882812,
+    -0.0063934326171875,
+    83.66480854060501
+   ],
+   "bounds_extent": [
+    56.15941047668457,
+    39.67191696166992,
+    83.68081829044968
+   ],
+   "tris": 8356
+  },
+  {
+   "name": "SM_Mic_CometTadpole",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.034122467041015625,
+    -0.01983928680419922,
+    51.546834118664265
+   ],
+   "bounds_extent": [
+    76.85388565063477,
+    28.325451850891113,
+    51.669710986316204
+   ],
+   "tris": 5558
+  },
+  {
+   "name": "SM_Mic_CopepodBlue",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.02362823486328125,
+    -0.01691722869873047,
+    79.73619070992042
+   ],
+   "bounds_extent": [
+    70.76604461669922,
+    18.530760765075684,
+    79.73619088187645
+   ],
+   "tris": 5396
+  },
+  {
+   "name": "SM_Mic_CopepodOrange",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.06759262084960938,
+    -0.03974437713623047,
+    71.16400101318138
+   ],
+   "bounds_extent": [
+    74.6140251159668,
+    21.211220741271973,
+    71.16400191650612
+   ],
+   "tris": 6614
+  },
+  {
+   "name": "SM_Mic_CrabMegalopa",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.00019073486328125,
+    -8.58306884765625e-06,
+    55.69199373542898
+   ],
+   "bounds_extent": [
+    67.8476333618164,
+    25.625597953796387,
+    55.69199369132884
+   ],
+   "tris": 6092
+  },
+  {
+   "name": "SM_Mic_CrabZoea",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.017873764038085938,
+    -0.10498428344726562,
+    84.29400020185858
+   ],
+   "bounds_extent": [
+    42.004228591918945,
+    32.17620086669922,
+    84.3119263118133
+   ],
+   "tris": 5624
+  },
+  {
+   "name": "SM_Mic_Cyphonautes",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.12894058227539062,
+    0.037139892578125,
+    61.8909205943346
+   ],
+   "bounds_extent": [
+    61.867835998535156,
+    18.52558135986328,
+    61.98868755996227
+   ],
+   "tris": 6004
+  },
+  {
+   "name": "SM_Mic_Cypris",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.29117584228515625,
+    -0.06827640533447266,
+    48.817271411418915
+   ],
+   "bounds_extent": [
+    74.3724594116211,
+    22.624228477478027,
+    47.21322327852249
+   ],
+   "tris": 7184
+  },
+  {
+   "name": "SM_Mic_DiatomChain",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.215240478515625,
+    0.03476142883300781,
+    35.2813902720809
+   ],
+   "bounds_extent": [
+    79.93211364746094,
+    27.678813934326172,
+    35.44662181288004
+   ],
+   "tris": 5654
+  },
+  {
+   "name": "SM_Mic_DiatomDisc",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.033779144287109375,
+    0.07727622985839844,
+    43.52231068909168
+   ],
+   "bounds_extent": [
+    46.6826057434082,
+    31.970170974731445,
+    43.64098124206066
+   ],
+   "tris": 8742
+  },
+  {
+   "name": "SM_Mic_DiatomPennate",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.09696197509765625,
+    -0.045684814453125,
+    58.92719828337431
+   ],
+   "bounds_extent": [
+    80.04316711425781,
+    27.019140243530273,
+    59.133424885571
+   ],
+   "tris": 9202
+  },
+  {
+   "name": "SM_Mic_DiatomStarColony",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.01007843017578125,
+    0.14279651641845703,
+    80.70466088876128
+   ],
+   "bounds_extent": [
+    88.36011505126953,
+    25.675503730773926,
+    80.64934301748872
+   ],
+   "tris": 7052
+  },
+  {
+   "name": "SM_Mic_Doliolid",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.10976028442382812,
+    -0.02819061279296875,
+    45.3316362388432
+   ],
+   "bounds_extent": [
+    86.0577507019043,
+    33.18971252441406,
+    45.20786876603961
+   ],
+   "tris": 7370
+  },
+  {
+   "name": "SM_Mic_DotRingSpiral",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.07419967651367188,
+    -0.0052433013916015625,
+    51.707285875454545
+   ],
+   "bounds_extent": [
+    73.36513900756836,
+    15.344475746154785,
+    51.67470264993608
+   ],
+   "tris": 6954
+  },
+  {
+   "name": "SM_Mic_DotWeb",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.12529754638671875,
+    -0.0035562515258789062,
+    76.76191288232803
+   ],
+   "bounds_extent": [
+    83.46680450439453,
+    18.57656192779541,
+    76.96544307470322
+   ],
+   "tris": 10648
+  },
+  {
+   "name": "SM_Mic_EggMass",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.06083869934082031,
+    -0.11591434478759766,
+    42.58308186940849
+   ],
+   "bounds_extent": [
+    63.67968940734863,
+    20.491705894470215,
+    42.637766214087605
+   ],
+   "tris": 7396
+  },
+  {
+   "name": "SM_Mic_Euglena",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.0947113037109375,
+    0.022882461547851562,
+    75.3596752245794
+   ],
+   "bounds_extent": [
+    81.6401596069336,
+    19.023122787475586,
+    75.3577320019831
+   ],
+   "tris": 6306
+  },
+  {
+   "name": "SM_Mic_FishEgg",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.04485511779785156,
+    -0.004479408264160156,
+    29.484180618077517
+   ],
+   "bounds_extent": [
+    31.630050659179688,
+    28.90466022491455,
+    29.530265640467405
+   ],
+   "tris": 5534
+  },
+  {
+   "name": "SM_Mic_FishLarva",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.1118927001953125,
+    -0.027632713317871094,
+    32.94465512782335
+   ],
+   "bounds_extent": [
+    78.59849548339844,
+    22.830605506896973,
+    33.02443819493055
+   ],
+   "tris": 6532
+  },
+  {
+   "name": "SM_Mic_Foraminifera",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0067901611328125,
+    0.0925302505493164,
+    59.715834617614746
+   ],
+   "bounds_extent": [
+    67.5830078125,
+    27.38249683380127,
+    59.41874027252197
+   ],
+   "tris": 4758
+  },
+  {
+   "name": "SM_Mic_FuzzyCaterpillar",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.0928802490234375,
+    0.05574321746826172,
+    46.271418776363134
+   ],
+   "bounds_extent": [
+    85.91551208496094,
+    25.039666175842285,
+    46.188053879886866
+   ],
+   "tris": 6816
+  },
+  {
+   "name": "SM_Mic_GreenCrescent",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.019641876220703125,
+    -0.076446533203125,
+    51.99576693959534
+   ],
+   "bounds_extent": [
+    67.94147872924805,
+    25.763212203979492,
+    51.942427335307
+   ],
+   "tris": 6144
+  },
+  {
+   "name": "SM_Mic_GreenCrescentGlow",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0721435546875,
+    0.1027688980102539,
+    65.80314689874649
+   ],
+   "bounds_extent": [
+    60.651084899902344,
+    20.588671684265137,
+    66.01113837957382
+   ],
+   "tris": 5690
+  },
+  {
+   "name": "SM_Mic_HairyWormRed",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.7925376892089844,
+    -1.33514404296875e-05,
+    61.846222281455994
+   ],
+   "bounds_extent": [
+    90.72288131713867,
+    34.27560615539551,
+    62.4855877161026
+   ],
+   "tris": 4896
+  },
+  {
+   "name": "SM_Mic_HaloOrbCell",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.17592334747314453,
+    -0.07995796203613281,
+    29.648334085941315
+   ],
+   "bounds_extent": [
+    30.70394992828369,
+    31.403575897216797,
+    29.790665090084076
+   ],
+   "tris": 3968
+  },
+  {
+   "name": "SM_Mic_Heteropod",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.0556640625,
+    0.011525154113769531,
+    44.337579319253564
+   ],
+   "bounds_extent": [
+    84.13432312011719,
+    21.516257286071777,
+    44.370367458090186
+   ],
+   "tris": 5906
+  },
+  {
+   "name": "SM_Mic_HydromedusaKnobs",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.014200210571289062,
+    -0.039760589599609375,
+    81.63431037217379
+   ],
+   "bounds_extent": [
+    41.137712478637695,
+    39.90419006347656,
+    81.78576409071684
+   ],
+   "tris": 8324
+  },
+  {
+   "name": "SM_Mic_IsopodWhite",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.11589813232421875,
+    -0.0104217529296875,
+    68.44523024559021
+   ],
+   "bounds_extent": [
+    76.84577178955078,
+    20.776737213134766,
+    69.16161179542542
+   ],
+   "tris": 8960
+  },
+  {
+   "name": "SM_Mic_JellyBellBlue",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.03009033203125,
+    0.024013519287109375,
+    86.49819416925311
+   ],
+   "bounds_extent": [
+    61.21080780029297,
+    63.88516616821289,
+    86.60913615301251
+   ],
+   "tris": 9262
+  },
+  {
+   "name": "SM_Mic_JellyLantern",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.07687187194824219,
+    -0.0071563720703125,
+    68.36505690217018
+   ],
+   "bounds_extent": [
+    42.04360389709473,
+    40.71929931640625,
+    68.5578862130642
+   ],
+   "tris": 7156
+  },
+  {
+   "name": "SM_Mic_JellyPinkCap",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.2182636260986328,
+    0.017274856567382812,
+    80.95540066435933
+   ],
+   "bounds_extent": [
+    60.42522621154785,
+    54.33009910583496,
+    80.87855319306254
+   ],
+   "tris": 8672
+  },
+  {
+   "name": "SM_Mic_KrillRed",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.0360870361328125,
+    0.2727365493774414,
+    63.88807615637779
+   ],
+   "bounds_extent": [
+    86.83789825439453,
+    26.379563331604004,
+    63.965782791376114
+   ],
+   "tris": 7860
+  },
+  {
+   "name": "SM_Mic_Larvacean",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.015842437744140625,
+    -0.0020017623901367188,
+    43.430827632546425
+   ],
+   "bounds_extent": [
+    84.43292617797852,
+    21.40206241607666,
+    43.50303314626217
+   ],
+   "tris": 5558
+  },
+  {
+   "name": "SM_Mic_MysidGold",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.020999908447265625,
+    0.004864692687988281,
+    54.99866080284119
+   ],
+   "bounds_extent": [
+    84.4658088684082,
+    26.04665470123291,
+    55.45811867713928
+   ],
+   "tris": 7298
+  },
+  {
+   "name": "SM_Mic_Nauplius",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.00019073486328125,
+    -0.06404781341552734,
+    57.37858647108078
+   ],
+   "bounds_extent": [
+    71.78707122802734,
+    25.593464851379395,
+    58.11469966173172
+   ],
+   "tris": 5288
+  },
+  {
+   "name": "SM_Mic_NudibranchPink",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.08900070190429688,
+    -0.07982444763183594,
+    57.646584168076515
+   ],
+   "bounds_extent": [
+    80.76529312133789,
+    24.45104217529297,
+    57.8882821649313
+   ],
+   "tris": 10314
+  },
+  {
+   "name": "SM_Mic_ObeliaDisc",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.15279006958007812,
+    -0.04285430908203125,
+    59.03975352086127
+   ],
+   "bounds_extent": [
+    65.59521102905273,
+    25.713817596435547,
+    59.01731435023248
+   ],
+   "tris": 7808
+  },
+  {
+   "name": "SM_Mic_OrangeBrain",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.21002769470214844,
+    -0.007049560546875,
+    81.20953260920942
+   ],
+   "bounds_extent": [
+    53.08719825744629,
+    41.903507232666016,
+    81.26353562809527
+   ],
+   "tris": 8110
+  },
+  {
+   "name": "SM_Mic_Ostracod",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.04878997802734375,
+    0.004778861999511719,
+    51.62539225816727
+   ],
+   "bounds_extent": [
+    68.21000671386719,
+    23.428704261779785,
+    51.98138874769211
+   ],
+   "tris": 6762
+  },
+  {
+   "name": "SM_Mic_Paramecium",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.10363006591796875,
+    0.025278091430664062,
+    26.148360677063465
+   ],
+   "bounds_extent": [
+    52.07924270629883,
+    15.308012008666992,
+    26.00620322674513
+   ],
+   "tris": 5236
+  },
+  {
+   "name": "SM_Mic_PetalBits",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.10127830505371094,
+    -0.002017974853515625,
+    55.70451760292053
+   ],
+   "bounds_extent": [
+    57.86842918395996,
+    20.374271392822266,
+    55.84607291221619
+   ],
+   "tris": 8154
+  },
+  {
+   "name": "SM_Mic_PhronimaBarrel",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.048923492431640625,
+    -0.16523170471191406,
+    47.40291357599199
+   ],
+   "bounds_extent": [
+    73.0665168762207,
+    55.59797477722168,
+    47.39051293767989
+   ],
+   "tris": 10308
+  },
+  {
+   "name": "SM_Mic_Phyllosoma",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0,
+    0.05276966094970703,
+    74.3465716317296
+   ],
+   "bounds_extent": [
+    84.48600769042969,
+    24.053336143493652,
+    74.43701296299696
+   ],
+   "tris": 9362
+  },
+  {
+   "name": "SM_Mic_PinkBlobCell",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.013765335083007812,
+    0.012402534484863281,
+    67.39251031540334
+   ],
+   "bounds_extent": [
+    51.69580268859863,
+    22.28947925567627,
+    67.40315924026072
+   ],
+   "tris": 6796
+  },
+  {
+   "name": "SM_Mic_PinkHaloJelly",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.09736061096191406,
+    -1.1444091796875e-05,
+    73.35574974119663
+   ],
+   "bounds_extent": [
+    51.79205894470215,
+    44.954280853271484,
+    73.40368019044399
+   ],
+   "tris": 8074
+  },
+  {
+   "name": "SM_Mic_Pluteus",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0,
+    -9.5367431640625e-06,
+    88.07841309625655
+   ],
+   "bounds_extent": [
+    92.02232360839844,
+    51.93678855895996,
+    88.06135741155595
+   ],
+   "tris": 8590
+  },
+  {
+   "name": "SM_Mic_PteropodBlue",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.0435028076171875,
+    0.022668838500976562,
+    53.00274586863816
+   ],
+   "bounds_extent": [
+    64.97631072998047,
+    17.85687828063965,
+    52.96552347950637
+   ],
+   "tris": 6322
+  },
+  {
+   "name": "SM_Mic_Pyrocystis",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.0053958892822265625,
+    0.023813247680664062,
+    45.628287460654974
+   ],
+   "bounds_extent": [
+    37.45828819274902,
+    32.11806297302246,
+    45.51533589139581
+   ],
+   "tris": 6994
+  },
+  {
+   "name": "SM_Mic_RadiolarianStar",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.08620452880859375,
+    0.07554244995117188,
+    73.60628911107779
+   ],
+   "bounds_extent": [
+    84.09363555908203,
+    48.65488815307617,
+    73.76135615259409
+   ],
+   "tris": 8498
+  },
+  {
+   "name": "SM_Mic_RedAnemoneCell",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.11665725708007812,
+    -0.059368133544921875,
+    83.28632865101099
+   ],
+   "bounds_extent": [
+    67.17657852172852,
+    45.476966857910156,
+    83.45772042125463
+   ],
+   "tris": 7926
+  },
+  {
+   "name": "SM_Mic_RedFlameStreak",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.14569091796875,
+    -0.05239391326904297,
+    48.40184747427702
+   ],
+   "bounds_extent": [
+    72.3117446899414,
+    23.006339073181152,
+    48.61621130257845
+   ],
+   "tris": 5262
+  },
+  {
+   "name": "SM_Mic_RingedOrbPink",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.016704559326171875,
+    -0.27672290802001953,
+    39.97265411913395
+   ],
+   "bounds_extent": [
+    41.81825637817383,
+    31.59281063079834,
+    40.332247003912926
+   ],
+   "tris": 4758
+  },
+  {
+   "name": "SM_Mic_Rotifer",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.1621875762939453,
+    0.6733274459838867,
+    80.79720937460661
+   ],
+   "bounds_extent": [
+    39.851823806762695,
+    26.368067741394043,
+    80.95730722695589
+   ],
+   "tris": 4956
+  },
+  {
+   "name": "SM_Mic_SalpChain",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.011219024658203125,
+    0.07147789001464844,
+    46.68999870121479
+   ],
+   "bounds_extent": [
+    88.37975692749023,
+    34.84867286682129,
+    46.779460832476616
+   ],
+   "tris": 7184
+  },
+  {
+   "name": "SM_Mic_SeaAngel",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.01985931396484375,
+    -0.08289146423339844,
+    65.28613321203738
+   ],
+   "bounds_extent": [
+    37.92966079711914,
+    33.11898994445801,
+    65.31549032311887
+   ],
+   "tris": 5440
+  },
+  {
+   "name": "SM_Mic_SeaSpider",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.1336669921875,
+    -0.04924201965332031,
+    69.39739453047514
+   ],
+   "bounds_extent": [
+    78.20685577392578,
+    20.64393424987793,
+    69.58156359940767
+   ],
+   "tris": 7628
+  },
+  {
+   "name": "SM_Mic_SeedBits",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.07208633422851562,
+    -0.06150627136230469,
+    56.029624903574586
+   ],
+   "bounds_extent": [
+    61.823272705078125,
+    23.903575897216797,
+    55.97992709837854
+   ],
+   "tris": 9636
+  },
+  {
+   "name": "SM_Mic_ShrimpLarva",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.013431549072265625,
+    -9.5367431640625e-06,
+    74.63290491700172
+   ],
+   "bounds_extent": [
+    87.70861434936523,
+    31.606399536132812,
+    75.00138768553734
+   ],
+   "tris": 6328
+  },
+  {
+   "name": "SM_Mic_Siphonophore",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.10678863525390625,
+    -0.04441547393798828,
+    86.07111069560051
+   ],
+   "bounds_extent": [
+    75.09491729736328,
+    31.21345043182373,
+    85.73026564717293
+   ],
+   "tris": 9070
+  },
+  {
+   "name": "SM_Mic_SnowflakeRadiolarian",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.048641204833984375,
+    -1.33514404296875e-05,
+    66.71116483211517
+   ],
+   "bounds_extent": [
+    58.67863082885742,
+    29.903785705566406,
+    65.91816866397858
+   ],
+   "tris": 10052
+  },
+  {
+   "name": "SM_Mic_SpiralGalaxyCell",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.01116943359375,
+    -0.06175804138183594,
+    67.89498831611127
+   ],
+   "bounds_extent": [
+    74.87970733642578,
+    11.625335693359375,
+    67.92541573662311
+   ],
+   "tris": 7794
+  },
+  {
+   "name": "SM_Mic_SpirocheteCoil",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.047489166259765625,
+    -0.027271270751953125,
+    47.72150141687598
+   ],
+   "bounds_extent": [
+    87.45064163208008,
+    19.328245162963867,
+    47.72294896154199
+   ],
+   "tris": 4998
+  },
+  {
+   "name": "SM_Mic_Stentor",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.08892631530761719,
+    0.22506332397460938,
+    79.8084266781807
+   ],
+   "bounds_extent": [
+    35.54770088195801,
+    38.98453140258789,
+    79.68150252103806
+   ],
+   "tris": 6678
+  },
+  {
+   "name": "SM_Mic_SunOrb",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.022830963134765625,
+    0.0051212310791015625,
+    68.48827778548002
+   ],
+   "bounds_extent": [
+    72.36533737182617,
+    31.100509643554688,
+    68.55427897721529
+   ],
+   "tris": 5948
+  },
+  {
+   "name": "SM_Mic_Tardigrade",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -2.010272979736328,
+    0.029062271118164062,
+    45.807465684426234
+   ],
+   "bounds_extent": [
+    83.88356399536133,
+    39.930288314819336,
+    45.807463514792516
+   ],
+   "tris": 5296
+  },
+  {
+   "name": "SM_Mic_ThreadTangle",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.027179718017578125,
+    -0.029733657836914062,
+    58.09705152362585
+   ],
+   "bounds_extent": [
+    82.9411506652832,
+    19.365148544311523,
+    58.139062978327274
+   ],
+   "tris": 7000
+  },
+  {
+   "name": "SM_Mic_Tintinnid",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.06500816345214844,
+    0.025407791137695312,
+    71.45160066336393
+   ],
+   "bounds_extent": [
+    52.84939765930176,
+    45.76683235168457,
+    71.28146208077669
+   ],
+   "tris": 6962
+  },
+  {
+   "name": "SM_Mic_Tomopteris",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.14863204956054688,
+    -0.04248237609863281,
+    69.12555612809956
+   ],
+   "bounds_extent": [
+    89.72323989868164,
+    16.19280433654785,
+    69.08680043928325
+   ],
+   "tris": 7828
+  },
+  {
+   "name": "SM_Mic_Trochophore",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.05426788330078125,
+    0.07794761657714844,
+    64.36499418132007
+   ],
+   "bounds_extent": [
+    55.85158157348633,
+    58.164113998413086,
+    64.30659090168774
+   ],
+   "tris": 6020
+  },
+  {
+   "name": "SM_Mic_VeligerSnail",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.27945709228515625,
+    0.04040813446044922,
+    52.550909366458654
+   ],
+   "bounds_extent": [
+    66.23436737060547,
+    25.970261573791504,
+    52.64528051391244
+   ],
+   "tris": 5894
+  },
+  {
+   "name": "SM_Mic_Volvox",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.026681900024414062,
+    0.08069038391113281,
+    51.62061258032918
+   ],
+   "bounds_extent": [
+    53.05657768249512,
+    49.19577217102051,
+    51.50597433373332
+   ],
+   "tris": 6648
+  },
+  {
+   "name": "SM_Mic_Vorticella",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.1027069091796875,
+    0.09193801879882812,
+    77.25870519131422
+   ],
+   "bounds_extent": [
+    32.7851448059082,
+    33.940853118896484,
+    77.33647913485765
+   ],
+   "tris": 5512
+  },
+  {
+   "name": "SM_Mic_WaterFlea",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.026485443115234375,
+    -1.9550323486328125e-05,
+    79.682603020221
+   ],
+   "bounds_extent": [
+    54.091426849365234,
+    15.175408840179443,
+    79.59045301005244
+   ],
+   "tris": 5100
+  },
+  {
+   "name": "SM_Mic_WhiteAnemone",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.13058853149414062,
+    -0.07818794250488281,
+    56.42274376004934
+   ],
+   "bounds_extent": [
+    61.69633865356445,
+    37.18530082702637,
+    56.631936110556126
+   ],
+   "tris": 7470
+  },
+  {
+   "name": "SM_Mic_WormStripedTeal",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.4140586853027344,
+    0.022478103637695312,
+    43.77391266822815
+   ],
+   "bounds_extent": [
+    80.64921188354492,
+    29.373506546020508,
+    44.30175566673279
+   ],
+   "tris": 7886
+  },
+  {
+   "name": "SM_Mic_YellowPurpleOrb",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.06678581237792969,
+    -0.020051956176757812,
+    41.59250924503431
+   ],
+   "bounds_extent": [
+    39.5849666595459,
+    19.37474250793457,
+    41.58978750789538
+   ],
+   "tris": 5194
+  },
+  {
+   "name": "SM_Ngt_BlueShark",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.008283615112304688,
+    0.034766197204589844,
+    64.63386982306838
+   ],
+   "bounds_extent": [
+    47.67559623718262,
+    20.508048057556152,
+    64.6854355968535
+   ],
+   "tris": 5470
+  },
+  {
+   "name": "SM_Ngt_ConeBeamLamp",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0810089111328125,
+    0.055721282958984375,
+    69.54132044687867
+   ],
+   "bounds_extent": [
+    74.70260620117188,
+    43.00876235961914,
+    69.59136998280883
+   ],
+   "tris": 6402
+  },
+  {
+   "name": "SM_Ngt_DarkConeTree",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.020122528076171875,
+    -0.08803558349609375,
+    90.32795471511781
+   ],
+   "bounds_extent": [
+    50.57230758666992,
+    44.209495544433594,
+    90.37283569015563
+   ],
+   "tris": 6590
+  },
+  {
+   "name": "SM_Ngt_FallingDrops",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0731353759765625,
+    0.05270862579345703,
+    68.51345420628786
+   ],
+   "bounds_extent": [
+    69.36420440673828,
+    17.80469036102295,
+    68.4348032400012
+   ],
+   "tris": 5136
+  },
+  {
+   "name": "SM_Ngt_GemCrystals",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0146026611328125,
+    -0.014556884765625,
+    40.71677181869745
+   ],
+   "bounds_extent": [
+    65.26038360595703,
+    40.42074203491211,
+    40.676759980618954
+   ],
+   "tris": 6866
+  },
+  {
+   "name": "SM_Ngt_GlowBowlLamp",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.21397018432617188,
+    -0.03474617004394531,
+    58.23115148767829
+   ],
+   "bounds_extent": [
+    65.35431289672852,
+    60.36124229431152,
+    58.3353005386889
+   ],
+   "tris": 6992
+  },
+  {
+   "name": "SM_Ngt_GreenEyeTadpole",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.005992889404296875,
+    0.018674850463867188,
+    66.02624722570181
+   ],
+   "bounds_extent": [
+    74.07397079467773,
+    25.826045989990234,
+    66.16708163172007
+   ],
+   "tris": 5354
+  },
+  {
+   "name": "SM_Ngt_GreenPod",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.10587120056152344,
+    0.00103759765625,
+    59.092136677354574
+   ],
+   "bounds_extent": [
+    26.769136428833008,
+    19.744659423828125,
+    59.19037217274308
+   ],
+   "tris": 3420
+  },
+  {
+   "name": "SM_Ngt_GreenSpiderCrab",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.09386825561523438,
+    0.05019569396972656,
+    51.2464214861393
+   ],
+   "bounds_extent": [
+    89.03045272827148,
+    60.668771743774414,
+    51.43257936835289
+   ],
+   "tris": 8396
+  },
+  {
+   "name": "SM_Ngt_GreenSprouts",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.030574798583984375,
+    0.011774063110351562,
+    47.391856980510056
+   ],
+   "bounds_extent": [
+    52.94593811035156,
+    30.825599670410156,
+    47.38175599556416
+   ],
+   "tris": 6210
+  },
+  {
+   "name": "SM_Ngt_OrangeBear",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.03621482849121094,
+    0.05757904052734375,
+    54.81634203158319
+   ],
+   "bounds_extent": [
+    35.55338096618652,
+    26.545164108276367,
+    54.821025216951966
+   ],
+   "tris": 4172
+  },
+  {
+   "name": "SM_Ngt_PlanetBlueSmall",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.017032623291015625,
+    0.07195854187011719,
+    33.21333940885961
+   ],
+   "bounds_extent": [
+    39.912349700927734,
+    34.92056846618652,
+    33.244882026687264
+   ],
+   "tris": 6374
+  },
+  {
+   "name": "SM_Ngt_PlanetGreenOrange",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.12866592407226562,
+    -0.11931610107421875,
+    71.78249236568809
+   ],
+   "bounds_extent": [
+    72.1534309387207,
+    67.09581756591797,
+    71.70600250735879
+   ],
+   "tris": 7894
+  },
+  {
+   "name": "SM_Ngt_RedFlyingDragon",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.06416702270507812,
+    -0.11381149291992188,
+    46.34204301703721
+   ],
+   "bounds_extent": [
+    103.44346237182617,
+    25.37087059020996,
+    46.32216444145888
+   ],
+   "tris": 6252
+  },
+  {
+   "name": "SM_Ngt_RedImp",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.0837249755859375,
+    -0.02993297576904297,
+    50.544474355876446
+   ],
+   "bounds_extent": [
+    51.90849304199219,
+    22.597033500671387,
+    50.5334904268384
+   ],
+   "tris": 4776
+  },
+  {
+   "name": "SM_Ngt_RedRingDisc",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.05588531494140625,
+    -0.047428131103515625,
+    23.485293440520763
+   ],
+   "bounds_extent": [
+    58.38016891479492,
+    52.20237350463867,
+    23.577572770416737
+   ],
+   "tris": 5556
+  },
+  {
+   "name": "SM_Ngt_RedWeed",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.023912429809570312,
+    0.04031944274902344,
+    81.68085755035281
+   ],
+   "bounds_extent": [
+    49.67962455749512,
+    34.79713249206543,
+    81.76862059906125
+   ],
+   "tris": 7278
+  },
+  {
+   "name": "SM_Ngt_TealArchTube",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.15731430053710938,
+    -0.007378578186035156,
+    59.510869699995965
+   ],
+   "bounds_extent": [
+    76.41302108764648,
+    27.766736030578613,
+    59.49630956025794
+   ],
+   "tris": 5540
+  },
+  {
+   "name": "SM_Ngt_TinyAstronaut",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.07003498077392578,
+    -0.025617599487304688,
+    50.792861643247306
+   ],
+   "bounds_extent": [
+    31.849678993225098,
+    28.122411727905273,
+    50.824089345522225
+   ],
+   "tris": 4908
+  },
+  {
+   "name": "SM_Ngt_YellowBunny",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    0.04253959655761719,
+    0.022375106811523438,
+    47.4304027389735
+   ],
+   "bounds_extent": [
+    30.21089744567871,
+    24.8447208404541,
+    47.463296907022595
+   ],
+   "tris": 4296
+  },
+  {
+   "name": "SM_Ngt_YellowEyeSun",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.09089088439941406,
+    -0.029069900512695312,
+    58.84287824854255
+   ],
+   "bounds_extent": [
+    59.6975154876709,
+    22.13301658630371,
+    58.88598832860589
+   ],
+   "tris": 6142
+  },
+  {
+   "name": "SM_Ngt_YellowFlyingFish",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    -0.008871078491210938,
+    0.013226032257080078,
+    35.248356483876705
+   ],
+   "bounds_extent": [
+    63.273481369018555,
+    10.998171329498291,
+    35.23579726368189
+   ],
+   "tris": 4178
+  },
+  {
+   "name": "SM_GeidaiKun_Mic",
+   "scale": 0.0,
+   "ground_offset": 0.0,
+   "forward_yaw_offset": 0.0,
+   "gait": "<PosterGait.AUTO: 0>",
+   "allow_bounce": true,
+   "allow_walk": true,
+   "allow_flutter": true,
+   "bounds_origin": [
+    7.619758605957031,
+    10.806108474731445,
+    132.20341883524816
+   ],
+   "bounds_extent": [
+    116.89865112304688,
+    46.68044853210449,
+    132.2033804811581
+   ],
+   "tris": 12000
+  }
+ ],
+ "globe": "StaticMeshActor_9"
+}

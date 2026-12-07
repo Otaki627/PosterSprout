@@ -1,0 +1,3704 @@
+{
+ "actors": [
+  {
+   "name": "StaticMeshActor_1",
+   "label": "Plane2",
+   "class": "StaticMeshActor",
+   "loc": [
+    3500.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    78.00000000000004,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    50.0,
+    50.0,
+    50.0
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Engine/BasicShapes/Plane.Plane",
+     "tris": 2,
+     "world_loc": [
+      3500.0,
+      0.0,
+      0.0
+     ],
+     "world_rot": [
+      78.00000000000004,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      50.0,
+      50.0,
+      50.0
+     ],
+     "bounds_origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bounds_extent": [
+      50.0,
+      50.0,
+      8.040613564774899e-15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "DirectionalLight_1",
+   "label": "DirectionalLight",
+   "class": "DirectionalLight",
+   "loc": [
+    150.0,
+    680.0,
+    1440.0
+   ],
+   "rot": [
+    -46.000000000000036,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    2.5,
+    2.5,
+    2.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.STATIONARY: 1>",
+   "lights": [
+    {
+     "type": "DirectionalLightComponent",
+     "intensity": 8.40183162689209,
+     "color": [
+      255,
+      255,
+      255
+     ],
+     "rot": [
+      -46.000000000000036,
+      0.0,
+      0.0
+     ],
+     "loc": [
+      150.0,
+      680.0,
+      1440.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CineCameraActor_0",
+   "label": "CineCameraActor",
+   "class": "CineCameraActor",
+   "loc": [
+    -775.411468325065,
+    70.94287968309618,
+    719.2447961831947
+   ],
+   "rot": [
+    -12.99999989565032,
+    -5.20000017234389,
+    -5.87265560488015e-07
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "camera": {
+    "sensor_w": 25.459999084472656,
+    "sensor_h": 36.0,
+    "focal": 35.84499740600586,
+    "fov": 39.1039924621582,
+    "aspect": 0.7072222232818604
+   }
+  },
+  {
+   "name": "StaticMeshActor_166",
+   "label": "SM_Dia_Actinoptychus",
+   "class": "StaticMeshActor",
+   "loc": [
+    -90.0,
+    30.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_Actinoptychus.SM_Dia_Actinoptychus",
+     "tris": 7078,
+     "world_loc": [
+      -90.0,
+      30.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.12055587768554688,
+      -0.0036640167236328125,
+      49.27941165398806
+     ],
+     "bounds_extent": [
+      52.00943374633789,
+      31.90021514892578,
+      49.29549374151975
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_169",
+   "label": "SM_Dia_ArrowCurved",
+   "class": "StaticMeshActor",
+   "loc": [
+    640.0,
+    -190.0,
+    530.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_ArrowCurved.SM_Dia_ArrowCurved",
+     "tris": 5266,
+     "world_loc": [
+      640.0,
+      -190.0,
+      530.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bounds_origin": [
+      -0.006500244140625,
+      0.016352176666259766,
+      47.28932422026992
+     ],
+     "bounds_extent": [
+      68.56884002685547,
+      8.990967273712158,
+      47.383245054632425
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_172",
+   "label": "SM_Dia_BacillariaStack",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    320.0,
+    300.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_BacillariaStack.SM_Dia_BacillariaStack",
+     "tris": 7380,
+     "world_loc": [
+      310.0,
+      320.0,
+      300.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      0.031711578369140625,
+      -0.08403205871582031,
+      57.9706128872931
+     ],
+     "bounds_extent": [
+      78.7030143737793,
+      19.308298110961914,
+      58.05557119473815
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_176",
+   "label": "SM_Dia_CymbellaCrescent",
+   "class": "StaticMeshActor",
+   "loc": [
+    -50.0,
+    210.0,
+    330.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_CymbellaCrescent.SM_Dia_CymbellaCrescent",
+     "tris": 6558,
+     "world_loc": [
+      -50.0,
+      210.0,
+      330.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.002368927001953125,
+      0.014232635498046875,
+      33.23067203164101
+     ],
+     "bounds_extent": [
+      66.76651382446289,
+      21.0249080657959,
+      33.0720394551754
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_186",
+   "label": "SM_Dia_NeedleLong",
+   "class": "StaticMeshActor",
+   "loc": [
+    -80.0,
+    60.0,
+    250.0
+   ],
+   "rot": [
+    0.0,
+    69.99999984507257,
+    0.0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_NeedleLong.SM_Dia_NeedleLong",
+     "tris": 5790,
+     "world_loc": [
+      -80.0,
+      60.0,
+      250.0
+     ],
+     "world_rot": [
+      0.0,
+      69.99999984507257,
+      0.0
+     ],
+     "world_scale": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "bounds_origin": [
+      -0.042842864990234375,
+      0.015512943267822266,
+      39.210944663733244
+     ],
+     "bounds_extent": [
+      90.19431686401367,
+      12.408183574676514,
+      39.309380043298006
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_187",
+   "label": "SM_Dia_PentagonStar",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -80.0,
+    420.0
+   ],
+   "rot": [
+    0.0,
+    100.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_PentagonStar.SM_Dia_PentagonStar",
+     "tris": 5038,
+     "world_loc": [
+      310.0,
+      -80.0,
+      420.0
+     ],
+     "world_rot": [
+      0.0,
+      100.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      -0.013523101806640625,
+      -0.023838043212890625,
+      40.0465681895148
+     ],
+     "bounds_extent": [
+      35.70939254760742,
+      22.68504524230957,
+      40.054300035582855
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_188",
+   "label": "SM_Dia_PleurosigmaS",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    70.0,
+    760.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_PleurosigmaS.SM_Dia_PleurosigmaS",
+     "tris": 7046,
+     "world_loc": [
+      310.0,
+      70.0,
+      760.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bounds_origin": [
+      -0.0346527099609375,
+      0.053955078125,
+      53.464310970157385
+     ],
+     "bounds_extent": [
+      78.60707092285156,
+      20.41937255859375,
+      53.53591028228402
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_189",
+   "label": "SM_Dia_ShardPair",
+   "class": "StaticMeshActor",
+   "loc": [
+    230.0,
+    -210.0,
+    440.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_ShardPair.SM_Dia_ShardPair",
+     "tris": 7770,
+     "world_loc": [
+      230.0,
+      -210.0,
+      440.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "bounds_origin": [
+      -0.0628662109375,
+      0.04126119613647461,
+      65.6384026708547
+     ],
+     "bounds_extent": [
+      43.92071533203125,
+      14.319033145904541,
+      65.64611271000467
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_190",
+   "label": "SM_Dia_SmallDiscCluster",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -20.0,
+    510.0
+   ],
+   "rot": [
+    0.0,
+    90.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_SmallDiscCluster.SM_Dia_SmallDiscCluster",
+     "tris": 9362,
+     "world_loc": [
+      310.0,
+      -20.0,
+      510.0
+     ],
+     "world_rot": [
+      0.0,
+      90.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      -0.003864288330078125,
+      -0.02247142791748047,
+      50.214726571924984
+     ],
+     "bounds_extent": [
+      55.55644989013672,
+      22.645819664001465,
+      50.1994045926258
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_193",
+   "label": "SM_Dia_TabellariaZigzag",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -170.0,
+    610.0
+   ],
+   "rot": [
+    0.0,
+    90.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_TabellariaZigzag.SM_Dia_TabellariaZigzag",
+     "tris": 6838,
+     "world_loc": [
+      310.0,
+      -170.0,
+      610.0
+     ],
+     "world_rot": [
+      0.0,
+      90.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bounds_origin": [
+      0.0032196044921875,
+      0.13197708129882812,
+      40.700476095080376
+     ],
+     "bounds_extent": [
+      72.71312713623047,
+      17.275718688964844,
+      40.76297910511494
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_196",
+   "label": "SM_Mic_Acantharian",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    280.0,
+    270.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_Acantharian.SM_Mic_Acantharian",
+     "tris": 7196,
+     "world_loc": [
+      310.0,
+      280.0,
+      270.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      0.040279388427734375,
+      0.12329292297363281,
+      73.26274554478005
+     ],
+     "bounds_extent": [
+      68.62977981567383,
+      34.73981285095215,
+      73.25451214564964
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_198",
+   "label": "SM_Mic_AmphipodCurled",
+   "class": "StaticMeshActor",
+   "loc": [
+    -190.0,
+    -140.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_AmphipodCurled.SM_Mic_AmphipodCurled",
+     "tris": 7002,
+     "world_loc": [
+      -190.0,
+      -140.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bounds_origin": [
+      -0.044628143310546875,
+      0.1140432357788086,
+      46.69672400504351
+     ],
+     "bounds_extent": [
+      68.03061294555664,
+      26.32804775238037,
+      46.59658043831587
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_200",
+   "label": "SM_Mic_BeadChain",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -40.0,
+    700.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_BeadChain.SM_Mic_BeadChain",
+     "tris": 5516,
+     "world_loc": [
+      310.0,
+      -40.0,
+      700.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bounds_origin": [
+      -0.015659332275390625,
+      0.031223773956298828,
+      46.826103661209345
+     ],
+     "bounds_extent": [
+      77.02820205688477,
+      14.39129114151001,
+      46.89714005216956
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_209",
+   "label": "SM_Mic_CombJelly",
+   "class": "StaticMeshActor",
+   "loc": [
+    60.0,
+    -260.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_CombJelly.SM_Mic_CombJelly",
+     "tris": 8356,
+     "world_loc": [
+      60.0,
+      -260.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      -0.017641067504882812,
+      -0.0063934326171875,
+      83.66480854060501
+     ],
+     "bounds_extent": [
+      56.15941047668457,
+      39.67191696166992,
+      83.68081829044968
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_211",
+   "label": "SM_Mic_CopepodBlue",
+   "class": "StaticMeshActor",
+   "loc": [
+    -210.0,
+    -60.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    49.99999999999984,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_CopepodBlue.SM_Mic_CopepodBlue",
+     "tris": 5396,
+     "world_loc": [
+      -210.0,
+      -60.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      49.99999999999984,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.02362823486328125,
+      -0.01691722869873047,
+      79.73619070992042
+     ],
+     "bounds_extent": [
+      70.76604461669922,
+      18.530760765075684,
+      79.73619088187645
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_214",
+   "label": "SM_Mic_CrabZoea",
+   "class": "StaticMeshActor",
+   "loc": [
+    -200.0,
+    -170.0,
+    340.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_CrabZoea.SM_Mic_CrabZoea",
+     "tris": 5624,
+     "world_loc": [
+      -200.0,
+      -170.0,
+      340.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.017873764038085938,
+      -0.10498428344726562,
+      84.29400020185858
+     ],
+     "bounds_extent": [
+      42.004228591918945,
+      32.17620086669922,
+      84.3119263118133
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_219",
+   "label": "SM_Mic_DiatomDisc",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    10.0,
+    620.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_DiatomDisc.SM_Mic_DiatomDisc",
+     "tris": 8742,
+     "world_loc": [
+      310.0,
+      10.0,
+      620.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      0.033779144287109375,
+      0.07727622985839844,
+      43.52231068909168
+     ],
+     "bounds_extent": [
+      46.6826057434082,
+      31.970170974731445,
+      43.64098124206066
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_221",
+   "label": "SM_Mic_DiatomStarColony",
+   "class": "StaticMeshActor",
+   "loc": [
+    160.0,
+    -90.0,
+    420.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_DiatomStarColony.SM_Mic_DiatomStarColony",
+     "tris": 7052,
+     "world_loc": [
+      160.0,
+      -90.0,
+      420.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      -0.01007843017578125,
+      0.14279651641845703,
+      80.70466088876128
+     ],
+     "bounds_extent": [
+      88.36011505126953,
+      25.675503730773926,
+      80.64934301748872
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_222",
+   "label": "SM_Mic_Doliolid",
+   "class": "StaticMeshActor",
+   "loc": [
+    600.0,
+    -250.0,
+    320.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_Doliolid.SM_Mic_Doliolid",
+     "tris": 7370,
+     "world_loc": [
+      600.0,
+      -250.0,
+      320.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      -0.10976028442382812,
+      -0.02819061279296875,
+      45.3316362388432
+     ],
+     "bounds_extent": [
+      86.0577507019043,
+      33.18971252441406,
+      45.20786876603961
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_227",
+   "label": "SM_Mic_Euglena",
+   "class": "StaticMeshActor",
+   "loc": [
+    10.0,
+    210.0,
+    350.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_Euglena.SM_Mic_Euglena",
+     "tris": 6306,
+     "world_loc": [
+      10.0,
+      210.0,
+      350.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bounds_origin": [
+      -0.0947113037109375,
+      0.022882461547851562,
+      75.3596752245794
+     ],
+     "bounds_extent": [
+      81.6401596069336,
+      19.023122787475586,
+      75.3577320019831
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_239",
+   "label": "SM_Mic_JellyBellBlue",
+   "class": "StaticMeshActor",
+   "loc": [
+    226.0,
+    -390.0,
+    320.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_JellyBellBlue.SM_Mic_JellyBellBlue",
+     "tris": 9262,
+     "world_loc": [
+      226.0,
+      -390.0,
+      320.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      -0.03009033203125,
+      0.024013519287109375,
+      86.49819416925311
+     ],
+     "bounds_extent": [
+      61.21080780029297,
+      63.88516616821289,
+      86.60913615301251
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_240",
+   "label": "SM_Mic_JellyLantern",
+   "class": "StaticMeshActor",
+   "loc": [
+    90.0,
+    210.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_JellyLantern.SM_Mic_JellyLantern",
+     "tris": 7156,
+     "world_loc": [
+      90.0,
+      210.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      -0.07687187194824219,
+      -0.0071563720703125,
+      68.36505690217018
+     ],
+     "bounds_extent": [
+      42.04360389709473,
+      40.71929931640625,
+      68.5578862130642
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_241",
+   "label": "SM_Mic_JellyPinkCap",
+   "class": "StaticMeshActor",
+   "loc": [
+    -50.0,
+    -120.0,
+    280.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_JellyPinkCap.SM_Mic_JellyPinkCap",
+     "tris": 8672,
+     "world_loc": [
+      -50.0,
+      -120.0,
+      280.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      -0.2182636260986328,
+      0.017274856567382812,
+      80.95540066435933
+     ],
+     "bounds_extent": [
+      60.42522621154785,
+      54.33009910583496,
+      80.87855319306254
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_244",
+   "label": "SM_Mic_MysidGold",
+   "class": "StaticMeshActor",
+   "loc": [
+    220.0,
+    60.0,
+    300.0
+   ],
+   "rot": [
+    0.0,
+    89.99999969014519,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_MysidGold.SM_Mic_MysidGold",
+     "tris": 7298,
+     "world_loc": [
+      220.0,
+      60.0,
+      300.0
+     ],
+     "world_rot": [
+      0.0,
+      89.99999969014519,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      0.020999908447265625,
+      0.004864692687988281,
+      54.99866080284119
+     ],
+     "bounds_extent": [
+      84.4658088684082,
+      26.04665470123291,
+      55.45811867713928
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_251",
+   "label": "SM_Mic_Paramecium",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    10.0,
+    450.0
+   ],
+   "rot": [
+    0.0,
+    90.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_Paramecium.SM_Mic_Paramecium",
+     "tris": 5236,
+     "world_loc": [
+      310.0,
+      10.0,
+      450.0
+     ],
+     "world_rot": [
+      0.0,
+      90.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bounds_origin": [
+      -0.10363006591796875,
+      0.025278091430664062,
+      26.148360677063465
+     ],
+     "bounds_extent": [
+      52.07924270629883,
+      15.308012008666992,
+      26.00620322674513
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_253",
+   "label": "SM_Mic_PhronimaBarrel",
+   "class": "StaticMeshActor",
+   "loc": [
+    150.0,
+    100.0,
+    320.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_PhronimaBarrel.SM_Mic_PhronimaBarrel",
+     "tris": 10308,
+     "world_loc": [
+      150.0,
+      100.0,
+      320.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      -0.048923492431640625,
+      -0.16523170471191406,
+      47.40291357599199
+     ],
+     "bounds_extent": [
+      73.0665168762207,
+      55.59797477722168,
+      47.39051293767989
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_256",
+   "label": "SM_Mic_PinkHaloJelly",
+   "class": "StaticMeshActor",
+   "loc": [
+    170.0,
+    -80.0,
+    270.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_PinkHaloJelly.SM_Mic_PinkHaloJelly",
+     "tris": 8074,
+     "world_loc": [
+      170.0,
+      -80.0,
+      270.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      -0.09736061096191406,
+      -1.1444091796875e-05,
+      73.35574974119663
+     ],
+     "bounds_extent": [
+      51.79205894470215,
+      44.954280853271484,
+      73.40368019044399
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_257",
+   "label": "SM_Mic_Pluteus",
+   "class": "StaticMeshActor",
+   "loc": [
+    120.0,
+    -220.0,
+    285.0
+   ],
+   "rot": [
+    0.0,
+    -68.00000007746364,
+    0.0
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_Pluteus.SM_Mic_Pluteus",
+     "tris": 8590,
+     "world_loc": [
+      120.0,
+      -220.0,
+      285.0
+     ],
+     "world_rot": [
+      0.0,
+      -68.00000007746364,
+      0.0
+     ],
+     "world_scale": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "bounds_origin": [
+      0.0,
+      -9.5367431640625e-06,
+      88.07841309625655
+     ],
+     "bounds_extent": [
+      92.02232360839844,
+      51.93678855895996,
+      88.06135741155595
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_261",
+   "label": "SM_Mic_RedAnemoneCell",
+   "class": "StaticMeshActor",
+   "loc": [
+    530.0,
+    -230.0,
+    270.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_RedAnemoneCell.SM_Mic_RedAnemoneCell",
+     "tris": 7926,
+     "world_loc": [
+      530.0,
+      -230.0,
+      270.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bounds_origin": [
+      0.11665725708007812,
+      -0.059368133544921875,
+      83.28632865101099
+     ],
+     "bounds_extent": [
+      67.17657852172852,
+      45.476966857910156,
+      83.45772042125463
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_270",
+   "label": "SM_Mic_Siphonophore",
+   "class": "StaticMeshActor",
+   "loc": [
+    140.0,
+    10.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_Siphonophore.SM_Mic_Siphonophore",
+     "tris": 9070,
+     "world_loc": [
+      140.0,
+      10.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bounds_origin": [
+      0.10678863525390625,
+      -0.04441547393798828,
+      86.07111069560051
+     ],
+     "bounds_extent": [
+      75.09491729736328,
+      31.21345043182373,
+      85.73026564717293
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_275",
+   "label": "SM_Mic_SunOrb",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -370.0,
+    330.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_SunOrb.SM_Mic_SunOrb",
+     "tris": 5948,
+     "world_loc": [
+      310.0,
+      -370.0,
+      330.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      -0.022830963134765625,
+      0.0051212310791015625,
+      68.48827778548002
+     ],
+     "bounds_extent": [
+      72.36533737182617,
+      31.100509643554688,
+      68.55427897721529
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_281",
+   "label": "SM_Mic_Trochophore",
+   "class": "StaticMeshActor",
+   "loc": [
+    -30.0,
+    -40.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.45,
+    0.45,
+    0.45
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_Trochophore.SM_Mic_Trochophore",
+     "tris": 6020,
+     "world_loc": [
+      -30.0,
+      -40.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.45,
+      0.45,
+      0.45
+     ],
+     "bounds_origin": [
+      -0.05426788330078125,
+      0.07794761657714844,
+      64.36499418132007
+     ],
+     "bounds_extent": [
+      55.85158157348633,
+      58.164113998413086,
+      64.30659090168774
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_284",
+   "label": "SM_Mic_Vorticella",
+   "class": "StaticMeshActor",
+   "loc": [
+    450.0,
+    -50.0,
+    300.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Mic_Vorticella.SM_Mic_Vorticella",
+     "tris": 5512,
+     "world_loc": [
+      450.0,
+      -50.0,
+      300.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.7,
+      0.7,
+      0.7
+     ],
+     "bounds_origin": [
+      -0.1027069091796875,
+      0.09193801879882812,
+      77.25870519131422
+     ],
+     "bounds_extent": [
+      32.7851448059082,
+      33.940853118896484,
+      77.33647913485765
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_289",
+   "label": "SM_Ngt_BlueShark",
+   "class": "StaticMeshActor",
+   "loc": [
+    370.0,
+    0.0,
+    280.0
+   ],
+   "rot": [
+    0.0,
+    99.99999961268158,
+    0.0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Ngt_BlueShark.SM_Ngt_BlueShark",
+     "tris": 5470,
+     "world_loc": [
+      370.0,
+      0.0,
+      280.0
+     ],
+     "world_rot": [
+      0.0,
+      99.99999961268158,
+      0.0
+     ],
+     "world_scale": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "bounds_origin": [
+      -0.008283615112304688,
+      0.034766197204589844,
+      64.63386982306838
+     ],
+     "bounds_extent": [
+      47.67559623718262,
+      20.508048057556152,
+      64.6854355968535
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_291",
+   "label": "SM_Ngt_DarkConeTree",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    -340.0,
+    390.0
+   ],
+   "rot": [
+    7.644269997331362,
+    49.56753892053103,
+    -6.466354343584782
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Ngt_DarkConeTree.SM_Ngt_DarkConeTree",
+     "tris": 6590,
+     "world_loc": [
+      310.0,
+      -340.0,
+      390.0
+     ],
+     "world_rot": [
+      7.644269997331362,
+      49.56753892053103,
+      -6.466354343584782
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      -0.020122528076171875,
+      -0.08803558349609375,
+      90.32795471511781
+     ],
+     "bounds_extent": [
+      50.57230758666992,
+      44.209495544433594,
+      90.37283569015563
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_294",
+   "label": "SM_Ngt_GlowBowlLamp",
+   "class": "StaticMeshActor",
+   "loc": [
+    40.0,
+    -290.0,
+    350.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Ngt_GlowBowlLamp.SM_Ngt_GlowBowlLamp",
+     "tris": 6992,
+     "world_loc": [
+      40.0,
+      -290.0,
+      350.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      0.21397018432617188,
+      -0.03474617004394531,
+      58.23115148767829
+     ],
+     "bounds_extent": [
+      65.35431289672852,
+      60.36124229431152,
+      58.3353005386889
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_297",
+   "label": "SM_Ngt_GreenSpiderCrab",
+   "class": "StaticMeshActor",
+   "loc": [
+    10.0,
+    130.0,
+    280.0
+   ],
+   "rot": [
+    0.0,
+    99.99999961268158,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Ngt_GreenSpiderCrab.SM_Ngt_GreenSpiderCrab",
+     "tris": 8396,
+     "world_loc": [
+      10.0,
+      130.0,
+      280.0
+     ],
+     "world_rot": [
+      0.0,
+      99.99999961268158,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.09386825561523438,
+      0.05019569396972656,
+      51.2464214861393
+     ],
+     "bounds_extent": [
+      89.03045272827148,
+      60.668771743774414,
+      51.43257936835289
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_299",
+   "label": "SM_Ngt_OrangeBear",
+   "class": "StaticMeshActor",
+   "loc": [
+    140.0,
+    180.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Ngt_OrangeBear.SM_Ngt_OrangeBear",
+     "tris": 4172,
+     "world_loc": [
+      140.0,
+      180.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      -0.03621482849121094,
+      0.05757904052734375,
+      54.81634203158319
+     ],
+     "bounds_extent": [
+      35.55338096618652,
+      26.545164108276367,
+      54.821025216951966
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_305",
+   "label": "SM_Ngt_RedWeed",
+   "class": "StaticMeshActor",
+   "loc": [
+    250.0,
+    -80.0,
+    360.0
+   ],
+   "rot": [
+    0.0,
+    50.0,
+    0.0
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Ngt_RedWeed.SM_Ngt_RedWeed",
+     "tris": 7278,
+     "world_loc": [
+      250.0,
+      -80.0,
+      360.0
+     ],
+     "world_rot": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      0.023912429809570312,
+      0.04031944274902344,
+      81.68085755035281
+     ],
+     "bounds_extent": [
+      49.67962455749512,
+      34.79713249206543,
+      81.76862059906125
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_7",
+   "label": "Plane8",
+   "class": "StaticMeshActor",
+   "loc": [
+    290.0,
+    -160.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    37.00000000000001,
+    0.0
+   ],
+   "scale": [
+    9.0,
+    9.0,
+    9.0
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Engine/BasicShapes/Plane.Plane",
+     "tris": 2,
+     "world_loc": [
+      290.0,
+      -160.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      37.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      9.0,
+      9.0,
+      9.0
+     ],
+     "bounds_origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bounds_extent": [
+      50.0,
+      50.0,
+      8.040613564774899e-15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_9",
+   "label": "SM_EarthRound_Mic",
+   "class": "StaticMeshActor",
+   "loc": [
+    310.0,
+    170.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.1,
+    1.1,
+    1.1
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_EarthRound_Mic.SM_EarthRound_Mic",
+     "tris": 16000,
+     "world_loc": [
+      310.0,
+      170.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      1.1,
+      1.1,
+      1.1
+     ],
+     "bounds_origin": [
+      0.10384368896484375,
+      0.001155853271484375,
+      115.75250030308962
+     ],
+     "bounds_extent": [
+      112.49063110351562,
+      113.35913467407227,
+      115.8582937642932
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_12",
+   "label": "SM_GeidaiKun_Mic",
+   "class": "StaticMeshActor",
+   "loc": [
+    600.0,
+    -200.0,
+    460.0
+   ],
+   "rot": [
+    29.498704080659287,
+    121.50839229909252,
+    5.725104684046761
+   ],
+   "scale": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GeidaiKun_Mic.SM_GeidaiKun_Mic",
+     "tris": 12000,
+     "world_loc": [
+      600.0,
+      -200.0,
+      460.0
+     ],
+     "world_rot": [
+      29.498704080659287,
+      121.50839229909252,
+      5.725104684046761
+     ],
+     "world_scale": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bounds_origin": [
+      7.619758605957031,
+      10.806108474731445,
+      132.20341883524816
+     ],
+     "bounds_extent": [
+      116.89865112304688,
+      46.68044853210449,
+      132.2033804811581
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_14",
+   "label": "SM_GrassClump4_Mic",
+   "class": "StaticMeshActor",
+   "loc": [
+    30.0,
+    10.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassClump4_Mic.SM_GrassClump4_Mic",
+     "tris": 1700,
+     "world_loc": [
+      30.0,
+      10.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.004235744476318359,
+      0.03932332992553711,
+      17.337589698203374
+     ],
+     "bounds_extent": [
+      13.577394962310791,
+      15.86128282546997,
+      17.339263481728267
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_20",
+   "label": "SM_GrassStrip_Mic_len5",
+   "class": "StaticMeshActor",
+   "loc": [
+    40.0,
+    -150.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len5.SM_GrassStrip_Mic_len5",
+     "tris": 1800,
+     "world_loc": [
+      40.0,
+      -150.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      -0.0408477783203125,
+      0.07505035400390625,
+      15.355437494814396
+     ],
+     "bounds_extent": [
+      20.006620407104492,
+      23.128612518310547,
+      15.435959599912167
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_22",
+   "label": "SM_GrassStrip_Mic_len3",
+   "class": "StaticMeshActor",
+   "loc": [
+    30.0,
+    -20.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      30.0,
+      -20.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_24",
+   "label": "SM_GrassStrip_Mic_len4",
+   "class": "StaticMeshActor",
+   "loc": [
+    60.0,
+    0.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      60.0,
+      0.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_26",
+   "label": "SM_GrassStrip_Mic_len6",
+   "class": "StaticMeshActor",
+   "loc": [
+    20.0,
+    -190.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    39.99999969014529,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      20.0,
+      -190.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      39.99999969014529,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_28",
+   "label": "SM_GrassStrip_Mic_len7",
+   "class": "StaticMeshActor",
+   "loc": [
+    30.0,
+    -170.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    40.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      30.0,
+      -170.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      40.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_30",
+   "label": "SM_GrassStrip_Mic_len8",
+   "class": "StaticMeshActor",
+   "loc": [
+    6.041965828104367,
+    -162.03164703768596,
+    290.0000003447512
+   ],
+   "rot": [
+    0.0,
+    40.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      6.041965828104367,
+      -162.03164703768596,
+      290.0000003447512
+     ],
+     "world_rot": [
+      0.0,
+      40.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_31",
+   "label": "SM_GrassStrip_Mic_len9",
+   "class": "StaticMeshActor",
+   "loc": [
+    66.041966,
+    17.96835299999998,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    40.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      66.041966,
+      17.96835299999998,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      40.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_32",
+   "label": "SM_GrassClump4_Mic2",
+   "class": "StaticMeshActor",
+   "loc": [
+    -30.0,
+    -80.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassClump4_Mic.SM_GrassClump4_Mic",
+     "tris": 1700,
+     "world_loc": [
+      -30.0,
+      -80.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.004235744476318359,
+      0.03932332992553711,
+      17.337589698203374
+     ],
+     "bounds_extent": [
+      13.577394962310791,
+      15.86128282546997,
+      17.339263481728267
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_33",
+   "label": "SM_GrassClump4_Mic3",
+   "class": "StaticMeshActor",
+   "loc": [
+    110.0,
+    -330.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassClump4_Mic.SM_GrassClump4_Mic",
+     "tris": 1700,
+     "world_loc": [
+      110.0,
+      -330.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.004235744476318359,
+      0.03932332992553711,
+      17.337589698203374
+     ],
+     "bounds_extent": [
+      13.577394962310791,
+      15.86128282546997,
+      17.339263481728267
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_41",
+   "label": "SM_GrassClump4_Mic4",
+   "class": "StaticMeshActor",
+   "loc": [
+    130.0,
+    -320.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassClump4_Mic.SM_GrassClump4_Mic",
+     "tris": 1700,
+     "world_loc": [
+      130.0,
+      -320.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.004235744476318359,
+      0.03932332992553711,
+      17.337589698203374
+     ],
+     "bounds_extent": [
+      13.577394962310791,
+      15.86128282546997,
+      17.339263481728267
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_44",
+   "label": "SM_GrassStrip_Mic_len10",
+   "class": "StaticMeshActor",
+   "loc": [
+    220.0,
+    150.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      220.0,
+      150.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_47",
+   "label": "SM_GrassStrip_Mic_len11",
+   "class": "StaticMeshActor",
+   "loc": [
+    190.0,
+    130.0,
+    310.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      190.0,
+      130.0,
+      310.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_48",
+   "label": "SM_GrassStrip_Mic_len12",
+   "class": "StaticMeshActor",
+   "loc": [
+    250.0,
+    240.0,
+    310.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      250.0,
+      240.0,
+      310.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_49",
+   "label": "SM_GrassStrip_Mic_len13",
+   "class": "StaticMeshActor",
+   "loc": [
+    346.041966,
+    -182.031647,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    40.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      346.041966,
+      -182.031647,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      40.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_50",
+   "label": "SM_GrassStrip_Mic_len14",
+   "class": "StaticMeshActor",
+   "loc": [
+    336.041966,
+    -172.031647,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    40.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      336.041966,
+      -172.031647,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      40.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_51",
+   "label": "SM_GrassStrip_Mic_len15",
+   "class": "StaticMeshActor",
+   "loc": [
+    356.041966,
+    -152.031647,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    40.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      356.041966,
+      -152.031647,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      40.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_52",
+   "label": "SM_GrassStrip_Mic_len16",
+   "class": "StaticMeshActor",
+   "loc": [
+    110.0,
+    -350.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    40.00000000000001,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassStrip_Mic_len3.SM_GrassStrip_Mic_len3",
+     "tris": 2500,
+     "world_loc": [
+      110.0,
+      -350.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      40.00000000000001,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.00890350341796875,
+      0.09487342834472656,
+      17.36101344693452
+     ],
+     "bounds_extent": [
+      33.47694396972656,
+      24.81374168395996,
+      17.382749523036182
+     ]
+    }
+   ]
+  },
+  {
+   "name": "PointLight_0",
+   "label": "PointLight",
+   "class": "PointLight",
+   "loc": [
+    130.0,
+    80.0,
+    550.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.STATIONARY: 1>",
+   "lights": [
+    {
+     "type": "PointLightComponent",
+     "intensity": 20.0,
+     "color": [
+      255,
+      253,
+      227
+     ],
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "loc": [
+      130.0,
+      80.0,
+      550.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BP_PosterManager_C_0",
+   "label": "PosterRainManager",
+   "class": "BP_PosterManager_C",
+   "loc": [
+    290.0,
+    -160.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>"
+  },
+  {
+   "name": "ExponentialHeightFog_0",
+   "label": "PosterRainFog",
+   "class": "ExponentialHeightFog",
+   "loc": [
+    0.0,
+    0.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>"
+  },
+  {
+   "name": "PosterRainSpawnPoint_0",
+   "label": "RainSpawnPoint_1",
+   "class": "PosterRainSpawnPoint",
+   "loc": [
+    296.0377749226258,
+    104.63243421539397,
+    870.1335903612262
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>"
+  },
+  {
+   "name": "StaticMeshActor_5",
+   "label": "SM_Dia_FlowerDiatom",
+   "class": "StaticMeshActor",
+   "loc": [
+    90.0,
+    90.0,
+    180.0
+   ],
+   "rot": [
+    0.0,
+    50.00000000000002,
+    0.0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_Dia_FlowerDiatom.SM_Dia_FlowerDiatom",
+     "tris": 5886,
+     "world_loc": [
+      90.0,
+      90.0,
+      180.0
+     ],
+     "world_rot": [
+      0.0,
+      50.00000000000002,
+      0.0
+     ],
+     "world_scale": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bounds_origin": [
+      0.0076389312744140625,
+      -0.005024909973144531,
+      39.63716917484999
+     ],
+     "bounds_extent": [
+      43.776018142700195,
+      19.100781440734863,
+      39.80886048823595
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_66",
+   "label": "SM_StemLeafy_Mic",
+   "class": "StaticMeshActor",
+   "loc": [
+    40.0,
+    -130.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    59.999999999999986,
+    0.0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_StemLeafy_Mic.SM_StemLeafy_Mic",
+     "tris": 1800,
+     "world_loc": [
+      40.0,
+      -130.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      59.999999999999986,
+      0.0
+     ],
+     "world_scale": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "bounds_origin": [
+      3.3777313232421875,
+      -0.14093542098999023,
+      64.71947065740824
+     ],
+     "bounds_extent": [
+      28.67721176147461,
+      8.648180484771729,
+      64.50222428888083
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StaticMeshActor_67",
+   "label": "SM_GrassClump4_Mic5",
+   "class": "StaticMeshActor",
+   "loc": [
+    0.0,
+    -110.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>",
+   "meshes": [
+    {
+     "mesh": "/Game/Artwork/ClayAssets/Meshes/SM_GrassClump4_Mic.SM_GrassClump4_Mic",
+     "tris": 1700,
+     "world_loc": [
+      0.0,
+      -110.0,
+      290.0
+     ],
+     "world_rot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "world_scale": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "bounds_origin": [
+      0.004235744476318359,
+      0.03932332992553711,
+      17.337589698203374
+     ],
+     "bounds_extent": [
+      13.577394962310791,
+      15.86128282546997,
+      17.339263481728267
+     ]
+    }
+   ]
+  },
+  {
+   "name": "LevelSequenceActor_0",
+   "label": "LS_Poster",
+   "class": "LevelSequenceActor",
+   "loc": [
+    470.0,
+    -540.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hidden": false,
+   "mobility": "<ComponentMobility.MOVABLE: 2>"
+  }
+ ],
+ "manager": {
+  "ground_z": 290.0,
+  "auto_size_range": [
+   40.0,
+   75.0
+  ],
+  "size_min": 0.20000000298023224,
+  "size_max": 0.699999988079071,
+  "small_share": 0.699999988079071,
+  "motion_time_scale": 0.3333333432674408,
+  "feather_share": 0.3333333432674408,
+  "feather_share_small": 0.6666666865348816,
+  "feather_seconds": [
+   4.0,
+   10.0
+  ],
+  "travel_share": 0.3333333432674408,
+  "wander_radius": 80.0,
+  "globe_degrees_per_second": 8.0,
+  "max_ground_items": 40,
+  "max_active_items": 120,
+  "model_folder": "/Game/ClayAssets/Meshes",
+  "model_name_prefixes": [
+   "SM_Mic_",
+   "SM_Dia_",
+   "SM_Ngt_",
+   "SM_GeidaiKun_"
+  ],
+  "model_name_excludes": [],
+  "spawn_interval": 1.5,
+  "small_spawn_interval": 1.0,
+  "size_steps": [
+   "0.20000000298023224",
+   "0.30000001192092896",
+   "0.5",
+   "1.0"
+  ],
+  "bounce_weight": 1.0,
+  "walk_weight": 1.0,
+  "flutter_weight": 1.0,
+  "removal_style": "<PosterRemoval.POP: 1>",
+  "favorite_mesh_names": [
+   "SM_GeidaiKun_Mic"
+  ],
+  "favorite_chance": 0.10000000149011612,
+  "favorite_large_share": 0.699999988079071,
+  "floor_excludes": [
+   "Grass",
+   "RedWeed",
+   "StemLeafy"
+  ],
+  "original_name_prefixes": [
+   "SM_Mic_",
+   "SM_Dia_",
+   "SM_Ngt_",
+   "SM_GeidaiKun_"
+  ],
+  "shape_shift_mesh_names": [
+   "SM_Mic_Pluteus",
+   "SM_Ngt_GreenSpiderCrab",
+   "SM_Mic_CopepodBlue"
+  ],
+  "spawn_area": {
+   "loc": [
+    290.0,
+    -160.0,
+    1190.0
+   ],
+   "rot": [
+    0.0,
+    37.000000000000014,
+    -0.0
+   ],
+   "extent": [
+    420.0,
+    420.0,
+    30.0
+   ]
+  },
+  "walk_area": {
+   "loc": [
+    290.0,
+    -160.0,
+    290.0
+   ],
+   "rot": [
+    0.0,
+    37.000000000000014,
+    -0.0
+   ],
+   "extent": [
+    440.0,
+    440.0,
+    5.0
+   ]
+  },
+  "globe": "StaticMeshActor_9",
+  "fixed_camera": "CineCameraActor_0",
+  "spawn_points": [
+   "PosterRainSpawnPoint_0"
+  ],
+  "walk_obstacles": [],
+  "models_in_map": 146
+ },
+ "models": []
+}

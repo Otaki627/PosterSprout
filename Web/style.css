@@ -1,0 +1,200 @@
+/* Poster Rain web: the 3D scene stays fixed behind; the page text scrolls over it.
+ *
+ * Responsive layout (文字の並べかた):
+ *   html[data-text] is set by js/main.js from the same screen profile as the 3D composition (js/layout-config.js
+ *   profiles[].text), so the text and the camera always agree:
+ *     "top"  … portrait screens: one column, the title near the top, the scene framed in the middle below it.
+ *     "left" … tablets in landscape, computers, wide screens: a column on the left, the scene beside it.
+ *     "side" … landscape phones: a narrow column at the left edge (about 40% of the width); the 3D scene is
+ *              composed into the right part.
+ *   For "left" and "side", js/main.js measures where the column actually ends and the composition and the rain's
+ *   landing area stay to the right of it, so the widths below can be changed freely (no number to keep in step).
+ *   Sizes use clamp(), so they grow smoothly with the screen. Safe-area insets keep text off notches and rounded
+ *   corners (index.html has viewport-fit=cover).
+ *   Taps go through the text to the 3D scene (pointer-events: none), except on links and buttons.
+ */
+:root {
+  --ink: #3a3550;
+  --soft: rgba(255, 255, 255, 0.72);
+  /* side padding of the text column: grows with the screen, never under the notch */
+  --pad-l: max(clamp(1rem, 0.6rem + 2.5vw, 2.5rem), env(safe-area-inset-left));
+  --pad-r: max(clamp(1rem, 0.6rem + 2.5vw, 2.5rem), env(safe-area-inset-right));
+  --col: 30rem;                 /* width of the text column */
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;                  /* the viewport without a desktop scrollbar (100vw would run under it) */
+  height: 100vh;
+  height: 100lvh;               /* the largest viewport: a phone's URL bar showing/hiding never resizes it */
+  display: block;
+  z-index: 0;
+  touch-action: pan-y;          /* swipes still scroll the page */
+  -webkit-touch-callout: none;  /* 長押しでスマホのメニューを出さない（長押し＝大きいのが落ちる） */
+  user-select: none;
+  -webkit-user-select: none;
+}
+#content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: calc(var(--col) + var(--pad-l) + var(--pad-r));
+  padding: 0 var(--pad-r) env(safe-area-inset-bottom) var(--pad-l);
+  pointer-events: none;         /* taps go through to the scene… */
+}
+#content a, #content button { pointer-events: auto; }   /* …except on links and buttons */
+
+/* ---- the title area ---- */
+.hero {
+  min-height: 92vh;
+  min-height: 92svh;            /* the smallest viewport: the hint stays visible above a phone's URL bar */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: max(12vh, calc(env(safe-area-inset-top) + 1.5rem));
+  padding-top: max(12svh, calc(env(safe-area-inset-top) + 1.5rem));
+}
+h1 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(2.1rem, 1.3rem + 4.5vw, 4.4rem);
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  color: #ff6fa8;
+  text-shadow: 0 2px 0 #fff, 0 0 18px #fff;
+}
+.lead {
+  margin: 0;
+  font-size: clamp(1rem, 0.92rem + 0.35vw, 1.3rem);
+  line-height: 1.8;
+  text-shadow: 0 0 10px #fff, 0 0 4px #fff;
+}
+.hint {
+  margin-top: 2rem;
+  font-size: clamp(0.8rem, 0.76rem + 0.2vw, 0.95rem);
+  opacity: 0.7;
+  text-shadow: 0 0 8px #fff;
+}
+
+/* ---- the cards ---- */
+.card {
+  background: var(--soft);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: clamp(0.9rem, 0.7rem + 0.8vw, 1.4rem);
+  padding: clamp(1rem, 0.85rem + 0.6vw, 1.6rem) clamp(1.1rem, 0.9rem + 0.8vw, 1.9rem);
+  margin: 0 0 1rem;
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.1rem);
+  line-height: 1.8;
+  box-shadow: 0 4px 24px rgba(120, 110, 180, 0.12);
+}
+.card h2 { margin: 0 0 0.4rem; font-size: clamp(1.1rem, 0.98rem + 0.5vw, 1.5rem); color: #6b8cff; }
+.card p { margin: 0.3rem 0; }
+.card dl { display: grid; grid-template-columns: 4em 1fr; gap: 0.2rem 0.6rem; margin: 0; }
+.card dt { opacity: 0.6; }
+.card dd { margin: 0; }
+.card a { color: #ff6fa8; }
+.spacer { height: 70vh; }
+
+/* ---- "left": computers, landscape tablets, wide screens: a column on the left ---- */
+/* The column takes about a third of the width (20-30rem), so the scene keeps most of the screen beside it. */
+html[data-text="left"] { --col: clamp(20rem, 32vw, 30rem); }
+html[data-text="left"] #content { margin-left: clamp(0rem, 4vw - 1rem, 6rem); }
+html[data-text="left"] .hero { padding-top: max(14vh, calc(env(safe-area-inset-top) + 1.5rem)); }
+
+/* Large screens: a slightly wider column and more air around it. */
+@media (min-width: 1600px) {
+  :root, html[data-text="left"] { --col: 34rem; }
+  html[data-text="left"] #content { margin-left: 5vw; }
+}
+@media (min-width: 2400px) {
+  :root, html[data-text="left"] { --col: 40rem; }
+}
+
+/* ---- "top": portrait (phones, tablets held upright): one column ---- */
+html[data-text="top"] #content { margin: 0 auto 0 0; }
+/* Tablets upright: the column may be a bit wider. */
+@media (min-width: 700px) {
+  html[data-text="top"] { --col: 34rem; }
+}
+
+/* ---- "side": landscape phones: a narrow column at the left edge, the 3D scene stays visible on the right ---- */
+html[data-text="side"] {
+  --pad-l: max(0.9rem, env(safe-area-inset-left));
+  --pad-r: 0.6rem;
+}
+html[data-text="side"] #content { max-width: calc(max(15rem, 40vw) + env(safe-area-inset-left)); }
+html[data-text="side"] .hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.5rem));
+}
+html[data-text="side"] h1 { font-size: clamp(1.6rem, 1rem + 5vh, 2.6rem); margin-bottom: 0.4rem; }
+html[data-text="side"] .lead { font-size: clamp(0.88rem, 0.8rem + 0.6vh, 1rem); line-height: 1.65; }
+html[data-text="side"] .hint { margin-top: 1rem; }
+html[data-text="side"] .card {
+  padding: 0.8rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  border-radius: 0.9rem;
+}
+html[data-text="side"] .card h2 { font-size: 1.02rem; }
+html[data-text="side"] .spacer { height: 60vh; }
+
+/* ---- loading cover ---- */
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  transition: opacity 0.6s;
+  font-size: clamp(0.85rem, 0.8rem + 0.2vw, 1rem);
+}
+#loading.done { opacity: 0; pointer-events: none; }
+/* 回る地球: 32 コマを横一列につないだ画像を、1 コマずつずらして見せる */
+.globe-spin {
+  --g: clamp(7rem, 22vmin, 12rem);   /* 地球の大きさ */
+  width: var(--g);
+  height: var(--g);
+  background: url("assets_web/loading_globe.webp") 0 0 / calc(var(--g) * 32) var(--g) no-repeat;
+  animation: globe-turn 3.2s steps(32) infinite;
+}
+@keyframes globe-turn { to { background-position-x: calc(var(--g) * -32); } }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---- ?debug=1 ---- */
+#debug {
+  position: fixed;
+  right: max(0.5rem, env(safe-area-inset-right));
+  bottom: max(0.5rem, env(safe-area-inset-bottom));
+  z-index: 10;
+  max-width: calc(100vw - 1rem);
+  overflow: hidden;
+  font: 11px/1.4 monospace;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.4rem;
+  pointer-events: none;
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globe-spin { animation-duration: 8s; }
+}

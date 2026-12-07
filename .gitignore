@@ -10,3 +10,6 @@
 /Plugins/**/DerivedDataCache/
 /Plugins/**/Saved/
 __pycache__/
+
+# Web 版: 軽くする前の書き出しデータ（Unreal から Web/tools/export_glb.py でいつでも作り直せる）
+/Web/assets/
