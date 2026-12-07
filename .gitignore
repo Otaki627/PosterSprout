@@ -1,4 +1,10 @@
-/Binaries/
+# 組み立て済みのエディタ用プログラムだけは入れる（Visual Studio がなくても Unreal 5.6 だけで開けるように）
+/Binaries/*
+!/Binaries/Win64/
+/Binaries/Win64/*
+!/Binaries/Win64/UnrealEditor-MyProject4.dll
+!/Binaries/Win64/UnrealEditor.modules
+!/Binaries/Win64/MyProject4Editor.target
 /DerivedDataCache/
 /Intermediate/
 /Saved/

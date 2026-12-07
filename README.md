@@ -17,6 +17,13 @@
 `.uasset`、`.umap`、`.mp4` などの大きいファイルは Git LFS で管理しています。
 先に [Git LFS](https://git-lfs.com/) を入れてから `git clone` してください。
 
+## Unreal で開くには
+
+Unreal Engine 5.6 を入れて、`PosterSprout.uproject` をダブルクリックします。
+組み立て済みのプログラム（`Binaries/Win64`）が入っているので、Visual Studio はいりません。
+開くときに「モジュールを組み立て直しますか」と聞かれたら、Unreal のバージョン（5.6.1 で作成）が違うか、
+`Source/` を書き換えたためです。そのときは Visual Studio 2022（C++ によるゲーム開発）を入れて「はい」を選んでください。
+
 ## Web 版をすぐ見るには
 
 `Web/start_local.bat` をダブルクリックして、ブラウザで http://127.0.0.1:8765/ を開きます（Python が必要です）。
