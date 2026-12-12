@@ -1351,6 +1351,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Floor")
 	bool bDropFloatingOriginals = true;
 
+	/** 浮いている物を落とし始めるまでの待ち時間（秒）。0 = 始まりと同時（今まで通り）。SPROUT v5 の最後の場面で、ポスターの配置を少し見せてから落とすのに使う */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Floor", meta=(ClampMin="0"))
+	float FloatingDropDelay = 0.f;
+
 	/** 床からこれ以上（cm）浮いている物を「浮いている」とみなす */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Floor", meta=(ClampMin="1"))
 	float FloatingMinHeight = 30.f;
@@ -1575,6 +1579,10 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UPrimitiveComponent>> Colliders;
 	UPROPERTY() TArray<TObjectPtr<USoftBodyComponent>> JiggleComps;
 	UPROPERTY() TArray<TObjectPtr<AActor>> DroppedOriginals;
+	/** floaters waiting for FloatingDropDelay (actor, its mesh component) */
+	UPROPERTY() TArray<TObjectPtr<AActor>> PendingDropActors;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> PendingDropComps;
+	void TickPendingDrops();
 	UPROPERTY() TArray<TObjectPtr<APosterRainShapeShifter>> ShapeShifters;
 	TArray<float> JiggleTimers;
 	FRandomStream JiggleRandom;

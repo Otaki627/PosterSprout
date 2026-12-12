@@ -1,0 +1,67 @@
+﻿{
+    "SM_Mic_PinkBlobCell":  [
+                                0.894,
+                                0.308,
+                                0.593
+                            ],
+    "SM_Mic_RingedOrbPink":  [
+                                 0.955,
+                                 0.383,
+                                 0.643
+                             ],
+    "SM_Mic_BluePompom":  [
+                              0.752,
+                              0.853,
+                              0.981
+                          ],
+    "SM_Mic_Volvox":  [
+                          0.511,
+                          0.95,
+                          0.08
+                      ],
+    "SM_Mic_YellowPurpleOrb":  [
+                                   0.277,
+                                   0.001,
+                                   0.488
+                               ],
+    "SM_Mic_SunOrb":  [
+                          0.983,
+                          0.422,
+                          0.011
+                      ],
+    "SM_Mic_FishEgg":  [
+                           0.097,
+                           0.868,
+                           0.973
+                       ],
+    "SM_Mic_Coccolith":  [
+                             0.15,
+                             0.737,
+                             0.981
+                         ],
+    "SM_Mic_AmoebaPink":  [
+                              0.88,
+                              0.028,
+                              0.436
+                          ],
+    "SM_Ngt_PlanetGreenOrange":  [
+                                     0.902,
+                                     0.436,
+                                     0.042
+                                 ],
+    "SM_Ngt_PlanetBlueSmall":  [
+                                   0.378,
+                                   0.573,
+                                   0.744
+                               ],
+    "SM_Mic_OrangeBrain":  [
+                               0.968,
+                               0.426,
+                               0
+                           ],
+    "SM_Mic_Foraminifera":  [
+                                0.982,
+                                0.722,
+                                0.354
+                            ]
+}

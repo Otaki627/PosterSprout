@@ -2632,7 +2632,22 @@ void APosterRainManager::CollectOriginals()
 			}
 		}
 		int32 Dropped = 0;
-		if (bDropFloatingOriginals)
+		PendingDropActors.Reset();
+		PendingDropComps.Reset();
+		if (bDropFloatingOriginals && FloatingDropDelay > 0.f && World->IsGameWorld())
+		{
+			// dropped later (TickPendingDrops); they still count toward the floor total
+			for (const FFound& F : Floating)
+			{
+				if (F.Comp && F.Comp->GetStaticMesh())
+				{
+					PendingDropActors.Add(F.Actor);
+					PendingDropComps.Add(F.Comp);
+					++Dropped;
+				}
+			}
+		}
+		else if (bDropFloatingOriginals)
 		{
 			for (const FFound& F : Floating)
 			{
@@ -4050,6 +4065,26 @@ void APosterRainManager::AttachJiggle(AActor* Actor, UStaticMeshComponent* Comp)
 	JiggleTimers.Add(JiggleRandom.FRandRange(0.f, FMath::Max(0.1f, (float)OriginalJiggleInterval.Y)));
 }
 
+void APosterRainManager::TickPendingDrops()
+{
+	UWorld* World = GetWorld();
+	if (PendingDropActors.Num() == 0 || !World || World->GetTimeSeconds() - PlayStartTime < FloatingDropDelay)
+	{
+		return;
+	}
+	for (int32 I = 0; I < PendingDropActors.Num(); ++I)
+	{
+		AActor* A = PendingDropActors[I].Get();
+		UStaticMeshComponent* C = PendingDropComps.IsValidIndex(I) ? PendingDropComps[I].Get() : nullptr;
+		if (IsValid(A) && IsValid(C) && !A->IsHidden())       // (an original already hidden or replaced is left alone)
+		{
+			DropFloatingOriginal(A, C, true);
+		}
+	}
+	PendingDropActors.Reset();
+	PendingDropComps.Reset();
+}
+
 bool APosterRainManager::DropFloatingOriginal(AActor* Actor, UStaticMeshComponent* Comp, bool bReplaceable)
 {
 	UWorld* World = GetWorld();
@@ -5233,6 +5268,7 @@ void APosterRainManager::Tick(float DeltaSeconds)
 	TickIdleItems(DeltaSeconds);
 	TickContacts(DeltaSeconds);
 	TickPushedOriginals(DeltaSeconds);
+	TickPendingDrops();
 	EnforceGroundLimit();
 #if !UE_BUILD_SHIPPING
 	if (bEnterHeld && GEngine && GetWorld() && SizeSteps.Num() > 0)

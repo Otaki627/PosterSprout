@@ -1,0 +1,28 @@
+{
+ "res": 512,
+ "dist_max_cm": 958.274,
+ "seed_world": [
+  398.24,
+  -80.92
+ ],
+ "seed_px4096": [
+  2657.49,
+  2038.46
+ ],
+ "floor": {
+  "center": [
+   290,
+   -160
+  ],
+  "yaw": 37,
+  "size": 900,
+  "z": 290
+ },
+ "file": "RainbowDist.bin",
+ "layout": "row-major, row 0 = PNG top (V=0), col 0 = U=0, float32 little-endian, value = distance cm at that cell if the cell is >=30% opaque else -1",
+ "note": "cell value = smallest distance of the opaque 2048-grid sub-cells inside it (= when the reveal front first enters the cell); world of cell (c,r): U=(c+0.5)/512, V=(r+0.5)/512, lx=900(U-0.5), ly=900(V-0.5), X=290+0.79864lx-0.60182ly, Y=-160+0.60182lx+0.79864ly",
+ "dot2_world": [
+  35.78,
+  -335.62
+ ]
+}

@@ -1,0 +1,437 @@
+﻿{
+    "SM_Mic_PinkBlobCell":  [
+                                0.894,
+                                0.308,
+                                0.593
+                            ],
+    "SM_Mic_RingedOrbPink":  [
+                                 0.955,
+                                 0.383,
+                                 0.643
+                             ],
+    "SM_Mic_BluePompom":  [
+                              0.752,
+                              0.853,
+                              0.981
+                          ],
+    "SM_Mic_Volvox":  [
+                          0.511,
+                          0.95,
+                          0.08
+                      ],
+    "SM_Mic_YellowPurpleOrb":  [
+                                   0.277,
+                                   0.001,
+                                   0.488
+                               ],
+    "SM_Mic_SunOrb":  [
+                          0.983,
+                          0.422,
+                          0.011
+                      ],
+    "SM_Mic_FishEgg":  [
+                           0.097,
+                           0.868,
+                           0.973
+                       ],
+    "SM_Mic_Coccolith":  [
+                             0.15,
+                             0.737,
+                             0.981
+                         ],
+    "SM_Mic_AmoebaPink":  [
+                              0.88,
+                              0.028,
+                              0.436
+                          ],
+    "SM_Ngt_PlanetGreenOrange":  [
+                                     0.902,
+                                     0.436,
+                                     0.042
+                                 ],
+    "SM_Ngt_PlanetBlueSmall":  [
+                                   0.378,
+                                   0.573,
+                                   0.744
+                               ],
+    "SM_Mic_OrangeBrain":  [
+                               0.968,
+                               0.426,
+                               0
+                           ],
+    "SM_Mic_Foraminifera":  [
+                                0.982,
+                                0.722,
+                                0.354
+                            ],
+    "SM_Dia_Actinoptychus":  [
+                                 0.676,
+                                 0.818,
+                                 0.974
+                             ],
+    "SM_Dia_BacillariaStack":  [
+                                   0.603,
+                                   0.9,
+                                   0.972
+                               ],
+    "SM_Dia_BiddulphiaBowtie":  [
+                                    0.972,
+                                    0.856,
+                                    0.545
+                                ],
+    "SM_Dia_CoscinodiscusIrid":  [
+                                     0.973,
+                                     0.817,
+                                     0.4
+                                 ],
+    "SM_Dia_DiamondRhomb":  [
+                                0.682,
+                                0.841,
+                                0.972
+                            ],
+    "SM_Dia_EyeDisc":  [
+                           0.964,
+                           0.904,
+                           0.743
+                       ],
+    "SM_Dia_FlowerDiatom":  [
+                                0.972,
+                                0.86,
+                                0.432
+                            ],
+    "SM_Dia_LicmophoraFan":  [
+                                 0.838,
+                                 0.937,
+                                 0.972
+                             ],
+    "SM_Dia_NaviculaBoat":  [
+                                0.967,
+                                0.877,
+                                0.561
+                            ],
+    "SM_Dia_NeedleLong":  [
+                              0.972,
+                              0.765,
+                              0.218
+                          ],
+    "SM_Dia_PentagonStar":  [
+                                0.972,
+                                0.879,
+                                0.626
+                            ],
+    "SM_Dia_SpindleIrid":  [
+                               0.973,
+                               0.575,
+                               0.187
+                           ],
+    "SM_Dia_SurirellaOval":  [
+                                 0.797,
+                                 0.926,
+                                 0.972
+                             ],
+    "SM_Dia_Triangle":  [
+                            0.933,
+                            0.942,
+                            0.972
+                        ],
+    "SM_Dia_TriceratiumStar":  [
+                                   0.758,
+                                   0.863,
+                                   0.972
+                               ],
+    "SM_EarthRound_Mic":  [
+                              0.359,
+                              0.752,
+                              0.037
+                          ],
+    "SM_GrassClump4_Mic":  [
+                               0,
+                               0.733,
+                               0.632
+                           ],
+    "SM_GrassStrip_Mic_len3":  [
+                                   0,
+                                   0.734,
+                                   0.65
+                               ],
+    "SM_GrassStrip_Mic_len5":  [
+                                   0,
+                                   0.741,
+                                   0.64
+                               ],
+    "SM_Mic_Acantharian":  [
+                               0.979,
+                               0.407,
+                               0.716
+                           ],
+    "SM_Mic_AmphipodCurled":  [
+                                  0.978,
+                                  0.634,
+                                  0.294
+                              ],
+    "SM_Mic_Bipinnaria":  [
+                              0.983,
+                              0.806,
+                              0.373
+                          ],
+    "SM_Mic_BlackSporeCluster":  [
+                                     0.485,
+                                     0.168,
+                                     0.772
+                                 ],
+    "SM_Mic_BlueTentacleTuft":  [
+                                    0.29,
+                                    0.812,
+                                    0.982
+                                ],
+    "SM_Mic_Ceratium":  [
+                            0.982,
+                            0.799,
+                            0.301
+                        ],
+    "SM_Mic_CombJelly":  [
+                             0.935,
+                             0.032,
+                             0.506
+                         ],
+    "SM_Mic_CopepodBlue":  [
+                               0.46,
+                               0.852,
+                               0.983
+                           ],
+    "SM_Mic_CopepodOrange":  [
+                                 0.981,
+                                 0.717,
+                                 0.352
+                             ],
+    "SM_Mic_Cypris":  [
+                          0.982,
+                          0.834,
+                          0.29
+                      ],
+    "SM_Mic_DiatomChain":  [
+                               0.98,
+                               0.807,
+                               0.216
+                           ],
+    "SM_Mic_DotWeb":  [
+                          0.923,
+                          0.83,
+                          0.249
+                      ],
+    "SM_Mic_FuzzyCaterpillar":  [
+                                    0.949,
+                                    0.811,
+                                    0.021
+                                ],
+    "SM_Mic_HaloOrbCell":  [
+                               0.866,
+                               0.812,
+                               0.984
+                           ],
+    "SM_Mic_Heteropod":  [
+                             0.733,
+                             0.953,
+                             0.983
+                         ],
+    "SM_Mic_HydromedusaKnobs":  [
+                                    0.065,
+                                    0.786,
+                                    0.945
+                                ],
+    "SM_Mic_JellyBellBlue":  [
+                                 0.057,
+                                 0.56,
+                                 0.976
+                             ],
+    "SM_Mic_JellyLantern":  [
+                                0.979,
+                                0.509,
+                                0
+                            ],
+    "SM_Mic_JellyPinkCap":  [
+                                0.543,
+                                0.978,
+                                0.094
+                            ],
+    "SM_Mic_MysidGold":  [
+                             0.983,
+                             0.87,
+                             0.49
+                         ],
+    "SM_Mic_Nauplius":  [
+                            0.983,
+                            0.908,
+                            0.72
+                        ],
+    "SM_Mic_NudibranchPink":  [
+                                  0.98,
+                                  0.651,
+                                  0.38
+                              ],
+    "SM_Mic_PinkHaloJelly":  [
+                                 0.83,
+                                 0.977,
+                                 0.327
+                             ],
+    "SM_Mic_Pluteus":  [
+                           0.98,
+                           0.578,
+                           0.001
+                       ],
+    "SM_Mic_PteropodBlue":  [
+                                0.002,
+                                0.556,
+                                0.976
+                            ],
+    "SM_Mic_Pyrocystis":  [
+                              0.459,
+                              0.928,
+                              0.001
+                          ],
+    "SM_Mic_RadiolarianStar":  [
+                                   0.978,
+                                   0.774,
+                                   0.15
+                               ],
+    "SM_Mic_RedAnemoneCell":  [
+                                  0.605,
+                                  0.733,
+                                  0.172
+                              ],
+    "SM_Mic_Rotifer":  [
+                           0.226,
+                           0.971,
+                           0.983
+                       ],
+    "SM_Mic_SeaAngel":  [
+                            0.989,
+                            0.469,
+                            0.017
+                        ],
+    "SM_Mic_ShrimpLarva":  [
+                               0.409,
+                               0.772,
+                               0.982
+                           ],
+    "SM_Mic_Siphonophore":  [
+                                0.973,
+                                0.217,
+                                0.529
+                            ],
+    "SM_Mic_SnowflakeRadiolarian":  [
+                                        0.658,
+                                        0.891,
+                                        0.985
+                                    ],
+    "SM_Mic_SpiralGalaxyCell":  [
+                                    0.984,
+                                    0.972,
+                                    0.953
+                                ],
+    "SM_Mic_Stentor":  [
+                           0.335,
+                           0.88,
+                           0.98
+                       ],
+    "SM_Mic_Tardigrade":  [
+                              0.984,
+                              0.866,
+                              0.544
+                          ],
+    "SM_Mic_Trochophore":  [
+                               0.982,
+                               0.765,
+                               0.076
+                           ],
+    "SM_Mic_VeligerSnail":  [
+                                0.982,
+                                0.837,
+                                0.441
+                            ],
+    "SM_Mic_Vorticella":  [
+                              0.118,
+                              0.974,
+                              0.542
+                          ],
+    "SM_Mic_WhiteAnemone":  [
+                                0.448,
+                                0.724,
+                                0.98
+                            ],
+    "SM_Ngt_BlueShark":  [
+                             0.394,
+                             0.545,
+                             0.972
+                         ],
+    "SM_Ngt_GemCrystals":  [
+                               0.576,
+                               0.286,
+                               0.849
+                           ],
+    "SM_Ngt_GreenEyeTadpole":  [
+                                   0.615,
+                                   0.968,
+                                   0.123
+                               ],
+    "SM_Ngt_GreenPod":  [
+                            0.017,
+                            0.557,
+                            0.141
+                        ],
+    "SM_Ngt_GreenSpiderCrab":  [
+                                   0.037,
+                                   0.635,
+                                   0.317
+                               ],
+    "SM_Ngt_GreenSprouts":  [
+                                0.408,
+                                0.729,
+                                0.031
+                            ],
+    "SM_Ngt_OrangeBear":  [
+                              0.945,
+                              0.182,
+                              0.062
+                          ],
+    "SM_Ngt_RedImp":  [
+                          0.895,
+                          0.04,
+                          0.121
+                      ],
+    "SM_Ngt_RedRingDisc":  [
+                               0.486,
+                               0.005,
+                               0.017
+                           ],
+    "SM_Ngt_RedWeed":  [
+                           0.982,
+                           0.199,
+                           0.488
+                       ],
+    "SM_Ngt_TinyAstronaut":  [
+                                 0.6,
+                                 0.627,
+                                 0.919
+                             ],
+    "SM_Ngt_YellowBunny":  [
+                               0.981,
+                               0.746,
+                               0.066
+                           ],
+    "SM_Ngt_YellowEyeSun":  [
+                                0.595,
+                                0.476,
+                                0.004
+                            ],
+    "SM_Ngt_YellowFlyingFish":  [
+                                    0.683,
+                                    0.617,
+                                    0.086
+                                ],
+    "SM_StemLeafy_Mic":  [
+                             0.012,
+                             0.769,
+                             0.659
+                         ]
+}

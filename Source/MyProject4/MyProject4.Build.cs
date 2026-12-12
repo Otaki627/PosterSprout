@@ -6,7 +6,7 @@ public class MyProject4 : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "PhysicsCore", "CinematicCamera" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "PhysicsCore", "CinematicCamera", "Niagara" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "AssetRegistry" });
 	}
 }
