@@ -1,4 +1,4 @@
-// SPROUT v5 (draft 2, 30 s): a soft Earth rolls and bounces; a rainbow band and the poster's things grow from its trail.
+﻿// SPROUT v5 (draft 2, 30 s): a soft Earth rolls and bounces; a rainbow band and the poster's things grow from its trail.
 //   cut 1 (0 - Cut2Time)  In the white space the Earth pops in at the centre of the frame, then rolls off toward the lower
 //                         left of the screen, bouncing like a soft body. Behind it a rainbow band (the poster floor's
 //                         colours) is laid on the invisible floor like footprints (broken where it was in the air), and
@@ -166,7 +166,7 @@ public:
 
 	/** バウンドの始まり（X = 秒）と最初の高さ（Y = cm）。それぞれ小さくなりながら何回か跳ねる */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|2. 地球")
-	TArray<FVector2D> Bounces = { FVector2D(2.15f, 120.f), FVector2D(11.f, 90.f) };     // twice as high (user, 2026-12-11)
+	TArray<FVector2D> Bounces;     // none: the Earth just rolls (user, 2026-12-12; was {(2.15,120),(11,90)})
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|2. 地球")
 	float BounceGravity = 260.f;     // light and floaty: long, gentle arcs
@@ -240,6 +240,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物")
 	float FillStart = 15.f;
 
+	/** 余白を埋める物を虹の帯から何 cm までに寄せるか（帯のふちから。0 以下で寄せない） */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物")
+	float FillBandReach = 230.f;
+
 	/** 使わない物（白・パステルの部分が 7 割を超える物。セットアップが入れる） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物")
 	TArray<TObjectPtr<UStaticMesh>> PaleMeshes;
@@ -247,6 +251,18 @@ public:
 	/** 這い出す物の大きさ（ポスターの何倍か） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物")
 	float SproutScale = 1.7f;
+
+	/** 草・茎・芽・蔦の物だけさらに何倍にするか */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物")
+	float GrassScale = 2.0f;
+
+	/** 草・蔦の物が選ばれる割合（0〜1） */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物")
+	float GrassShare = 0.55f;
+
+	/** 生える間隔の倍率：転がり始め（まばら）→ 終わり（密）。段々と増えていく */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物")
+	FVector2D SproutSpacingRamp = FVector2D(2.6f, 0.65f);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物")
 	float SproutDelay = 0.45f;
@@ -278,15 +294,23 @@ public:
 	TArray<FSproutRollItem> SkyItems;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|5. 物の雨")
-	int32 RainCount = 34;
+	int32 RainCount = 22;
 
 	/** レンズのすぐ前をふんわり落ちていく物の数（ボケて手前に見える） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|5. 雨")
-	int32 NearCount = 9;
+	int32 NearCount = 5;
 
 	/** 床に着いてから、はじけて消えるまでの秒数 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|5. 物の雨")
 	float RainPopDelay = 0.15f;
+
+	/** 雨が降り始める時刻（秒）。転がりの終盤だけ降る */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|5. 物の雨")
+	float RainStart = 15.f;
+
+	/** 床の手前でふわっと速さが落ちる時間（秒。空気の抵抗。大きいほどゆっくり着く） */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|5. 物の雨")
+	float RainSettle = 0.9f;
 
 	/** はじけた時に飛び散る丸（v4 と同じ Niagara）と、物ごとのメインカラー */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|5. 物の雨")
@@ -297,7 +321,7 @@ public:
 
 	/** 落ちる速さ（cm/秒、最小・最大） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|5. 物の雨")
-	FVector2D RainSpeed = FVector2D(75.f, 130.f);
+	FVector2D RainSpeed = FVector2D(55.f, 95.f);
 
 	/** カメラのすぐ前を縦に横切る物：始まり・かかる秒数・カメラからの距離・大きさ（cm） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|5. 物の雨")
@@ -497,6 +521,8 @@ public:
 #endif
 
 private:
+	/** how high a rain piece still is, Left seconds before it lands: steady speed, easing off near the floor (air drag) */
+	float RainHeight(float FallSpeed, float Left) const;
 	UPROPERTY()
 	TObjectPtr<USceneComponent> Root;
 

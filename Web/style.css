@@ -1,4 +1,11 @@
-/* Poster Rain web: the 3D scene stays fixed behind; the page text scrolls over it.
+/* SPROUT web: the 3D scene stays fixed behind; the page text scrolls over it.
+ *
+ * デザインの考え方
+ *   東京藝術大学大学院映像研究科ゲームコース展のサイト（GEIDAI GAMES 06 / 07）にならって、
+ *   上に細い帯（ロゴと案内）、大きなロゴ、英語の見出し＋日本語の小見出し、四角い印つきの開催概要、
+ *   という組み立てにしています。色はポスターと同じグレー 1 色で、文字は動きません。
+ *   3D の作品がいちばんの主役なので、文字は画面の片側（スマホでは上）にまとめ、カードは半透明にして
+ *   後ろの作品が透けて見えるようにしています。カードの間の空き（.spacer）では作品だけが見えます。
  *
  * Responsive layout (文字の並べかた):
  *   html[data-text] is set by js/main.js from the same screen profile as the 3D composition (js/layout-config.js
@@ -9,27 +16,44 @@
  *              composed into the right part.
  *   For "left" and "side", js/main.js measures where the column actually ends and the composition and the rain's
  *   landing area stay to the right of it, so the widths below can be changed freely (no number to keep in step).
- *   Sizes use clamp(), so they grow smoothly with the screen. Safe-area insets keep text off notches and rounded
- *   corners (index.html has viewport-fit=cover).
+ *   For "top" profiles with belowText, js/main.js measures the bottom of the hero's last child (.venue-short) and puts
+ *   the scene below it: keep the venue line the last thing inside .hero.
  *   Taps go through the text to the 3D scene (pointer-events: none), except on links and buttons.
  */
 :root {
-  --ink: #3a3550;
-  --soft: rgba(255, 255, 255, 0.72);
+  /* 色（動画の虹の帯の色） */
+  /* 色はポスターと同じグレー 1 色。文字・ロゴ・見出し・線をすべてこの色にしています */
+  --gray: #9d9d9d;
+  --c1: var(--gray);
+  --c2: var(--gray);
+  --c3: var(--gray);
+  --c4: var(--gray);
+  --c5: var(--gray);
+  --c6: var(--gray);
+  --ink: var(--gray);   /* 文字 */
+  --ink-soft: var(--gray);
+  --card: rgba(255, 255, 255, 0.78);
+  --rainbow: linear-gradient(90deg, var(--gray), var(--gray));
+  --font-ja: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  --font-en: "Archivo Black", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --bar-h: 3.4rem;              /* 上の帯の高さ */
   /* side padding of the text column: grows with the screen, never under the notch */
   --pad-l: max(clamp(1rem, 0.6rem + 2.5vw, 2.5rem), env(safe-area-inset-left));
   --pad-r: max(clamp(1rem, 0.6rem + 2.5vw, 2.5rem), env(safe-area-inset-right));
   --col: 30rem;                 /* width of the text column */
 }
 * { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--bar-h) + 1rem); }
 html, body {
   margin: 0;
   background: #ffffff;
   color: var(--ink);
-  font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  font-family: var(--font-ja);
+  font-weight: 500;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  font-feature-settings: "palt";
 }
 #scene {
   position: fixed;
@@ -51,8 +75,74 @@ html, body {
   max-width: calc(var(--col) + var(--pad-l) + var(--pad-r));
   padding: 0 var(--pad-r) env(safe-area-inset-bottom) var(--pad-l);
   pointer-events: none;         /* taps go through to the scene… */
+  /* 文字の列の幅を物差しにする（cqi = 列の幅の 1%）。列は画面の大きさに合わせて伸び縮みするので、
+     タイトル・カード・文字・余白は、すべて画面の大きさに比例して拡大縮小します */
+  container-type: inline-size;
 }
 #content a, #content button { pointer-events: auto; }   /* …except on links and buttons */
+
+/* ---- 上の細い帯 ---- */
+.topbar {
+  position: fixed;
+  z-index: 3;
+  top: 0; left: 0; right: 0;
+  height: calc(var(--bar-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--pad-r) 0 var(--pad-l);
+  display: flex;
+  align-items: center;
+  gap: clamp(0.6rem, 0.3rem + 1vw, 1.2rem);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.topbar::after {                /* 下の線 */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--gray);
+}
+.topbar a { pointer-events: auto; color: inherit; text-decoration: none; }
+.topbar-mark {
+  font-family: var(--font-en);
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  background: var(--rainbow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+.topbar-org {
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  padding-left: clamp(0.6rem, 0.3rem + 1vw, 1.2rem);
+  border-left: 2px solid var(--ink);
+}
+.topbar-nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.topbar-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.2rem;
+  padding: 0 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 999px;
+  transition: background-color 0.2s, color 0.2s;
+}
+.topbar-nav a:hover { background: var(--ink); color: #fff; }
+.topbar-nav .sns { width: 2.2rem; padding: 0; }
+.topbar-nav svg { width: 1.05rem; height: 1.05rem; fill: currentColor; }
 
 /* ---- the title area ---- */
 .hero {
@@ -61,64 +151,246 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding-top: max(12vh, calc(env(safe-area-inset-top) + 1.5rem));
-  padding-top: max(12svh, calc(env(safe-area-inset-top) + 1.5rem));
+  padding-top: max(calc(var(--bar-h) + 7vh), calc(env(safe-area-inset-top) + var(--bar-h) + 1.2rem));
+  padding-top: max(calc(var(--bar-h) + 7svh), calc(env(safe-area-inset-top) + var(--bar-h) + 1.2rem));
 }
-h1 {
-  margin: 0 0 0.6rem;
-  font-size: clamp(2.1rem, 1.3rem + 4.5vw, 4.4rem);
-  line-height: 1.15;
-  letter-spacing: 0.04em;
-  color: #ff6fa8;
-  text-shadow: 0 2px 0 #fff, 0 0 18px #fff;
+.hero > p, .wordmark { text-shadow: 0 0 10px #fff, 0 0 3px #fff; }
+.eyebrow {
+  margin: 0 0 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: clamp(0.88rem, 0.8rem + 0.4vw, 1.15rem);
+  font-size: max(0.8rem, 3.8cqi);
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
 }
-.lead {
+.eyebrow-sub {
+  margin-top: 0.3rem;
+  font-size: 0.82em;
+  font-weight: 900;                /* 上の 2 行と同じ太さ（ユーザーの決定） */
+  color: var(--ink-soft);
+}
+
+/* SPROUT のロゴ：ポスターの文字を 1 文字ずつ型（マスク）にして、色を流し込んでいます。
+   文字の幅は元画像の幅（S 310, P 321, R 327, O 359, U 337, T 270 px／高さ 306 px）で、となりと 4px 重ねています。 */
+.wordmark {
+  --total: 1904;                /* 6 文字の幅の合計（重なりを引いた値） */
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
   margin: 0;
-  font-size: clamp(1rem, 0.92rem + 0.35vw, 1.3rem);
-  line-height: 1.8;
-  text-shadow: 0 0 10px #fff, 0 0 4px #fff;
+  padding: 0.2rem 0 0;
+  line-height: 0;
+  text-shadow: none;
 }
-.hint {
-  margin-top: 2rem;
-  font-size: clamp(0.8rem, 0.76rem + 0.2vw, 0.95rem);
-  opacity: 0.7;
-  text-shadow: 0 0 8px #fff;
+.wordmark .ch {
+  --w: 310;
+  display: block;
+  width: calc(100% * var(--w) / var(--total));
+  aspect-ratio: var(--w) / 306;
+  margin-left: calc(-100% * 4 / var(--total));
+  background: var(--c);
+  -webkit-mask: var(--m) center / 100% 100% no-repeat;
+  mask: var(--m) center / 100% 100% no-repeat;
 }
+.wordmark .ch:first-child { margin-left: 0; }
+.ch-s { --i: 0; --w: 310; --c: var(--c1); --m: url("assets_web/logo/sprout_0.png"); }
+.ch-p { --i: 1; --w: 321; --c: var(--c2); --m: url("assets_web/logo/sprout_1.png"); }
+.ch-r { --i: 2; --w: 327; --c: var(--c3); --m: url("assets_web/logo/sprout_2.png"); }
+.ch-o { --i: 3; --w: 359; --c: var(--c4); --m: url("assets_web/logo/sprout_3.png"); }
+.ch-u { --i: 4; --w: 337; --c: var(--c5); --m: url("assets_web/logo/sprout_4.png"); }
+.ch-t { --i: 5; --w: 270; --c: var(--c6); --m: url("assets_web/logo/sprout_5.png"); }
+
+.en-title {
+  margin: 0.8rem 0 0;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(0.62rem, 0.58rem + 0.2vw, 0.78rem);
+  font-size: max(0.6rem, 2.6cqi);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+}
+.en-title .br-narrow { display: none; }
+.date-big {
+  margin: 1.1rem 0 0;
+  font-weight: 400;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  font-family: var(--font-en);
+  font-size: clamp(1.55rem, 1.1rem + 2vw, 2.6rem);
+  font-size: max(1.4rem, 8.6cqi);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+.date-big small {
+  margin-left: 0.25em;
+  font-size: 0.42em;
+  letter-spacing: 0.06em;
+  vertical-align: 0.6em;
+}
+.date-big .d { white-space: nowrap; }
+.date-big .dash { margin-right: 0.3em; color: var(--c1); }
+.venue-short {
+  margin: 0.5rem 0 0;
+  font-size: clamp(0.82rem, 0.78rem + 0.25vw, 1rem);
+  font-size: max(0.78rem, 3.3cqi);
+  font-weight: 700;
+  line-height: 1.6;
+}
+.venue-short span { display: inline-block; }
+.venue-short .free { margin-top: 0.15rem; padding: 0 0.5rem; color: #fff; background: var(--ink); border-radius: 0.25rem; text-shadow: none; }
 
 /* ---- the cards ---- */
 .card {
-  background: var(--soft);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border-radius: clamp(0.9rem, 0.7rem + 0.8vw, 1.4rem);
-  padding: clamp(1rem, 0.85rem + 0.6vw, 1.6rem) clamp(1.1rem, 0.9rem + 0.8vw, 1.9rem);
-  margin: 0 0 1rem;
-  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.1rem);
-  line-height: 1.8;
-  box-shadow: 0 4px 24px rgba(120, 110, 180, 0.12);
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.08rem);
+  font-size: max(0.84rem, 3.5cqi);   /* カードの中の大きさは すべてこの文字の大きさ（em）が基準 */
+  border-radius: 0.5em;
+  padding: 1.4em 1.6em;
+  margin: 0 0 1.5em;                 /* カード同士のすき間（約 1.5 文字分） */
+  /* カードは画面の横幅いっぱい（左右に 文字の列と同じ余白）。幅は js/site.js が測って --card-w に入れます。
+     文字の大きさは列の幅に比例したまま（cqi）で、カードだけ横に広がります */
+  width: var(--card-w, 100%);
+  line-height: 1.85;
+  box-shadow: 0 6px 30px rgba(60, 50, 120, 0.1);
+  border-top: 2px solid var(--accent, var(--c1));
 }
-.card h2 { margin: 0 0 0.4rem; font-size: clamp(1.1rem, 0.98rem + 0.5vw, 1.5rem); color: #6b8cff; }
-.card p { margin: 0.3rem 0; }
-.card dl { display: grid; grid-template-columns: 4em 1fr; gap: 0.2rem 0.6rem; margin: 0; }
-.card dt { opacity: 0.6; }
-.card dd { margin: 0; }
-.card a { color: #ff6fa8; }
-.spacer { height: 70vh; }
+.card-news { --accent: var(--c1); }
+.card-info { --accent: var(--gray); }
+.card-follow { --accent: var(--c6); }
+.card h2 {
+  margin: 0 0 0.6em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1em 0.7em;
+  line-height: 1.1;
+}
+.h-en {
+  font-family: var(--font-en);
+  font-size: 2.1em;
+  font-size: 7.2cqi;            /* 列の幅に比例（スマホでも INFORMATION が 1 行に収まる大きさ） */
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+}
+.h-ja {
+  font-size: 0.86em;
+  font-weight: 900;
+  color: var(--ink);
+}
+.h-ja::before {                 /* 藝大ゲームコース展のサイトと同じ 四角い印 */
+  content: "";
+  display: inline-block;
+  width: 0.75em; height: 0.75em;
+  margin-right: 0.4em;
+  vertical-align: -0.05em;
+  background: var(--accent);
+}
+.card p { margin: 0.35em 0; }
+
+
+/* 開催概要 */
+.info {
+  display: grid;
+  grid-template-columns: 3.6em 1fr;
+  gap: 0;
+  margin: 0;
+}
+.info dt, .info dd {
+  margin: 0;
+  padding: 0.6em 0;
+  border-bottom: 1px dashed rgba(35, 33, 58, 0.22);
+}
+.info dt:last-of-type, .info dd:last-of-type { border-bottom: 0; }
+.info dt {
+  font-weight: 900;
+  color: var(--ink);
+}
+.info dd { font-weight: 700; line-height: 1.6; }
+.badge {
+  display: inline-block;
+  margin: 0 0.4em 0.2em 0;
+  padding: 0.1em 0.7em;
+  font-size: 0.9em;
+  font-weight: 900;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+}
+.badge + .badge { background: var(--gray); }
+
+/* SNS */
+.sns-list { list-style: none; margin: 0.9em 0 0.2em; padding: 0; display: grid; gap: 0.6em 1em; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr)); }   /* 広いカードでは X と Instagram を横に並べる */
+.sns-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 0.75em 1em;
+  color: var(--ink);
+  text-decoration: none;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 0.6em;
+  box-shadow: 4px 4px 0 var(--accent);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.sns-list a:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--accent); }
+.sns-list a:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--accent); }
+.sns-list svg { flex: none; width: 1.6em; height: 1.6em; fill: currentColor; }
+.sns-list span { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.sns-list b { font-family: var(--font-en); font-weight: 400; font-size: 1.05em; }
+.sns-list small { font-size: 0.82em; font-weight: 700; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+/* いちばん下 */
+.foot {
+  padding: 0 0 2.5em;
+  font-size: 0.8rem;
+  font-size: max(0.72rem, 2.7cqi);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-shadow: 0 0 8px #fff, 0 0 3px #fff;
+}
+.foot p { margin: 0.3em 0; }
+.foot-sprout {
+  font-family: var(--font-en);
+  font-weight: 400;
+  font-size: 2.5em;
+  line-height: 1;
+  background: var(--rainbow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+.foot a { color: var(--ink); }
+
+
+.spacer { height: 70vh; }   /* タイトルと最初のカードの間など（作品だけが見える所） */
+.spacer-end { height: 45vh; }
+
+/* 英語の展覧会名：パソコンなど（'left'）ではロゴの下に。縦長・横長スマホでは開催概要の「展覧会名」だけに出します
+   （タイトルまわりを短くして、その下に作品が大きく見えるように） */
+html:not([data-text="left"]) .en-title { display: none; }
+.info .name-en { display: block; margin-top: 0.3rem; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.78em; line-height: 1.45; color: var(--ink-soft); }
 
 /* ---- "left": computers, landscape tablets, wide screens: a column on the left ---- */
-/* The column takes about a third of the width (20-30rem), so the scene keeps most of the screen beside it. */
-html[data-text="left"] { --col: clamp(20rem, 32vw, 30rem); }
-html[data-text="left"] #content { margin-left: clamp(0rem, 4vw - 1rem, 6rem); }
-html[data-text="left"] .hero { padding-top: max(14vh, calc(env(safe-area-inset-top) + 1.5rem)); }
+/* The column takes about a third of the width (at least 20rem, no upper limit), so the scene keeps most of the
+   screen beside it, and everything in the column grows and shrinks with the screen. */
+html[data-text="left"] { --col: max(20rem, 32vw); }
+html[data-text="left"] #content { margin-left: 3vw; }
+html[data-text="left"] .hero { padding-top: max(calc(var(--bar-h) + 9vh), calc(env(safe-area-inset-top) + var(--bar-h) + 1.5rem)); }
 
-/* Large screens: a slightly wider column and more air around it. */
-@media (min-width: 1600px) {
-  :root, html[data-text="left"] { --col: 34rem; }
-  html[data-text="left"] #content { margin-left: 5vw; }
-}
-@media (min-width: 2400px) {
-  :root, html[data-text="left"] { --col: 40rem; }
-}
 
 /* ---- "top": portrait (phones, tablets held upright): one column ---- */
 html[data-text="top"] #content { margin: 0 auto 0 0; }
@@ -127,38 +399,59 @@ html[data-text="top"] #content { margin: 0 auto 0 0; }
   html[data-text="top"] { --col: 34rem; }
 }
 
+/* 狭い画面（スマホ縦）：上の帯は ロゴと SNS だけ、英語の名前は改行を増やす */
+@media (max-width: 620px) {
+  :root { --bar-h: 3rem; }
+  .topbar-org { display: none; }
+  .topbar-nav a:not(.sns) { padding: 0 0.7rem; }
+  .en-title .sep { display: none; }
+  .en-title .br-narrow { display: inline; }
+  .hero { padding-top: max(calc(var(--bar-h) + 4svh), calc(env(safe-area-inset-top) + var(--bar-h) + 1rem)); }
+}
+@media (max-width: 380px) {
+  .topbar-nav a:not(.sns) { display: none; }
+}
+
 /* ---- "side": landscape phones: a narrow column at the left edge, the 3D scene stays visible on the right ---- */
 html[data-text="side"] {
   --pad-l: max(0.9rem, env(safe-area-inset-left));
   --pad-r: 0.6rem;
+  --bar-h: 2.6rem;
 }
-html[data-text="side"] #content { max-width: calc(max(15rem, 40vw) + env(safe-area-inset-left)); }
+html[data-text="side"] .topbar-org { display: none; }
+html[data-text="side"] .topbar-mark { font-size: 1.1rem; }
+html[data-text="side"] .topbar-nav a { height: 1.9rem; }
+html[data-text="side"] .topbar-nav .sns { width: 1.9rem; }
+html[data-text="side"] #content { max-width: calc(max(16rem, 40vw) + env(safe-area-inset-left)); }
 html[data-text="side"] .hero {
   min-height: 100vh;
   min-height: 100svh;
-  padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.5rem));
+  padding-top: max(calc(var(--bar-h) + 0.8rem), calc(env(safe-area-inset-top) + var(--bar-h) + 0.5rem));
 }
-html[data-text="side"] h1 { font-size: clamp(1.6rem, 1rem + 5vh, 2.6rem); margin-bottom: 0.4rem; }
-html[data-text="side"] .lead { font-size: clamp(0.88rem, 0.8rem + 0.6vh, 1rem); line-height: 1.65; }
-html[data-text="side"] .hint { margin-top: 1rem; }
+html[data-text="side"] .eyebrow { font-size: 0.74rem; margin-bottom: 0.5rem; gap: 0; }
+html[data-text="side"] .en-title { display: none; }
+html[data-text="side"] .date-big { margin-top: 0.6rem; font-size: clamp(1.1rem, 0.6rem + 4vh, 1.6rem); }
+html[data-text="side"] .venue-short { font-size: 0.75rem; margin-top: 0.3rem; }
 html[data-text="side"] .card {
   padding: 0.8rem 1rem;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   line-height: 1.65;
-  border-radius: 0.9rem;
 }
-html[data-text="side"] .card h2 { font-size: 1.02rem; }
 html[data-text="side"] .spacer { height: 60vh; }
 
 /* ---- loading cover ---- */
+/* 読み込み中: 文字はすぐ出す（このおおいは 文字の後ろ、3D の前）。3D の準備ができたら おおいが消えて 3D がふわっと出る。
+   右下で小さな地球が回る */
 #loading {
   position: fixed;
   inset: 0;
-  z-index: 5;
+  z-index: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 max(1.2rem, 3vmin) calc(max(1.2rem, 3vmin) + env(safe-area-inset-bottom)) 0;
+  pointer-events: none;
   background: #fff;
   transition: opacity 0.6s;
   font-size: clamp(0.85rem, 0.8rem + 0.2vw, 1rem);
@@ -166,11 +459,13 @@ html[data-text="side"] .spacer { height: 60vh; }
 #loading.done { opacity: 0; pointer-events: none; }
 /* 回る地球: 32 コマを横一列につないだ画像を、1 コマずつずらして見せる */
 .globe-spin {
-  --g: clamp(7rem, 22vmin, 12rem);   /* 地球の大きさ */
+  --g: clamp(3.2rem, 8vmin, 5rem);   /* 地球の大きさ（右下に小さく） */
   width: var(--g);
   height: var(--g);
   background: url("assets_web/loading_globe.webp") 0 0 / calc(var(--g) * 32) var(--g) no-repeat;
   animation: globe-turn 3.2s steps(32) infinite;
+  /* サイトの中の地球と同じ鮮やかさに（もやと色調整のぶん、少し淡く）。画面の地球を測って合わせた値 */
+  filter: saturate(0.62) brightness(1.02);
 }
 @keyframes globe-turn { to { background-position-x: calc(var(--g) * -32); } }
 .sr-only {

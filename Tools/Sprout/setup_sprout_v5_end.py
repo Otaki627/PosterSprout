@@ -31,6 +31,7 @@ SENSOR_H = SENSOR_W * 16.0 / 9.0
 HOLD_AFTER_WHITE = -1.1
 # The whole poster shot sits this share of the frame higher (user, 2026-12-11: room for Instagram's UI at the bottom)
 FRAME_SHIFT = 0.13
+AIR_DRAG = 2.5          # the ending's drop: air drag (1/s) so it drifts down instead of a physics-sim fall (user, 2026-12-12)
 END_WHITE_GAIN = 1.0      # (was 5 / 3 while the render camera clamped f/0.7: now its lens is copied too)
 END_TITLE_GAIN = 1.0
 # MRQ engine warm-up: game time runs for these frames before frame 0 (Poster Rain's StartDelay 32/30 covers them)
@@ -85,6 +86,14 @@ def build_level(v):
     mgr = next((a for a in actors if isinstance(a, unreal.PosterRainManager)), None)
     if not mgr:
         raise RuntimeError("no Poster Rain manager in " + SRC_MAP)
+    # the poster's extra light for the Earth alone (lighting channel 1 only): off (user, 2026-12-12, draft 10)
+    for a in actors:
+        for c in a.get_components_by_class(unreal.LightComponent):
+            ch = c.get_editor_property("lighting_channels")
+            if ch.get_editor_property("channel1") and not ch.get_editor_property("channel0"):
+                c.set_editor_property("intensity", 0.0)
+                c.set_visibility(False)
+                log("earth-only light %s off" % a.get_actor_label())
     fixed = mgr.get_editor_property("fixed_camera")
     log("manager %s, its camera %s" % (mgr.get_actor_label(), fixed.get_actor_label() if fixed else None))
 
@@ -94,6 +103,7 @@ def build_level(v):
     old_start = mgr.get_editor_property("start_delay")
     delay = WARMUP_FRAMES / float(FPS) + max(0.0, white_gone + HOLD_AFTER_WHITE)      # from BeginPlay
     mgr.set_editor_property("floating_drop_delay", delay)
+    mgr.set_editor_property("air_drag", AIR_DRAG)
     mgr.set_editor_property("start_delay", old_start + delay)    # the preview's gap (old_start) between the drop and the rain
     # look
     for prop, value in (("fog_strength", FOG_STRENGTH), ("fog_start_distance", FOG_START), ("grade_saturation", SATURATION),

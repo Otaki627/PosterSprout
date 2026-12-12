@@ -1,4 +1,4 @@
-// SPROUT v5 roll director: see SproutRoll.h. Every pose is a closed-form function of time and of the plan.
+﻿// SPROUT v5 roll director: see SproutRoll.h. Every pose is a closed-form function of time and of the plan.
 // Names here are kept apart from the other Sprout files (unity builds put them in one translation unit).
 #include "SproutRoll.h"
 
@@ -54,6 +54,28 @@ namespace SproutRollMath
 	}
 }
 namespace SRM = SproutRollMath;
+
+// grass, stems, sprouts and weeds (made bigger and more of them); the long ones are vines that creep along the band
+static bool SproutRollIsGrassy(const UStaticMesh* M)
+{
+	if (!M) return false;
+	const FString N = M->GetName();
+	return N.Contains(TEXT("Grass")) || N.Contains(TEXT("Stem")) || N.Contains(TEXT("GreenSprouts")) || N.Contains(TEXT("Weed"));
+}
+static bool SproutRollIsVine(const UStaticMesh* M)
+{
+	if (!M) return false;
+	const FString N = M->GetName();
+	return N.Contains(TEXT("Strip")) || N.Contains(TEXT("Stem"));
+}
+
+float ASproutRollDirector::RainHeight(float FallSpeed, float Left) const
+{
+	// steady speed high up; over the last RainSettle seconds it slows to a soft touch (no gravity snap)
+	const float Ts = FMath::Max(0.05f, RainSettle);
+	Left = FMath::Max(0.f, Left);
+	return FallSpeed * (Left - Ts * (1.f - FMath::Exp(-Left / Ts)));
+}
 
 static UStaticMeshComponent* SproutRollMakeMesh(AActor* Owner, USceneComponent* Parent, UStaticMesh* Mesh, const TArray<UMaterialInterface*>& Mats)
 {
@@ -385,16 +407,17 @@ void ASproutRollDirector::BuildPlan()
 			FSproutRollPiece Probe;
 			SproutRollInitPiece(Probe, It);
 			if (Probe.Size > 150.f || PaleMeshes.Contains(It.Mesh)) continue;
-			(It.Mesh->GetName().Contains(TEXT("Grass")) ? Grass : Other).Add(I);
+			(SproutRollIsGrassy(It.Mesh) ? Grass : Other).Add(I);
 		}
 		const float SEnd = RollDistance(WhiteFadeStart - 1.2f);
 		float S = 70.f;
 		while (S < SEnd && (Grass.Num() + Other.Num()) > 0)
 		{
-			const bool bGrass = Grass.Num() > 0 && (Other.Num() == 0 || Rng.FRand() < 0.42f);
+			const bool bGrass = Grass.Num() > 0 && (Other.Num() == 0 || Rng.FRand() < GrassShare);
 			const TArray<int32>& Pool = bGrass ? Grass : Other;
 			const float Side = Rng.FRand() < 0.5f ? -1.f : 1.f;
 			const float Out = FMath::Pow(Rng.FRand(), 1.4f) * SproutSpread;
+			bool bVine = false;
 			FVector2D C;
 			float Yaw;
 			FQuat R;
@@ -407,18 +430,30 @@ void ASproutRollDirector::BuildPlan()
 			{
 				FSproutRollPiece Q;
 				SproutRollInitPiece(Q, PosterItems[Pool[Rng.RandHelper(Pool.Num())]]);
-				Q.BaseScale *= SproutScale;
-				Q.Height *= SproutScale;
-				Q.Size *= SproutScale;
-				const float L = Side * (BandHalf + 10.f + 0.3f * Q.Size + Out);
+				const float K = SproutScale * (bGrass ? GrassScale : 1.f);
+				Q.BaseScale *= K;
+				Q.Height *= K;
+				Q.Size *= K;
+				// vines (long grass strips, leafy stems) creep along the band's edge
+				const bool bV = bGrass && SproutRollIsVine(Q.Mesh);
+				const float L = Side * (BandHalf + 10.f + 0.3f * Q.Size + (bV ? 0.15f * Out : Out));
 				const FVector2D Cand = C + Normal(Yaw) * L;
 				const float Near = SameNear(Q.Mesh, Cand);
-				if (Near > BestNear) { BestNear = Near; P = Q; Lat = L; XY = Cand; }
+				if (Near > BestNear) { BestNear = Near; P = Q; Lat = L; XY = Cand; bVine = bV; }
 			}
 			P.Role = ESproutRollRole::Sprout;
 			P.Phase = Rng.FRand();
 			P.Foot = FVector(XY.X, XY.Y, GroundZ + FMath::Clamp(P.Foot.Z - GroundZ, -40.f, 10.f));
-			P.BaseRot = FQuat(FVector::UpVector, Rng.FRandRange(0.f, 2.f * PI)) * P.BaseRot;
+			if (bVine && P.Mesh)
+			{
+				// turn its long side along the band
+				const FVector Ext = P.Mesh->GetBoundingBox().GetSize();
+				const FVector Long = P.BaseRot.RotateVector(Ext.X >= Ext.Y ? FVector::ForwardVector : FVector::RightVector);
+				const float Now = FMath::RadiansToDegrees(FMath::Atan2(Long.Y, Long.X));
+				P.BaseRot = FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw - Now + Rng.FRandRange(-12.f, 12.f) + (Rng.FRand() < 0.5f ? 180.f : 0.f))) * P.BaseRot;
+			}
+			else
+				P.BaseRot = FQuat(FVector::UpVector, Rng.FRandRange(0.f, 2.f * PI)) * P.BaseRot;
 			const float Az = Rng.FRandRange(0.f, 2.f * PI);
 			P.TiltAxis = FVector(FMath::Cos(Az), FMath::Sin(Az), 0.f);
 			// after the Earth has rolled clear of the spot; the farther out, the later
@@ -429,7 +464,9 @@ void ASproutRollDirector::BuildPlan()
 				&& FMath::Abs(Lat) - 0.5f * P.Size > 1.15f * EarthRadius)
 				P.Birth = FMath::Max(FollowStart, TimeAtDistance(S) - Rng.FRandRange(0.8f, 2.6f));
 			if (P.Birth < WhiteFadeStart - 0.4f) Pieces.Add(P);
-			S += SproutSpacing * Rng.FRandRange(0.55f, 1.45f);
+			// sparse at first, denser and denser as it rolls on
+			const float Ramp = FMath::Lerp(SproutSpacingRamp.X, SproutSpacingRamp.Y, SRM::Smooth(0.f, 1.f, S / FMath::Max(1.f, SEnd)));
+			S += SproutSpacing * FMath::Max(0.1f, Ramp) * Rng.FRandRange(0.55f, 1.45f);
 		}
 	}
 
@@ -438,14 +475,17 @@ void ASproutRollDirector::BuildPlan()
 	for (int32 I = 0; I < SkyItems.Num(); ++I) if (SkyItems[I].Mesh && !PaleMeshes.Contains(SkyItems[I].Mesh)) SkyPool.Add(I);
 	if (SkyPool.Num() > 0)
 	{
-		const float L0 = Cut2Time + 2.f, L1 = WhiteFadeStart - 0.2f;
+		const float R0 = FMath::Max(Cut2Time, RainStart);
+		const float L1 = WhiteFadeStart - 0.2f;
 		const float SStop = RollDistance(WhiteFadeStart);
 		for (int32 I = 0; I < RainCount; ++I)
 		{
 			FSproutRollPiece P;
 			const bool bFarOne = (I % 3) == 2;                  // every third one far off, and bigger
 			const float Target = bFarOne ? Rng.FRandRange(80.f, 150.f) : Rng.FRandRange(42.f, 95.f);
-			P.Land = FMath::Lerp(L0, L1, (I + Rng.FRand()) / FMath::Max(1, RainCount));
+			// births spread out after RainStart (so the rain builds up instead of all appearing at once)
+			const float Born = FMath::Lerp(R0, L1 - 3.5f, (I + Rng.FRand()) / FMath::Max(1, RainCount));
+			P.Land = FMath::Min(Born + Rng.FRandRange(3.5f, 6.f), L1);
 			const float SLand = RollDistance(P.Land);
 			// The best of 40 tries: the spot with the most room (from the camera, the Earth's later path, the sprouts and
 			// the rain already placed); a spot with room everywhere is taken at once.
@@ -500,10 +540,10 @@ void ASproutRollDirector::BuildPlan()
 			P.BaseRot = FQuat(FVector::UpVector, Rng.FRandRange(0.f, 2.f * PI));
 			P.Foot = FVector(XY.X, XY.Y, GroundZ);
 			P.FallSpeed = Rng.FRandRange(RainSpeed.X, RainSpeed.Y);
-			P.Birth = FMath::Max(P.Land - Rng.FRandRange(4.5f, 7.5f), Cut2Time);       // nothing falls in cut 1
-			P.SwayAmp = FVector2D(Rng.FRandRange(10.f, 32.f), Rng.FRandRange(10.f, 32.f));
+			P.Birth = Born;       // only late in the roll
+			P.SwayAmp = FVector2D(Rng.FRandRange(18.f, 45.f), Rng.FRandRange(18.f, 45.f));
 			P.SpinAxis = SRM::RandUnit(Rng);
-			P.SpinDeg = Rng.FRandRange(160.f, 480.f);
+			P.SpinDeg = Rng.FRandRange(90.f, 260.f);
 			P.Burst = P.Land + RainPopDelay * Rng.FRandRange(0.8f, 1.3f);
 			if (const FLinearColor* Col = MainColors.Find(P.Mesh)) P.Color = *Col;
 			Pieces.Add(P);
@@ -534,7 +574,7 @@ void ASproutRollDirector::BuildPlan()
 		// a few drift down close in front of the lens, out of focus, off to the sides of the Earth
 		for (int32 I = 0; I < NearCount; ++I)
 		{
-			const float T0 = Cut2Time + 0.6f, T1 = CrossTime - 1.2f;
+			const float T0 = FMath::Max(Cut2Time + 0.6f, RainStart) + 2.3f, T1 = FMath::Max(T0 + 1.f, CrossTime - 1.2f);     // whole pass after RainStart
 			const float Mid = FMath::Lerp(T0, T1, (I + Rng.FRandRange(0.2f, 0.8f)) / FMath::Max(1, NearCount));
 			const float Dur = Rng.FRandRange(3.2f, 4.6f);
 			int32 Pick = SkyPool[Rng.RandHelper(SkyPool.Num())];
@@ -580,6 +620,14 @@ void ASproutRollDirector::BuildPlan()
 		const float TanH = 0.5f * SensorW / Focal, TanV = 0.5f * SensorH / Focal;
 		const int32 GX = 4, GY = 7;
 		const float SAll = RollDistance(WhiteFadeStart);
+		// fill pieces pulled to the band stand this far from its centre line: clear of it at the biggest size any of them grows to
+		float FillEdge = BandHalf + 20.f;
+		for (int32 I : Pool)
+		{
+			FSproutRollPiece Probe;
+			SproutRollInitPiece(Probe, PosterItems[I]);
+			FillEdge = FMath::Max(FillEdge, BandHalf + 20.f + 0.35f * FMath::Min(2.f * SproutScale * Probe.Size, FMath::Max(SproutScale * Probe.Size, FillMaxSize)));
+		}
 		int32 Added = 0;
 		for (float Tc = FMath::Max(RollStart + 0.8f, FillStart + 0.3f); Tc < WhiteFadeStart - 0.8f && Added < FillMax && Pool.Num() > 0; Tc += 0.4f)
 		{
@@ -609,7 +657,7 @@ void ASproutRollDirector::BuildPlan()
 			{
 				if (O.Role == ESproutRollRole::Sprout && O.Birth + 0.4f < Tc) Mark(O.Foot + FVector(0.f, 0.f, 0.5f * O.Height), 0.6f * O.Size);
 				else if (O.Role == ESproutRollRole::Rain && O.Birth < Tc && Tc < O.Burst + 0.3f)
-					Mark(O.Foot + FVector(0.f, 0.f, 0.5f * O.Height + O.FallSpeed * FMath::Max(0.f, O.Land - Tc)), 0.6f * O.Size);
+					Mark(O.Foot + FVector(0.f, 0.f, 0.5f * O.Height + RainHeight(O.FallSpeed, FMath::Max(0.f, O.Land - Tc))), 0.6f * O.Size);
 			}
 			int32 HereAdded = 0;
 			for (int32 Cy = GY - 1; Cy >= 1 && HereAdded < 3 && Added < FillMax; --Cy)       // from the bottom; never the top row
@@ -620,12 +668,41 @@ void ASproutRollDirector::BuildPlan()
 					const FVector Dir = Fw + Rt * (U * TanH) + Up * (Vv * TanV);
 					if (Dir.Z > -0.02f) continue;                      // above the horizon
 					const float K = (GroundZ - L.Z) / Dir.Z;
-					const FVector G = L + Dir * K;
-					const float Dist = FVector::Dist(G, L);
-					if (Dist < 300.f || Dist > 2600.f) continue;
+					FVector G = L + Dir * K;
+					if (FVector::Dist(G, L) < 300.f || FVector::Dist(G, L) > 2600.f) continue;
+					const float Born = FMath::Max(FMath::Max(RollStart + 0.3f, FillStart - 0.3f), Tc - Rng.FRandRange(0.5f, 1.3f));
+					// near the rainbow band (user, draft 10): the spot moves to the band's edge, on the stretch of band that is
+					// on screen nearest this white cell (and on the same side of the band)
+					if (FillBandReach > 0.f)
+					{
+						const float Off = FillEdge + Rng.FRandRange(0.f, FillBandReach);
+						float BestScr = 1e9f;
+						FVector2D BestXY(G);
+						// only the band already laid when it comes up, behind the Earth (never the stretch it has yet to roll)
+						const float SLaid = FMath::Min(SAll, RollDistance(Born) - 1.3f * EarthRadius);
+						for (float S = 0.f; S < SLaid; S += 20.f)
+						{
+							FVector2D C;
+							float Yw;
+							FQuat R;
+							PathAt(S, C, Yw, R);
+							const FVector2D Nrm = Normal(Yw);
+							const float Side = FVector2D::DotProduct(FVector2D(G) - C, Nrm) >= 0.f ? 1.f : -1.f;
+							const FVector2D Cand = C + Nrm * (Side * Off);
+							const FVector V = FVector(Cand.X, Cand.Y, GroundZ) - L;
+							const float X = FVector::DotProduct(V, Fw);
+							if (X < 30.f || V.Size() < 300.f || V.Size() > 2600.f) continue;
+							const float Uc = FVector::DotProduct(V, Rt) / X / TanH, Vc = FVector::DotProduct(V, Up) / X / TanV;
+							if (FMath::Abs(Uc) > 0.92f || Vc < -0.95f || Vc > 1.f - 2.f / GY) continue;      // in the frame, never the top row
+							const float Scr = FMath::Square(Uc - U) + FMath::Square(Vc - Vv);
+							if (Scr < BestScr) { BestScr = Scr; BestXY = Cand; }
+						}
+						if (BestScr > 1e8f) continue;                  // no band on screen here
+						G = FVector(BestXY.X, BestXY.Y, GroundZ);
+					}
 					FSproutRollPiece P;
 					SproutRollInitPiece(P, PosterItems[Pool[Rng.RandHelper(Pool.Num())]]);
-					// a mesh not standing near here already
+					// a mesh not standing near here already (at the spot it really stands on)
 					float BestNear = SameNear(P.Mesh, FVector2D(G));
 					for (int32 Try = 0; Try < 10 && BestNear < 700.f; ++Try)
 					{
@@ -634,13 +711,27 @@ void ASproutRollDirector::BuildPlan()
 						const float Nn = SameNear(Q2.Mesh, FVector2D(G));
 						if (Nn > BestNear) { BestNear = Nn; P = Q2; }
 					}
+					const float Dist = FVector::Dist(G, L);
+					if (Dist < 300.f) continue;
 					// farther = bigger (so they still read), but never a giant: at most FillMaxSize cm
 					const float Grow = FMath::Min(SproutScale * FMath::Clamp(Dist / 750.f, 1.f, 2.f), FMath::Max(SproutScale, FillMaxSize / FMath::Max(1.f, P.Size)));
 					P.BaseScale *= Grow;
 					P.Height *= Grow;
 					P.Size *= Grow;
-					P.Birth = FMath::Max(FMath::Max(RollStart + 0.3f, FillStart - 0.3f), Tc - Rng.FRandRange(0.5f, 1.3f));
+					P.Birth = Born;
 					const FVector2D XY(G);
+					// the cell of the frame it really shows in (its middle, as Mark() sees it). Pulled to the band it may join a
+					// part of the frame that already has things (the band's own sprouts): that is the point (user, draft 10);
+					// only the room checks below keep pieces apart.
+					int32 MCx = Cx, MCy = Cy;
+					{
+						const FVector V = FVector(XY.X, XY.Y, GroundZ + 0.5f * P.Height) - L;
+						const float X = FMath::Max(30.f, FVector::DotProduct(V, Fw));
+						const float Uc = FVector::DotProduct(V, Rt) / X / TanH, Vc = FVector::DotProduct(V, Up) / X / TanV;
+						MCx = FMath::Clamp(FMath::FloorToInt(0.5f * (Uc + 1.f) * GX), 0, GX - 1);
+						MCy = FMath::Clamp(FMath::FloorToInt(0.5f * (1.f - Vc) * GY), 0, GY - 1);
+						if (FillBandReach <= 0.f && Full[MCx][MCy] && (MCx != Cx || MCy != Cy)) continue;
+					}
 					// room: off the band, never where the Earth will still roll, away from the lens and from the others
 					bool bOk = true;
 					const float SBorn = RollDistance(P.Birth - 0.3f);
@@ -690,6 +781,7 @@ void ASproutRollDirector::BuildPlan()
 					P.TiltAxis = FVector(FMath::Cos(Az), FMath::Sin(Az), 0.f);
 					Pieces.Add(P);
 					Full[Cx][Cy] = true;
+					Full[MCx][MCy] = true;
 					++HereAdded;
 					++Added;
 				}
@@ -988,14 +1080,14 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 			const float Calm = FMath::Min(1.f, Left / 1.5f);
 			const FVector Sway(P.SwayAmp.X * FMath::Sin(2.f * PI * (0.23f * T + P.Phase)), P.SwayAmp.Y * FMath::Sin(2.f * PI * (0.19f * T + 0.3f + P.Phase)), 0.f);
 			const FQuat Rot = FQuat(P.SpinAxis, FMath::DegreesToRadians(P.SpinDeg * Left / Fall)) * P.BaseRot;
-			const FVector Center = P.Foot + HalfUp + FVector(0.f, 0.f, P.FallSpeed * Left) + Sway * Calm;
+			const FVector Center = P.Foot + HalfUp + FVector(0.f, 0.f, RainHeight(P.FallSpeed, Left)) + Sway * Calm;
 			Out = SRM::ComposeAt(P.LocalCenter, Center, Rot, P.BaseScale * SRM::Squash(G, 0.06f * Calm));
 			OutJellyTime = Tau;
 			OutJellyAmp = 0.05f;
 			return true;
 		}
 		const float S = T - P.Land;           // lands softly (flattens), then pops and is gone, as in Poster Rain
-		float Q = -0.3f * FMath::Exp(-4.5f * S) * FMath::Cos(2.f * PI * 2.4f * S);
+		float Q = -0.15f * FMath::Exp(-4.5f * S) * FMath::Sin(2.f * PI * 2.4f * S);     // it settles slowly, so only a small squash
 		float Gb = 1.f;
 		const float B = T - P.Burst;
 		if (B >= 0.f)

@@ -9,20 +9,26 @@
 
 - **中身**：Unreal Engine 5.6 のシーン「Poster Rain」を three.js に移植したインタラクティブなページです。元のシーンは粘土風のポスターの床で、レベル名は `NewMap_Rain` です。
 - **技術構成**
-  - three.js **0.170.0** を jsDelivr の CDN から読み込みます。`index.html` の importmap で `three` と `three/addons/` を指定しています。
+  - three.js **0.170.0** を jsDelivr の CDN から読み込みます（軽い `three.module.min.js`）。`index.html` の importmap で `three` と `three/addons/` を指定しています。
   - **ビルドも npm も不要**です。素の ES Modules をそのまま配信します。
   - 3D データは Draco 圧縮のメッシュと WebP テクスチャの GLB です。置き場所は `assets_web/` です。
   - Draco デコーダも jsDelivr から読み込みます（`js/config.js` の `dracoPath`）。
 - **画面構成**
   - 3D の場面は `<canvas id="scene">` で、画面の後ろに固定（`position: fixed`）されています。
   - 手前の文章カード（`<main id="content">`）がその上をスクロールします。
-  - 見出しの「タイトル」と本文の「仮の文章です。」は**仮の文言**です。差し替えてください。
+  - 文章は SPROUT 展（2027年1月22日〜24日）の告知文です（2026-12-12 に仮の文言から差し替え）。デザインは藝大ゲームコース展のサイト（GEIDAI GAMES 06 / 07）を参考にしています。
 - **動き**
-  - ページを開くと（読み込み画面が消えると同時に）、ポスターで宙に浮いていた物が一斉に落ち、着地して歩き回ります。
+  - ページを開くと（3D の準備ができると同時に）、ポスターで宙に浮いていた物が一斉に落ち、着地して歩き回ります。
+  - **物をタップ**すると（地球以外のすべて：落ちてきた物・落ちている途中の物・床の元の物・入れ替わる物・草）、その物が**すぐに**（ふくらまずに）はじけて消え、同時に消えた場所へ新しい物が 1 個落ち始めます（2026-12-12 追加。`main.js` の `tapThing()`）。カードや上の帯の上・地球をタップしたときは はじけません。
+    - 変身する物（3 つ）は、消えるとすぐ同じ場所に新しい変身する物が毎回ランダムな形（画面に出ていないもの）で上から落ちてきて、着地後はまた 5 秒ごとに変わり続けます（ふつうの物は落ちてきません。`main.js` の `dropShifter()`、落ちる高さ `SHIFT_DROP_CM`）。
+    - 草は消えたままで、新しい物はその分 1 個増えます（ただし端末ごとの床の数 + 6 個まで。それ以上は近くの物と入れ替わります。`TAP_GROW_MAX`）。
+  - はじけたときの粒は、花火のように全方向へ均等に飛び散り、ぱっと開いて 約 0.5 秒ですぐ消えます（小さめの粒 28 個。粒の寿命は `spawnCrumbs()` の `life`。`config.js` の `popParticles`、`main.js` の `spawnCrumbs()` と `CRUMB_DRAG` / `CRUMB_GRAVITY`）。入れ替えで はじけるときも同じ粒です。
   - ポスターで床に置いてある物（以下「元の物」）は、自分の場所のまわりをうろうろします。
-  - **タップ**すると、指の位置に小さい物が 1 個落ちてきます。同時に、地面の 3 つの入れ替わる物のうちランダムな 1 つが入れ替わります（5 秒ごとの自動の入れ替わりも続きます）。
+  - **何もない所をタップ**すると、指の位置に小さい物が 1 個落ちてきます。同時に、地面の 3 つの入れ替わる物のうちランダムな 1 つが入れ替わります（5 秒ごとの自動の入れ替わりも続きます）。
   - **長押し**すると、離したときに大きい物が落ちてきます。押した長さで大きさが決まります（0.4 秒で 0.4 倍 〜 2 秒以上で最大 0.8 倍。`js/config.js` の `hold`）。
-  - 読み込み中は、真っ白な画面の中央で地球が回ります（`assets_web/loading_globe.webp`。作り直すときは `tools/make_loading_globe.py` を Blender で実行）。
+  - 読み込み中も**文字はすぐ表示**されます。3D の場所は白いままで、右下で小さな地球が回ります（`assets_web/loading_globe.webp`、1 コマ 160px。作り直すときは `tools/make_loading_globe.py` を Blender で実行）。3D の準備ができると白いおおいが消えて 3D が現れます。
+  - すぐ起動するために、`index.html` で JSON・three.js を最初から並行して読み込み始めます（preload / modulepreload）。`scene.glb` は、スマホ・タブレットだけ最初から読み始めます（`index.html` の小さなスクリプト）。パソコンは端末ランクで細かい方と軽い方のどちらを使うかが決まるので、`js/main.js` が決めてから読みます。
+  - **端末ランクで 3D データを切り替えます**（2026-12-12〜）：強いパソコン（ランク「高」）は細かい形と大きい色の画像（`assets_web/fine/`）、それ以外（スマホ・タブレット・ふつうや弱いパソコン）は軽い形と小さい画像（`assets_web/`）を使います。どちらにするかは `layout-config.js` の `tiers.*.fineAssets` で決まります。`?tier=high` を付けると、どの端末でも細かい方になります。
   - **スクロール**すると、次々に落ちてきます。ページの上端・下端で、ホイールやスワイプを続けた場合も落ちます。
   - 落ちてきた物が着地すると、床にある物が 1 個ポンと消えます（入れ替え）。こうして床の物の数を一定に保ちます。
   - 地球はふだん 8 度/秒で回り、スクロールの速さと向きに合わせて速く回ります。
@@ -95,14 +101,15 @@ python tools/serve.py --lan    # 同じ Wi-Fi のスマホからも開ける。�
 | `js/soft.js` | 柔らかさ（ゼリー・水風船・ゴム）の揺れ（`SoftWobble`）。設定は `SOFT_DEFAULTS` | ○ |
 | `js/grass.js` | 草のなびき。頂点シェーダーを差し替えて実現。設定は `GRASS_DEFAULTS` | ○ |
 | `js/util.js` | 小さな共通関数（乱数、補間、ノイズなど） | ○ |
-| `assets_web/scene.glb` | 床・地球・元の物・草・背景・カメラが入ったシーン（約 7.6 MB） | ○ |
-| `assets_web/models/*.glb` | 落ちてくる物・変身先のモデル 142 個（1 個 55〜260 KB 程度）。必要な分だけ順次読み込む | ○ |
+| `assets_web/scene.glb` | 床・地球・元の物・草・背景・カメラが入ったシーン。軽い方（約 3.3 MB）。ランク「高」以外で使う | ○ |
+| `assets_web/models/*.glb` | 落ちてくる物・変身先のモデル 142 個。軽い方（全部で約 8.1 MB）。必要な分だけ順次読み込む | ○ |
+| `assets_web/fine/scene.glb`、`assets_web/fine/models/*.glb` | 上の 2 つの細かい方（2026-12-12 に軽くする前のもの。場面 約 7.6 MB、モデル 全部で約 18 MB、1 個 55〜260 KB 程度）。ランク「高」（強いパソコン）だけが使う。ノード名・マテリアル名は軽い方と同じ | ○ |
 | `assets_web/export_info.json` | モデル一覧（名前、大きさ、バウンド範囲、許可される動き方など）と、アクター名とラベルの対応 | ○ |
 | `assets_web/originals.json` | ポスターの物の分類（`floater` / `floor` / `shifter` / `grass` / `globe` / `ignored`）、並び順、足元の位置、カメラの縦横比 | ○ |
 | `tools/serve.py` | ローカル確認用サーバー | × |
 | `start_local.bat` / `start_phone.bat` | 上のサーバーを起動するバッチ（Windows） | × |
 | `tools/export_glb.py` | Unreal から GLB を書き出すスクリプト（UnrealEditor-Cmd で実行） | × |
-| `tools/slim_glb.py` | GLB を Web 用に軽くするスクリプト（Blender 5.0 のバックグラウンドで実行） | × |
+| `tools/slim_glb.py` | GLB を Web 用に軽くするスクリプト（Blender 5.0 のバックグラウンドで実行）。今の `assets_web/` は 2026-12-12 に次の設定で作り直したもの：場面 `-- assets/scene.glb assets_web/scene.glb 128 256 0.5 12,8,10`（7.6 MB → 3.3 MB）、モデル `-- --batch assets/models assets_web/models 128 128 0.5 12,8,10`（18 MB → 8.1 MB）。数字は「テクスチャの最大 px」「色テクスチャの最大 px」「三角形を残す割合」「Draco の量子化ビット 位置,法線,UV」 | × |
 | `tools/make_originals.py` | `originals.json` を作る（Python 3 単体で実行） | × |
 | `tools/dump_scene.py` / `tools/dump_settings.py` | Unreal のレベルから配置と設定を JSON に書き出す（UnrealEditor-Cmd で実行） | × |
 | `tools/scene_dump.json` / `tools/settings_dump.json` | 上の書き出し結果。`make_originals.py` の入力で、Unreal 側の実際の設定値の一覧でもある | × |
@@ -118,7 +125,11 @@ python tools/serve.py --lan    # 同じ Wi-Fi のスマホからも開ける。�
 ### 4-1. 文章（`index.html` / `style.css`）
 
 - **文章の差し替え**
-  - `index.html` の `<title>`、`.hero` 内の `<h1>` / `.lead` / `.hint`、各 `<section class="card">` の `<h2>` / `<p>` が仮の文言です。
+  - `index.html` の `<title>`、上の帯 `.topbar`、`.hero`（`.eyebrow` / ロゴ `.wordmark` / `.en-title` / `.date-big` / `.venue-short` / `.hint`）、各カード（NEWS・INFORMATION・FOLLOW）と `.foot` に文章があります。
+  - 文字の大きさ・カードの幅・余白は、文字の列の幅（`#content`、`container-type: inline-size`）を物差しにした `cqi` で決めていて、画面の大きさに比例して拡大縮小します。カード同士のすき間は `.card` の `margin`（1.5em）です。カードの横幅は画面いっぱい（左右の余白は文字の列の左端と同じ）で、`js/site.js` が測って `--card-w` に入れています。
+  - 読み込み中の地球は、`.globe-spin` の `filter: saturate(0.62) brightness(1.02)` でサイトの中の地球と同じ鮮やかさにしています。
+  - `.venue-short` は `.hero` の最後に置いたままにしてください（`main.js` がその下端を測り、縦長スマホでは場面をその下に収めます）。
+  - ロゴの文字は `assets_web/logo/sprout_0〜5.png`（ポスターのロゴを 1 文字ずつ切り分けた画像）を型（マスク）にして、ポスターと同じグレーをのせています。文字は動きません。
   - カードや `<div class="spacer">` は増やしても減らしても構いません。
   - **ページの長さ＝スクロールできる量＝スクロールで落ちる物の量**です。`.spacer` は `height: 70vh` で、`side` レイアウトでは `60vh` です。
 - **3 種類の並べ方**：`main.js` が画面に合う構図プロファイルの `text` を `<html data-text="...">` に書き込み、`style.css` がそれに合わせて切り替えます。
@@ -136,7 +147,7 @@ python tools/serve.py --lan    # 同じ Wi-Fi のスマホからも開ける。�
   - タップしても物を落としたくない要素には、`data-no-drop` 属性を付けてください。`main.js` の pointerdown は `a, button, input, select, textarea, label, [data-no-drop]` を無視します。
     - ただし `#content` の中では、その要素に `pointer-events: auto` も付けないとタップが 3D 場面に素通りするので、`data-no-drop` だけでは効きません。
 - **「いちばん上へ戻る」**：`id="to-top"` のリンクは `main.js` が拾って、スムーズにスクロールさせます。
-- **配色**：色は `style.css` の `:root` の `--ink` / `--soft`、`h1`（`#ff6fa8`）、`.card h2`（`#6b8cff`）などで決めています。
+- **配色**：色は `style.css` の `:root`（`--gray` がポスターと同じグレー。文字・ロゴ・見出し・線はすべてこの色）と、各カードの `--accent` で決めています。
 - **ノッチ対策**：`viewport-fit=cover` と `env(safe-area-inset-*)` で、ノッチにかからないようにしています。
 
 ### 4-2. 構図・端末ごとの設定（`js/layout-config.js` の `LAYOUT`）
@@ -153,7 +164,7 @@ python tools/serve.py --lan    # 同じ Wi-Fi のスマホからも開ける。�
 | `profiles[]` | 縦横比ごとの構図。`tall-phone`（0.46）、`poster`（ポスターと同じ 0.707）、`square`（1.15）、`tablet`（1.5）、`desktop`（1.778）、`wide`（2.4）。間の比率はなめらかに混ぜる。各プロファイルに `margin`、`weight`、`center`、`lookOffset`、`closer`、`fit`、`extraDistance`、`fov`、`maxTurn`、`edgeGuard`、`text` がある |
 | `phoneLandscape` | スマホ横の構図。`maxHeight` 520px 以下で完全に適用し、`fadeHeight` 700px までは混ぜる。`minAspect` は 1.25（`fadeAspect` 0.15 だけ手前から混ぜ始める）。`text: 'side'` |
 | `landing` | 雨が着地する画面範囲（`side` 0.85、`top` 0.75、`bottom` 0.9、`slack` 0.08） |
-| `tiers.high / mid / low` | 端末ランクごとの設定。`pixelRatioMax`、`shadows`（`'soft'`/`'pcf'`/`'off'`）、`shadowMapSize`、`blur`、`msaa`、`floorTarget`（37/31/25）、`maxFalling`（40/25/15）、`maxActive`（120/90/60）、`poolSize`、`poolSpare`、`maxLoads`、`shiftReserve` |
+| `tiers.high / mid / low` | 端末ランクごとの設定。`pixelRatioMax`、`shadows`（`'soft'`/`'pcf'`/`'off'`）、`shadowMapSize`、`blur`、`msaa`、`floorTarget`（37/31/25）、`maxFalling`（40/25/15）、`maxActive`（120/90/60）、`poolSize`、`poolSpare`、`maxLoads`、`shiftReserve`、`fineAssets`（`true` = `assets_web/fine/` の細かい 3D データを使う。高だけ `true`） |
 | `touch` | タッチ端末にはランクに関係なくかかる上限。`floorTargetMax: 25`、`blur: false`、`msaa: 0`、`shiftReserveMax: 3` |
 | `detect` | ランク判定の目安。`weakGpu` / `strongGpu` は GPU 名の正規表現、`phoneMaxShortSide` は 540 |
 | `fpsGovernor` | 重いときの自動軽量化。`enabled` true（false で無効）、`minFps` 45、`seconds` 3、`waitSeconds` 3、`minGain` 0.1、`pixelRatioStep` 0.75、`minPixelRatio` 0.75 |
@@ -256,7 +267,7 @@ python tools/serve.py --lan    # 同じ Wi-Fi のスマホからも開ける。�
    - レンダラーを作り、`detectTier()` で端末ランクを決めます。
    - ライト、影、カメラ、`Composer`、`createPost()` を用意します。
    - 最初の `resize(true)` を呼びます。
-2. **`load()` で 3 つのファイルを並行して取得**：`assets_web/export_info.json`、`assets_web/originals.json`、`assets_web/scene.glb`。
+2. **`load()` で 3 つのファイルを並行して取得**：`assets_web/export_info.json`、`assets_web/originals.json`、`scene.glb`（ランク「高」は `assets_web/fine/scene.glb`、それ以外は `assets_web/scene.glb`）。
 3. **シーンの下ごしらえ**
    - glTF に含まれるライトを削除します（ライトは JS 側で作ります）。
    - `Plane2`（白い背景）に `markPureWhite()` を付けます。
@@ -281,11 +292,11 @@ python tools/serve.py --lan    # 同じ Wi-Fi のスマホからも開ける。�
    - `ensurePool()` で、落とすモデルの読み込みを始めます。
 8. **読み込み完了後**
    - `composer.layoutNow(true)` で最初の構図を作ります。
-   - 読み込み画面（`#loading`）をフェードアウトします。
+   - 3D の前の白いおおい（`#loading`。文字の後ろにある）をフェードアウトします。
    - `startDrop()` で浮いていた物を一斉に落とします。
    - メインループを開始します。
 9. **個別モデルの読み込み**
-   - `assets_web/models/<名前>.glb` は必要な分だけ読み込みます。
+   - `models/<名前>.glb`（ランク「高」は `assets_web/fine/models/`、それ以外は `assets_web/models/`）は必要な分だけ読み込みます。
    - 「すぐ落とせる数（`poolSize`）＋変身用の予備（`shiftReserve`）」を保ち、同時ダウンロード数は `maxLoads` までにします。
    - 使っていないモデルが `poolSize + poolSpare` を超えたら、古いものから GPU メモリを解放します。
 
@@ -366,7 +377,7 @@ Unreal 側でシーンやモデルを変えた場合の手順です。
 2. **Web 用に軽くする**（Blender 5.0 のバックグラウンド）
    - コマンド：`blender -b --factory-startup --python tools/slim_glb.py -- <入力.glb> <出力.glb> <テクスチャ最大px> [<ベースカラー最大px>]`
    - 処理内容：テクスチャの縮小、WebP（品質 80）への変換、ほぼ黒のエミッションテクスチャの削除、Draco 圧縮（レベル 7）。
-   - 出力先：`assets_web/scene.glb` と `assets_web/models/*.glb` に出力します（ファイルごとに実行）。
+   - 出力先：`assets_web/scene.glb` と `assets_web/models/*.glb` に出力します（ファイルごとに実行）。細かい方 `assets_web/fine/` は、軽くする前の設定（三角形を減らさず、テクスチャを大きめ）で作ったものです。作り直したら、`assets_web/` と `assets_web/fine/` の両方を同じ元データから作ってください（ノード名がずれると動きません）。
    - `export_info.json` は `assets/` から `assets_web/` にそのままコピーします（現在の 2 つは同一です）。
 3. **ポスターの物の分類を作り直す**
    - コマンド：`python tools/make_originals.py`
@@ -427,11 +438,11 @@ Unreal 側でシーンやモデルを変えた場合の手順です。
   - `worker-src`：`blob:`（Draco の展開は Web Worker で動きます）
 
 **データ量の目安**
-- 最初に読み込むのは `scene.glb` 約 7.6 MB と JSON 2 つ（計 約 130 KB）、それに three.js です。
+- 最初に読み込むのは `scene.glb`（ランク「高」は細かい方 約 7.6 MB、それ以外は軽い方 約 3.3 MB）と JSON 2 つ（計 約 130 KB）、それに three.js です。
 - Draco デコーダ（wasm）も jsDelivr から読み込みます。
 - 続けて、すぐ落とせるモデル（`poolSize` ＋ `shiftReserve`。高ランクで約 16 個、約 1.5〜2 MB）を裏で読み込み始めます。
-- 以降、モデルを 1 個 55〜260 KB ずつ必要に応じて読み込みます。
-- `assets_web/` 全体は約 26 MB ですが、全部を一度に読むことはありません。
+- 以降、モデルを 1 個ずつ必要に応じて読み込みます（細かい方 55〜260 KB、軽い方はその半分ほど）。
+- `assets_web/` 全体は約 37 MB（軽い方 約 12 MB ＋ `fine/` 約 25 MB）ですが、1 台の端末が読むのはどちらか一方だけで、全部を一度に読むこともありません。
 
 ---
 

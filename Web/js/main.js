@@ -32,7 +32,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { CONFIG as C } from './config.js';
-import { Item, toGL } from './item.js';
+import { Item, toGL, vanishScale } from './item.js';
 import { FloorOriginal, tickOriginals, poseOriginals, shakeNear } from './originals.js';
 import { Space } from './space.js';
 import { rand, randInt, clamp, newUid } from './util.js';
@@ -145,9 +145,10 @@ const world = {
   shiftNames: [],
   // The models the shape-shifters show right now (before they exist: their starting meshes).
   modelsOnScreen() {
-    if (!world.shifters.length) return world.shiftNames;
+    if (!shiftersBuilt) return world.shiftNames;
     const a = shiftShown;
     a.length = 0;
+    for (const s of poppingShifters) a.push(s.currentModelName);   // web: popping after a tap, still shown
     for (const s of world.shifters) {
       a.push(s.currentModelName);
       if (s.pendingModel) a.push(s.pendingModel.name);   // the model it is about to turn into counts as shown
@@ -197,23 +198,25 @@ const world = {
     }
   },
   onLanded(item) { handleLanding(item); },
-  // Pop burst (UE InitBurst, cpp:1888-1964): grains thrown up and out, in the thing's own colour.
+  // Pop burst, in the thing's own colour. Web (user, 2026-12-12): like a firework — many small, light grains
+  // thrown out evenly in every direction, slowing in the air, barely falling, shrinking away (UE InitBurst threw
+  // fewer, bigger grains mostly up).
   // One pooled InstancedMesh per burst (one draw call, nothing allocated): see takeBurst() / tickCrumbs().
   spawnCrumbs(x, y, z, size, material) {
     const k = clamp(size / 30, 0.5, 2);
     const b = takeBurst(material);
     const P = b.parts, n = b.mesh.count;
     b.age = 0; b.life = 0;
+    const a0 = rand(0, 2 * Math.PI);
     for (let i = 0; i < n; i++) {
-      let dx = rand(-1, 1), dy = rand(-1, 1), dz = rand(-1, 1);
-      let l = Math.hypot(dx, dy, dz) || 1;
-      dx /= l; dy /= l; dz = Math.abs(dz / l) * 0.8 + 0.2;
-      l = Math.hypot(dx, dy, dz);
-      dx /= l; dy /= l; dz /= l;
-      const sp = rand(140, 300) * k, life = rand(0.35, 0.7), o = i * CRUMB_F;
-      P[o] = x + dx * size * 0.35; P[o + 1] = y + dy * size * 0.35; P[o + 2] = z + dz * size * 0.35;
-      P[o + 3] = dx * sp; P[o + 4] = dy * sp; P[o + 5] = dz * sp + rand(60, 160);
-      P[o + 6] = rand(1.8, 4.5) * k / 100;   // scale (m)
+      // Even directions over the whole sphere (a golden-angle spiral, a little jitter): a round firework shell.
+      const u = 1 - 2 * (i + 0.5) / n + rand(-0.4, 0.4) / n;
+      const ring = Math.sqrt(Math.max(0, 1 - u * u)), ang = a0 + i * 2.39996 + rand(-0.15, 0.15);
+      const dx = ring * Math.cos(ang), dy = ring * Math.sin(ang), dz = u;
+      const sp = rand(700, 900) * k, life = rand(0.16, 0.24), o = i * CRUMB_F;   // gone in about 0.4 s (user: すぐ消えて)
+      P[o] = x + dx * size * 0.2; P[o + 1] = y + dy * size * 0.2; P[o + 2] = z + dz * size * 0.2;
+      P[o + 3] = dx * sp; P[o + 4] = dy * sp; P[o + 5] = dz * sp;
+      P[o + 6] = rand(1.2, 2.2) * k / 100;   // scale (m): small grains (about half of UE's 1.8-4.5)
       P[o + 7] = life;
       if (life > b.life) b.life = life;
     }
@@ -221,6 +224,7 @@ const world = {
   },
 };
 const shiftShown = [];
+let shiftersBuilt = false;      // web: after load() built them (a tap can pop them all)
 const crumbGeo = new THREE.IcosahedronGeometry(1, 1);
 
 // Crumb bursts: a pool of InstancedMesh (one per burst in flight), each with its own plain material that takes on
@@ -261,8 +265,10 @@ function takeBurst(src) {
   return b;
 }
 
-// Crumbs fly (item time, gravity 500 cm/s², never below the floor) and shrink away; a finished burst goes back
-// to the pool.
+// Crumbs fly (item time) like firework sparks: air drag slows them (CRUMB_DRAG), they barely fall (CRUMB_GRAVITY,
+// never below the floor) and shrink away; a finished burst goes back to the pool.
+const CRUMB_DRAG = 12;                  // 1/s (strong: the burst opens at once, then they shrink away)
+const CRUMB_GRAVITY = 60;               // cm/s² (was 500: light grains)
 function tickCrumbs(itemDt) {
   const list = world.crumbs;
   for (let i = list.length - 1; i >= 0; i--) {
@@ -272,8 +278,9 @@ function tickCrumbs(itemDt) {
     for (let j = 0; j < n; j++) {
       const o = j * CRUMB_F;
       const s = P[o + 6] * Math.sqrt(Math.max(0, 1 - t / P[o + 7]));
-      const z = Math.max(C.groundZ, P[o + 2] + P[o + 5] * t - 250 * t * t);
-      _cm.makeScale(s, s, s).setPosition((P[o] + P[o + 3] * t) / 100, z / 100, (P[o + 1] + P[o + 4] * t) / 100);
+      const go = (1 - Math.exp(-CRUMB_DRAG * t)) / CRUMB_DRAG;   // distance factor with drag
+      const z = Math.max(C.groundZ, P[o + 2] + P[o + 5] * go - 0.5 * CRUMB_GRAVITY * t * t);
+      _cm.makeScale(s, s, s).setPosition((P[o] + P[o + 3] * go) / 100, z / 100, (P[o + 1] + P[o + 4] * go) / 100);
       b.mesh.setMatrixAt(j, _cm);
     }
     b.mesh.instanceMatrix.needsUpdate = true;
@@ -293,10 +300,15 @@ const space = world.space;
 const draco = new DRACOLoader().setDecoderPath(C.dracoPath);
 const loader = new GLTFLoader().setDRACOLoader(draco);
 const ASSETS = C.assets;
+// The 3D shapes and their colour images: the fine set (assets_web/fine, before the 2026-12-12 slimming) on strong
+// computers (tiers.*.fineAssets), the light set everywhere else. The JSON files are shared by both.
+// If the fine set is missing on the server (only part of the site uploaded), load() falls back to the light set.
+let MESHES = T.fineAssets ? `${ASSETS}/fine` : ASSETS;
 let models = [];                // { name, extent, origin, scale, allow..., template, loading, failed, lastUsed }
 const modelByName = new Map();
 let floaters = [];              // the poster's floating objects, waiting for the start: { entry, node, ... }
 let staticNames = [];           // meshes that stay in the scene for good (grass, globe, backdrops)
+const grassThings = [];         // web: the grass clumps, which a tap can pop ({ kind: 'grass', node, popping })
 let loadingCount = 0;
 let started = false;
 
@@ -310,7 +322,12 @@ async function load() {
   const [info, orig, gltf] = await Promise.all([
     fetchJSON(`${ASSETS}/export_info.json`),
     fetchJSON(`${ASSETS}/originals.json`),
-    loader.loadAsync(`${ASSETS}/scene.glb`),
+    loader.loadAsync(`${MESHES}/scene.glb`).catch((err) => {
+      if (MESHES === ASSETS) throw err;
+      console.warn('fine scene failed, using the light set', err);
+      MESHES = ASSETS;
+      return loader.loadAsync(`${MESHES}/scene.glb`);
+    }),
   ]);
   const root = gltf.scene;
   // Lights come from our own setup; the exported ones use Unreal's physical units.
@@ -397,8 +414,13 @@ async function load() {
         });
         break;
       }
+      case 'grass':
+        // Web: grass stays where it is, but a tap makes it pop (tapThings below).
+        if (a.mesh) staticNames.push(a.mesh);
+        grassThings.push({ kind: 'grass', node, mesh: a.mesh, popping: false });
+        break;
       default:
-        if (a.mesh) staticNames.push(a.mesh);    // grass, backdrops: stay as they are
+        if (a.mesh) staticNames.push(a.mesh);    // backdrops: stay as they are
         break;
     }
   }
@@ -442,17 +464,8 @@ async function load() {
   // (interval x (k+1) / N = 1.67, 3.33, 5 s). They only turn into models the loader already has.
   const bySpotName = [...world.shapeShiftSpots].sort((p, q) => (p.actor < q.actor ? -1 : p.actor > q.actor ? 1 : 0));
   const interval = Math.max(0.5, SHIFT.interval);
-  bySpotName.forEach((spot, k) => {
-    const sh = new ShapeShifter({
-      node: spot.node, scene, toGL, modelName: spot.name,
-      candidates: shiftChoices,
-      targetNames: SHIFT.targetNames, interval, phaseOffset: interval * (k + 1) / bySpotName.length,
-      onChange: (name) => { const m = modelByName.get(name); if (m) m.lastUsed = world.clock + 1; },
-    });
-    spot.shifter = sh;
-    spot.sepR = Math.max(spot.r, sh.circle.r);
-    world.shifters.push(sh);
-  });
+  bySpotName.forEach((spot, k) => makeShifter(spot, interval * (k + 1) / bySpotName.length));
+  shiftersBuilt = true;
 
   // Grass sway (after every other material change: it chains onto the materials it clones).
   world.grass = setupGrass(root, {});
@@ -510,11 +523,25 @@ function shiftChoices() {
   return shiftList;
 }
 
+// A shape-shifter at its spot (at the start, and again after a tap popped it).
+function makeShifter(spot, phaseOffset) {
+  const sh = new ShapeShifter({
+    node: spot.node, scene, toGL, modelName: spot.name,
+    candidates: shiftChoices,
+    targetNames: SHIFT.targetNames, interval: Math.max(0.5, SHIFT.interval), phaseOffset,
+    onChange: (name) => { const m = modelByName.get(name); if (m) m.lastUsed = world.clock + 1; },
+  });
+  spot.shifter = sh;
+  spot.sepR = Math.max(spot.r, sh.circle.r);
+  world.shifters.push(sh);
+  return sh;
+}
+
 // ------------------------------------------------------------------ models: a small ready pool, loaded on demand
 function loadModel(m) {
   if (m.template || m.loading || m.failed) return m.loading;
   loadingCount++;
-  m.loading = loader.loadAsync(`${ASSETS}/models/${m.name}.glb`)
+  m.loading = loader.loadAsync(`${MESHES}/models/${m.name}.glb`)
     .then((g) => { m.template = g.scene; castShadows(m.template); })   // its clones (rain, shape-shifts) cast too
     .catch((err) => { m.failed = true; console.warn('model failed', m.name, err); })
     .finally(() => { loadingCount--; m.loading = null; ensurePool(); });
@@ -690,7 +717,10 @@ function removeFrom(arr, x) { const i = arr.indexOf(x); if (i >= 0) arr.splice(i
 // PurgeClaims: drop claims whose faller is gone, popping or already down, or whose victim is going; returns the
 // set of still-claimed victims (world.awaited).
 const purgeOne = (victim, item) => {
-  if (item.disposed || item.removing || item.landed || victimGone(victim)) world.claims.delete(item);
+  if (item.disposed || item.removing || item.landed || victimGone(victim)) {
+    world.claims.delete(item);
+    if (victim.kind === 'item' && !victimGone(victim)) victim.hold = false;   // web: nobody comes for it after all
+  }
   else world.awaited.add(victim);
 };
 const purgeSpot = (spot, actor) => { if (actor.kind === 'orig' ? actor.gone : actor.disposed) world.spots.delete(actor); };
@@ -698,6 +728,8 @@ function purgeClaims() {
   world.awaited.clear();
   world.claims.forEach(purgeOne);
   world.spots.forEach(purgeSpot);
+  // Web: a tap refill that took over a popped faller's claim keeps its victim reserved until it falls.
+  for (const rf of tapRefills) if (rf.victim && !victimGone(rf.victim)) world.awaited.add(rf.victim);
   return world.awaited;
 }
 const keepOriginal = (o) => !o.gone && !o.popping;
@@ -757,6 +789,7 @@ function pickAim(kind, point, r) {
   cleanQueues();
   let adding = 0;
   for (const it of world.items) if (!it.removing && !it.landed && !world.claims.has(it)) adding++;
+  adding += refillsAdding();             // web: a tap refill waiting to fall holds its slot
   const tap = kind === 'tap' && point;
   if (world.originalQueue.length + world.landedQueue.length + adding < world.floorTarget) {
     // Below the target (something went missing): add one, nobody pops. (Nowhere free: replace one after all.)
@@ -824,8 +857,9 @@ function addItem(item) {
 
 // One new thing falls. kind 'tap' (point = floor point under the finger) or 'scroll'.
 // sizeOverride (web): the size a tap or long press asked for; null = the usual random size (scroll rain).
+// refill (web): a tap refill (tapThing), which comes down where the popped thing stood (refillAim).
 // Returns 'ok', 'later' (no model loaded yet), 'wait' (everything is spoken for) or 'full'.
-function spawn(kind = 'scroll', point = null, sizeOverride = null) {
+function spawn(kind = 'scroll', point = null, sizeOverride = null, refill = null) {
   if (!started) return 'later';
   if (world.items.length >= C.maxActiveItems) return 'full';
   // This device's limit of things in the air at once (js/layout-config.js tiers.*.maxFalling).
@@ -851,7 +885,8 @@ function spawn(kind = 'scroll', point = null, sizeOverride = null) {
   const s = size * (model.scale > 0 ? model.scale : 1);
   // Its whole footprint (= Item.sepR) plus a margin: nothing may stand there when it lands.
   const halfFoot = Math.max(1, model.extent[0] * s, model.extent[1] * s);
-  const aim = C.aimAtVanishingSpots && C.keepFloorCount && world.floorTarget > 0 && world.defaultSpots.length
+  const aim = refill ? refillAim(refill, halfFoot + 10)
+    : C.aimAtVanishingSpots && C.keepFloorCount && world.floorTarget > 0 && world.defaultSpots.length
     ? pickAim(kind, point, halfFoot + 10)
     : freeAim(point || world.defaultSpots[randInt(world.defaultSpots.length)] || C.walkArea, halfFoot + 10);
   if (!aim) { Object.assign(picks, saved); return 'wait'; }   // nowhere free right now: try again later
@@ -906,6 +941,211 @@ const earlyPop = (victim, item) => {
   if (item.removing || item.landed || item.disposed || victimGone(victim)) return;
   if (item.timeToLand() <= 0.55 * C.popDuration) { world.claims.delete(item); removeOccupant(victim); }
 };
+
+// ------------------------------------------------------------------ web: a tap on a thing makes it pop
+// (the user's choice, 2026-12-12) Tapping anything on screen except the globe (fallen things, things still falling,
+// the poster's floor objects, the shape-shifters, the grass) makes it vanish at once in a burst of crumbs (no
+// swelling first, unlike a replaced thing); right away one new thing falls where it stood. A tap on empty sky or floor (or on the globe) still drops a small one.
+//   Count: a popped floor thing leaves a gap the refill fills; a shape-shifter or grass clump is gone for good and
+//   its refill is one more on the floor (floorTarget + 1). A popped faller that was on its way to replace someone
+//   hands that claim to its refill. A refill waiting to fall holds its slot (pickAim counts it), and it keeps
+//   trying until it can fall (things in the air at the limit, no model loaded yet, ...).
+const tapRay = new THREE.Raycaster();
+const _tapNdc = new THREE.Vector2();
+const tapPops = [];             // shape-shifters and grass popping: { obj, base, age, burst, x, y, z, size, mat, onEnd, owner }
+const tapRefills = [];          // { at, until (world.clock), point, victim, ignore }: falls once the popped one is gone
+const poppingShifters = [];     // shape-shifters popping after a tap: their model still counts as shown
+const _tapBox = new THREE.Box3(), _tapV = new THREE.Vector3(), _tapS = new THREE.Vector3();
+const REFILL_TRY_SECONDS = 20;  // a refill that still cannot fall after this long is given up
+const TAP_GROW_MAX = 6;         // shape-shifters/grass popped by taps add at most this many to the floor count
+
+function firstMaterial(obj) {
+  let mat = null;
+  obj.traverse((m) => { if (!mat && m.isMesh) mat = Array.isArray(m.material) ? m.material[0] : m.material; });
+  return mat;
+}
+
+// What is under the finger: { kind, thing } or null. The nearest visible hit wins. The globe and things already
+// popping block the ray too (kind 'globe' / 'busy'), so nothing behind them pops.
+function thingAt(clientX, clientY) {
+  const r = canvas.getBoundingClientRect();
+  _tapNdc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+  tapRay.setFromCamera(_tapNdc, camera);
+  const owners = new Map(), roots = [];
+  const add = (obj, kind, thing) => { if (obj && obj.parent && !owners.has(obj)) { owners.set(obj, { kind, thing }); roots.push(obj); } };
+  for (const it of world.items) if (!it.disposed) add(it.root, it.removing ? 'busy' : 'item', it);
+  for (const o of world.originals) if (!o.gone && o.node.visible) add(o.node, o.popping ? 'busy' : 'orig', o);
+  for (const sp of world.shapeShiftSpots) if (sp.shifter) add(sp.shifter.root, 'shift', sp);
+  for (const p of tapPops) add(p.owner, 'busy', null);
+  for (const g of grassThings) if (!g.popping && g.node.visible) add(g.node, 'grass', g);
+  if (world.globe.pivot) add(world.globe.pivot, 'globe', null);
+  const hits = tapRay.intersectObjects(roots, true);
+  for (const h of hits) {
+    let o = h.object, visible = true;
+    for (let q = o; q; q = q.parent) if (!q.visible) { visible = false; break; }
+    if (!visible) continue;
+    while (o && !owners.has(o)) o = o.parent;
+    if (o) return owners.get(o);
+  }
+  return null;
+}
+
+// A new shape-shifter falls onto its spot (item time, the rain's gravity), lands with a "ぷるん" and then changes as
+// usual (its timer waits until it has landed).
+const shifterDrops = [];        // { sh, baseY (m), h (cm above its spot), vz (cm/s) }
+const SHIFT_DROP_CM = 500, SHIFT_DROP_V = -300;
+function dropShifter(sh) {
+  sh.falling = true;
+  const d = { sh, baseY: sh.root.position.y, h: SHIFT_DROP_CM, vz: SHIFT_DROP_V };
+  sh.root.position.y = d.baseY + d.h / 100;
+  shifterDrops.push(d);
+}
+function tickShifterDrops(itemDt) {
+  for (let i = shifterDrops.length - 1; i >= 0; i--) {
+    const d = shifterDrops[i], sh = d.sh;
+    if (!world.shifters.includes(sh)) { shifterDrops.splice(i, 1); continue; }   // popped again while falling
+    d.vz -= C.gravity * itemDt;
+    d.h += d.vz * itemDt;
+    sh.timer = Math.max(sh.timer, SHIFT.interval);    // no change while in the air
+    if (d.h <= 0) {
+      d.h = 0;
+      sh.falling = false;
+      if (sh.soft) sh.soft.wobble(1);
+      shifterDrops.splice(i, 1);
+    }
+    sh.root.position.y = d.baseY + d.h / 100;
+  }
+}
+
+// A shape-shifter or a grass clump pops: it bursts into crumbs and is gone.
+function popObject(obj, owner, x, y, z, size, mat, onEnd) {
+  // Web (user, 2026-12-12): a tapped thing is gone at once, no swelling first (age starts at the end: next frame
+  // it bursts into crumbs and is removed).
+  tapPops.push({ obj, owner, base: obj.scale.clone(), age: C.popDuration, burst: false, x, y, z, size, mat, onEnd });
+}
+
+// Where a refill comes down: its victim's place (a claim handed over from a popped faller), else the nearest free
+// place to where the popped thing stood. null: nowhere right now (try again).
+function refillAim(rf, r) {
+  if (rf.replace) return pickAim('tap', rf.point, r);   // the floor is full for this device: replace the nearest
+  const v = rf.victim;
+  if (v && !victimGone(v)) {
+    let taken = false;
+    world.claims.forEach((w) => { if (w === v) taken = true; });
+    if (!taken) {
+      // As pickAim: it lands where it can be seen, and where its own footprint fits (the victim does not count).
+      const aim = claimSpot(v);
+      const q = inView(aim.x, aim.y) ? freeSpotNear(aim, r, v, 6, true) : freeSpotNear(rf.point, r, null, 45);
+      if (q) { aim.x = q.x; aim.y = q.y; }
+      return aim;
+    }
+  }
+  rf.victim = null;
+  const q = freeSpotNear(rf.point, r, rf.ignore, 45);
+  return q ? { x: q.x, y: q.y, victim: null } : null;
+}
+// Refills not yet in the air that add one to the floor (they hold their slot in pickAim).
+function refillsAdding() {
+  let n = 0;
+  for (const rf of tapRefills) if (!rf.replace && (!rf.victim || victimGone(rf.victim))) n++;
+  return n;
+}
+
+function tickTapPops(itemDt) {
+  for (let i = tapPops.length - 1; i >= 0; i--) {
+    const p = tapPops[i];
+    p.age += Math.min(itemDt, 0.25);
+    const t = clamp(p.age / C.popDuration, 0, 1);
+    p.obj.scale.copy(p.base).multiplyScalar(Math.max(0.001, vanishScale(t)));
+    if (t >= 0.55 && !p.burst) { p.burst = true; world.spawnCrumbs(p.x, p.y, p.z, p.size, p.mat); }
+    if (t >= 1) { tapPops.splice(i, 1); p.onEnd(); }
+  }
+  for (let i = 0; i < tapRefills.length; i++) {
+    const rf = tapRefills[i];
+    if (world.clock < rf.at) continue;
+    const res = world.clock > rf.until ? 'give up' : spawn('tap', rf.point, null, rf);
+    if (res === 'ok' || res === 'give up') { tapRefills.splice(i, 1); i--; }
+    else rf.at = world.clock + 0.25;    // cannot fall yet (sky full, no model loaded, no room): try again soon
+    if (res === 'ok') break;            // at most one new faller a frame
+  }
+}
+
+// Pops what was tapped; true when the tap is used up (something popped, or it hit something already popping).
+const coverEls = [...document.querySelectorAll('.card, .topbar')];
+function tapThing(clientX, clientY) {
+  // Over a card or the top bar the scene is hidden: nothing behind it pops (the tap drops one, as before).
+  for (const el of coverEls) {
+    const r = el.getBoundingClientRect();
+    if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) return false;
+  }
+  const hit = thingAt(clientX, clientY);
+  if (!hit || hit.kind === 'globe') return false;
+  if (hit.kind === 'busy') return true;
+  const { kind, thing } = hit;
+  // Something is already falling to take its place (it was chosen as someone's victim): that one is the newcomer.
+  let awaited = false;
+  world.claims.forEach((v) => { if (v === thing) awaited = true; });
+  // A refill already coming to replace it: that refill now just fills its place.
+  for (const q of tapRefills) if (q.victim === thing) { q.victim = null; awaited = true; }
+  const rf = { at: 0, until: 0, point: null, victim: null, ignore: null, replace: false };
+  // A shape-shifter or grass clump gone for good makes room for one more on the floor, up to a few more than this
+  // device keeps (phones stay light); past that its refill replaces the nearest one instead.
+  const grow = () => {
+    if (world.floorTarget < world.floorTargetTier + TAP_GROW_MAX) world.floorTarget += 1;
+    else rf.replace = true;
+  };
+  if (kind === 'item') {
+    const s = world.spots.get(thing);
+    rf.point = thing.landed || !s ? { x: thing.pos.x, y: thing.pos.y } : { x: s.x, y: s.y };
+    const v = world.claims.get(thing);
+    if (v !== undefined) {
+      // A faller on its way to replace someone: its refill takes over that claim (the victim stays reserved meanwhile).
+      world.claims.delete(thing);
+      if (v.kind === 'item') v.hold = false;
+      if (!victimGone(v)) rf.victim = v;
+    }
+    rf.ignore = thing;
+    removeOccupant(thing);
+    thing.removeAge = C.popDuration;        // web (user, 2026-12-12): gone at once, no swelling first
+  } else if (kind === 'orig') {
+    rf.point = { x: thing.fx, y: thing.fy };
+    rf.ignore = thing;
+    removeOccupant(thing);
+    thing.popAge = C.popDuration;           // gone at once (bursts on the next frame)
+  } else if (kind === 'shift') {
+    // Web (user, 2026-12-12): a popped shape-shifter comes back: a new one falls onto the same spot and goes on
+    // changing. Its spot stays reserved (nothing else lands there) and no ordinary refill is dropped.
+    const spot = thing, sh = spot.shifter;
+    removeFrom(world.shifters, sh);
+    poppingShifters.push(sh);                  // its model counts as shown until it is gone
+    _tapBox.setFromObject(sh.root).getCenter(_tapV);
+    popObject(sh.popG, sh.root, spot.fx, spot.fy, _tapV.y * 100, sh.targetLongest / 2, firstMaterial(sh.root),
+      () => { scene.remove(sh.root); removeFrom(poppingShifters, sh); });
+    const nsh = makeShifter(spot, SHIFT.interval);
+    // It comes back as a random model (user, 2026-12-12), one not on screen; none loaded: its original model.
+    const pick = nsh.chooseNext();
+    if (pick) { nsh.applyMesh(pick); nsh.applyPose(1); nsh.setupWobble(); spot.sepR = Math.max(spot.r, nsh.circle.r); }
+    dropShifter(nsh);
+    return true;
+  } else {
+    const g = thing;
+    g.popping = true;
+    _tapBox.setFromObject(g.node);
+    _tapBox.getCenter(_tapV);
+    _tapBox.getSize(_tapS);
+    rf.point = { x: _tapV.x * 100, y: _tapV.z * 100 };
+    grow();
+    popObject(g.node, g.node, rf.point.x, rf.point.y, _tapV.y * 100, Math.max(10, Math.max(_tapS.x, _tapS.z) * 50),
+      firstMaterial(g.node), () => { g.node.visible = false; removeFrom(staticNames, g.mesh); });
+  }
+  world.clampToFloor(rf.point, 20);
+  if (!awaited) {
+    rf.at = world.clock;                     // the new one starts falling right away
+    rf.until = rf.at + REFILL_TRY_SECONDS;
+    tapRefills.push(rf);
+  }
+  return true;
+}
 
 // ------------------------------------------------------------------ the start: the poster's floaters drop at once
 // Where each floater will come down: straight below, or the nearest free place if something stands there
@@ -1000,7 +1240,7 @@ function holdSize(heldMs) {
 // Web: a tap also makes one of the shape-shifters (ランダムな1つ) change now. The 5-second changes go on as well.
 function shiftOneNow() {
   if (!C.tapShiftsOne) return;
-  const idle = world.shifters.filter((sh) => sh.step === 0);
+  const idle = world.shifters.filter((sh) => sh.step === 0 && !sh.falling);
   if (idle.length) idle[randInt(idle.length)].shiftNow();
 }
 
@@ -1029,6 +1269,7 @@ window.addEventListener('pointerup', (e) => {
   const now = performance.now();
   if (now - lastTap < C.tapCooldownMs) return;
   lastTap = now;
+  if (held < C.hold.holdMs && started && tapThing(e.clientX, e.clientY)) return;   // タップした物が はじける
   const p = tapFloorPoint(e.clientX, e.clientY);
   if (held >= C.hold.holdMs) {
     request(p ? 'tap' : 'scroll', p, holdSize(held));   // 長押し: a big one, sized by how long it was held
@@ -1123,7 +1364,11 @@ function tickGlobe(dt, realDt) {
   g.speed = clamp(g.baseSpeed + g.boost, -lim, lim);
   if (g.pivot) g.pivot.rotation.y -= g.speed * D2R * dt;
 }
-document.getElementById('to-top')?.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+document.getElementById('to-top')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+});
 
 // ------------------------------------------------------------------ fitting the picture to the screen
 // The canvas's own CSS size (#scene is 100lvh tall) is watched with a ResizeObserver, so the picture is drawn at the
@@ -1290,8 +1535,10 @@ function frame(now) {
   }
   enforceGroundLimit(Infinity);
 
-  // Crumbs (item time).
+  // Crumbs (item time), and what a tap made pop (web).
   tickCrumbs(itemDt);
+  tickTapPops(itemDt);
+  tickShifterDrops(itemDt);
 
   // The globe turns (video time), faster while scrolling.
   tickGlobe(dt, realDt);
@@ -1335,6 +1582,8 @@ function frame(now) {
 
 if (DEBUG) debugBox.hidden = false;
 resize(true);
+// The page's web fonts can arrive after the first layout and change the title block's height: measure again then.
+document.fonts?.ready.then(() => resize(true));
 load().then(() => {
   world.resize();
   composer.layoutNow(true);     // the first composition, without easing
@@ -1352,5 +1601,6 @@ window.__posterRain = {
   world, camera, renderer, scene, post, CONFIG: C, LAYOUT, tier, composer, sun, governor,
   get models() { return models; },
   spawn: (kind = 'scroll', point = null) => spawn(kind, point),
+  tapAt: (clientX, clientY) => tapThing(clientX, clientY),
   enforceGroundLimit, gatherOnScreen,
 };

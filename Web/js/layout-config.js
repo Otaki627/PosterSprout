@@ -71,6 +71,7 @@ export const LAYOUT = {
       maxTurn: 12,
       edgeGuard: 0.02,
       text: 'top',
+      belowText: true,               // スマホ縦：タイトル・会期などの文字の下に場面を収める（文字と作品が重ならないように）
     },
     {
       name: 'poster', label: 'ポスターと同じ形（タブレット縦など）',
@@ -86,6 +87,7 @@ export const LAYOUT = {
       maxTurn: 12,
       edgeGuard: 0,
       text: 'top',
+      belowText: false,              // ポスターの形では Unreal の構図のまま（縦長スマホの belowText が混ざらないように）
     },
     {
       // ほぼ正方形〜少し横長（タブレット横・小さめのブラウザの窓など）。文字を左の列にすると場面が右の細い所に
@@ -201,6 +203,8 @@ export const LAYOUT = {
   //   poolSpare     … 使っていないモデルを、捨てずに取っておく数
   //   maxLoads      … 同時にダウンロードするモデルの数
   //   shiftReserve  … 変身する物のために 先に読み込んでおくモデルの数（poolSize とは別に）
+  //   fineAssets    … true = 細かい形と大きい色の画像（assets_web/fine）を使う。false = 軽い形と小さい画像（assets_web）
+  //                   強いパソコン（高）だけ true（ユーザーの決定）。最初に読むデータは 約 7.6 MB（軽い方は 約 3.3 MB）
   tiers: {
     high: {
       label: '高',
@@ -210,6 +214,7 @@ export const LAYOUT = {
       floorTarget: 37,
       maxFalling: 40, maxActive: 120,
       poolSize: 12, poolSpare: 10, maxLoads: 3, shiftReserve: 4,
+      fineAssets: true,
     },
     mid: {
       label: '中',
@@ -219,6 +224,7 @@ export const LAYOUT = {
       floorTarget: 31,
       maxFalling: 25, maxActive: 90,
       poolSize: 9, poolSpare: 6, maxLoads: 2, shiftReserve: 4,
+      fineAssets: false,
     },
     low: {
       label: '低',
@@ -228,6 +234,7 @@ export const LAYOUT = {
       floorTarget: 25,
       maxFalling: 15, maxActive: 60,
       poolSize: 6, poolSpare: 4, maxLoads: 2, shiftReserve: 3,
+      fineAssets: false,
     },
   },
 

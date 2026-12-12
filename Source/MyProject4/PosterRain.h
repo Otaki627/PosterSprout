@@ -185,6 +185,8 @@ struct FPosterItemSetup
 	UPROPERTY() float SizeScale = 0.f;
 	/** Bounce を Chaos 物理 + 柔体で動かす */
 	UPROPERTY() bool bPhysicsBounce = false;
+	/** 空気の抵抗（1/秒。0 = なし） */
+	UPROPERTY() float AirDrag = 0.f;
 	UPROPERTY() TSubclassOf<ASoftBodyActor> SoftBodyClass;
 	UPROPERTY() ESoftBodyPreset SoftPreset = ESoftBodyPreset::WaterBalloon;
 	/** 物理以外（歩く・舞う）にかける柔体の強さ */
@@ -555,6 +557,7 @@ private:
 
 	// Per-item variation, so no two items move alike.
 	float NoiseSeed = 0.f;
+	float AirDrag = 0.f;
 	float RestitutionFactor = 1.f;
 	float JiggleFreqFactor = 1.f;
 	float StepFactor = 1.f;
@@ -1354,6 +1357,10 @@ public:
 	/** 浮いている物を落とし始めるまでの待ち時間（秒）。0 = 始まりと同時（今まで通り）。SPROUT v5 の最後の場面で、ポスターの配置を少し見せてから落とすのに使う */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Floor", meta=(ClampMin="0"))
 	float FloatingDropDelay = 0.f;
+
+	/** 落ちる物にかかる空気の抵抗（1/秒）。0 = なし（今まで通り）。大きいほどふわっと、加速しすぎずに落ちて跳ねも小さくなる。SPROUT v5 の最後の場面で使う */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Floor", meta=(ClampMin="0"))
+	float AirDrag = 0.f;
 
 	/** 床からこれ以上（cm）浮いている物を「浮いている」とみなす */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Floor", meta=(ClampMin="1"))

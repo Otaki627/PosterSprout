@@ -3,62 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>タイトル</title>
+  <!-- 3D の場面: スマホ・タブレットは 軽い方（assets_web/scene.glb）に決まっているので、すぐ読み始める。
+       パソコンは 性能ランクで 細かい方（assets_web/fine）か 軽い方かが決まるので、js/main.js が決めてから読む。
+       （スタイルシートより前に置くこと: 後ろだと CSS が届くまで実行されない。?tier=high は テスト用に「高」を固定する指定。js/layout-config.js の tiers.*.fineAssets と合わせること） -->
+  <script>
+    if (matchMedia('(pointer: coarse)').matches && new URLSearchParams(location.search).get('tier') !== 'high') {
+      const l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'fetch'; l.href = 'assets_web/scene.glb'; l.crossOrigin = 'anonymous';
+      document.head.appendChild(l);
+    }
+  </script>
+<title>SPROUT｜東京藝術大学大学院映像研究科 ゲームコース 修士課程修了制作展</title>
+<meta name="description" content="東京藝術大学大学院映像研究科 ゲームコース 修士課程修了制作展｜ゲーム・インタラクティブアート専攻 修士一年次成果発表「SPROUT」。2027年1月22日（金）〜24日（日）、東京藝術大学 上野キャンパス アーツ＆サイエンスラボ棟にて。入場無料・予約不要。">
+<meta property="og:title" content="SPROUT｜東京藝術大学大学院映像研究科 ゲームコース 修士課程修了制作展">
+<meta property="og:description" content="2027年1月22日（金）〜24日（日）11:00〜18:00｜東京藝術大学 上野キャンパス アーツ＆サイエンスラボ棟｜入場無料・予約不要">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
+  <!-- すぐ起動するために: 3D のデータと プログラムを 最初から並行して読み込み始める -->
+  <link rel="preload" as="fetch" href="assets_web/export_info.json" crossorigin>
+  <link rel="preload" as="fetch" href="assets_web/originals.json" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+  <link rel="modulepreload" href="js/main.js">
   <link rel="preload" as="image" href="assets_web/loading_globe.webp">
+  <link rel="preload" as="image" href="assets_web/logo/sprout_0.png" crossorigin>
+  <link rel="preload" as="image" href="assets_web/logo/sprout_1.png" crossorigin>
+  <link rel="preload" as="image" href="assets_web/logo/sprout_2.png" crossorigin>
+  <link rel="preload" as="image" href="assets_web/logo/sprout_3.png" crossorigin>
+  <link rel="preload" as="image" href="assets_web/logo/sprout_4.png" crossorigin>
+  <link rel="preload" as="image" href="assets_web/logo/sprout_5.png" crossorigin>
 </head>
 <body>
-  <!-- 3D の画面（ページの後ろにずっと固定） -->
+  <!-- 3D の画面（ページの後ろにずっと固定）。タップ・長押し・スクロールで物が降ってきます（説明の文は出しません） -->
   <canvas id="scene" aria-hidden="true"></canvas>
 
   <div id="loading" role="status">
-    <!-- 読み込み中は 真っ白な画面の中央で 地球が回る（assets_web/loading_globe.webp を tools/make_loading_globe.py で作成） -->
+    <!-- 読み込み中: 文字はすぐ出て、3D の場所は白いまま 右下で小さな地球が回る（assets_web/loading_globe.webp を tools/make_loading_globe.py で作成） -->
     <div class="globe-spin" aria-hidden="true"></div>
     <p class="sr-only">読み込み中…</p>
   </div>
 
-  <!-- 手前の文章（仮の文章。あとで差し替え） -->
+  <!-- 上の細い帯（藝大ゲームコース展のサイトのヘッダーにならった形） -->
+  <header class="topbar">
+    <a class="topbar-mark" href="#top" id="to-top-mark" aria-label="SPROUT ページの先頭へ">SPROUT</a>
+    <span class="topbar-org">東京藝術大学大学院映像研究科<br>ゲームコース 修士課程修了制作展</span>
+    <nav class="topbar-nav" aria-label="サイト内">
+      <a href="#info">開催概要</a>
+      <a class="sns" href="https://x.com/geidaigames" target="_blank" rel="noopener" aria-label="X（旧Twitter）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.3l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg>
+      </a>
+      <a class="sns" href="https://www.instagram.com/geidai_gameinteractiveart" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3c1.2-.1 1.6-.1 4.8-.1ZM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0Zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9Z"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <!-- 手前の文章 -->
   <main id="content">
-    <section class="hero">
-      <h1>タイトル</h1>
-      <p class="lead">仮の文章です。仮の文章です。</p>
-      <p class="hint">↓ スクロール</p>
+    <section class="hero" id="top">
+      <p class="eyebrow">
+        <span>東京藝術大学大学院映像研究科</span>
+        <span>ゲームコース 修士課程修了制作展</span>
+        <span class="eyebrow-sub">ゲーム・インタラクティブアート専攻 修士一年次成果発表</span>
+      </p>
+      <!-- SPROUT のロゴ（ポスターのロゴを 1 文字ずつ切り分けた画像 assets_web/logo/sprout_0〜5.png を型にして、ポスターと同じグレーをのせています） -->
+      <h1 class="wordmark" aria-label="SPROUT">
+        <span class="ch ch-s" aria-hidden="true"></span><span class="ch ch-p" aria-hidden="true"></span><span class="ch ch-r" aria-hidden="true"></span><span class="ch ch-o" aria-hidden="true"></span><span class="ch ch-u" aria-hidden="true"></span><span class="ch ch-t" aria-hidden="true"></span>
+      </h1>
+      <p class="en-title" lang="en">
+        Tokyo University of the Arts Graduate School of Film and New Media<br>
+        Game Course Master’s Program Completion Works Exhibition<span class="sep"> | </span><br class="br-narrow">
+        Department of Games and Interactive Arts First-Year Master’s Student Works Presentation
+      </p>
+      <p class="date-big">
+        <span class="d">2027.1.22<small>FRI</small></span><span class="d"><span class="dash" aria-hidden="true">—</span>1.24<small>SUN</small></span>
+      </p>
+      <p class="venue-short"><span>東京藝術大学 上野キャンパス</span> <span>アーツ＆サイエンスラボ棟</span><br><span class="free">入場無料・予約不要</span></p>
     </section>
 
-    <section class="card">
-      <h2>タイトル</h2>
-      <p>仮の文章です。仮の文章です。仮の文章です。仮の文章です。</p>
-      <p>仮の文章です。仮の文章です。仮の文章です。</p>
+    <section class="card card-news" id="news">
+      <h2><span class="h-en" lang="en">NEWS</span><span class="h-ja">お知らせ</span></h2>
+      <p>Webサイトは現在準備中です。<br>出展作家・作品の情報は、公開まで今しばらくお待ちください。</p>
+      <p>最新情報は公式X・Instagramでお知らせします。</p>
     </section>
 
-    <div class="spacer"></div>
-
-    <section class="card">
-      <h2>タイトル</h2>
-      <p>仮の文章です。仮の文章です。仮の文章です。仮の文章です。仮の文章です。</p>
+    <section class="card card-info" id="info">
+      <h2><span class="h-en" lang="en">INFORMATION</span><span class="h-ja">開催概要</span></h2>
+      <dl class="info">
+        <dt>展覧会</dt>
+        <dd>東京藝術大学大学院映像研究科 ゲームコース 修士課程修了制作展｜ゲーム・インタラクティブアート専攻 修士一年次成果発表「SPROUT」<span class="name-en" lang="en">Tokyo University of the Arts Graduate School of Film and New Media Game Course Master’s Program Completion Works Exhibition | Department of Games and Interactive Arts First-Year Master’s Student Works Presentation<br>SPROUT</span></dd>
+        <dt>会期</dt>
+        <dd>2027年1月22日（金）〜24日（日）</dd>
+        <dt>時間</dt>
+        <dd>11:00〜18:00（最終入場 17:30）</dd>
+        <dt>会場</dt>
+        <dd>東京藝術大学 上野キャンパス<br>アーツ＆サイエンスラボ棟</dd>
+        <dt>入場</dt>
+        <dd><span class="badge">入場無料</span><span class="badge">予約不要</span></dd>
+      </dl>
     </section>
 
-    <div class="spacer"></div>
-
-    <section class="card">
-      <h2>タイトル</h2>
-      <p>仮の文章です。仮の文章です。仮の文章です。</p>
-      <p><a href="#top" id="to-top">いちばん上へ戻る</a></p>
+    <section class="card card-follow" id="follow">
+      <h2><span class="h-en" lang="en">FOLLOW</span><span class="h-ja">最新情報</span></h2>
+      <ul class="sns-list">
+        <li>
+          <a href="https://x.com/geidaigames" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.3l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg>
+            <span><b>X</b><small>@geidaigames</small></span>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.instagram.com/geidai_gameinteractiveart" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3c1.2-.1 1.6-.1 4.8-.1ZM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0Zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9Z"/></svg>
+            <span><b>Instagram</b><small>@geidai_gameinteractiveart</small></span>
+          </a>
+        </li>
+      </ul>
     </section>
 
-    <div class="spacer"></div>
+    <div class="spacer spacer-end"></div>
+
+    <footer class="foot">
+      <p class="foot-sprout" lang="en">SPROUT</p>
+      <p>東京藝術大学大学院映像研究科<br>ゲームコース 修士課程修了制作展<br>ゲーム・インタラクティブアート専攻 修士一年次成果発表</p>
+      <p><a href="#top" id="to-top">いちばん上へ戻る ↑</a></p>
+    </footer>
   </main>
 
   <div id="debug" hidden></div>
 
   <script type="module" src="js/main.js"></script>
+  <script src="js/site.js" defer></script>
 </body>
 </html>

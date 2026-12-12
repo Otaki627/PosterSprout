@@ -466,6 +466,30 @@ void APosterRainItem::TickPhysicsBody(float FrameDt)
 		Destroy();   // fell off the world (EndPlay removes the body)
 		return;
 	}
+	// Air drag (off unless the manager sets it): it drifts down instead of speeding up like a dropped stone, and bounces lower.
+	// A thrown one keeps its arc on the way up so it still reaches its spot.
+	if (AirDrag > 0.f && Body->PhysicsBody && Body->PhysicsBody->IsSimulatingPhysics())
+	{
+		UStaticMeshComponent* PB = Body->PhysicsBody;
+		const FVector V = PB->GetPhysicsLinearVelocity();
+		const float K = FMath::Exp(-AirDrag * FrameDt);
+		if (!bLaunch)
+		{
+			PB->SetPhysicsLinearVelocity(FVector(V.X * K, V.Y * K, V.Z * K));
+		}
+		else if (V.Z < 0.f)
+		{
+			// Coming down slower than planned: re-aim the sideways speed at the spot for the fall time that is left
+			// (all in normal time: the body's velocities are TimeScale times faster than normal-time speeds).
+			const float Ts = FMath::Max(0.01f, TimeScale);
+			const float G = FMath::Max(1.f, FMath::Abs(GetWorld()->GetGravityZ()));
+			float Z = (float)(Pos.Z - Floor - HalfHeight), FallV = (float)V.Z * K / Ts, Left = 0.f;
+			const float H = 1.f / 120.f, KH = FMath::Exp(-AirDrag * H);
+			while (Z > 0.f && Left < 10.f) { FallV = (FallV - G * H) * KH; Z += FallV * H; Left += H; }
+			const FVector2D Side = (LaunchTarget - FVector2D(Pos.X, Pos.Y)) / FMath::Max(Left, 0.05f) * Ts;
+			PB->SetPhysicsLinearVelocity(FVector(Side.X, Side.Y, V.Z * K));
+		}
+	}
 	// Has the body stopped moving? (Its soft wobble may still be dying out: a long 揺れが続く長さ must not keep it lying there.)
 	bool bStill = false;
 	if (UStaticMeshComponent* PB = Body->PhysicsBody)
@@ -590,6 +614,7 @@ bool APosterRainItem::InitializeItem(const FPosterItemSetup& Setup)
 	case EPosterMotion::Flutter: MotionScale = FlutterTimeScale; break;
 	}
 	TimeScale = FMath::Clamp(Setup.TimeScale * MotionScale, 0.01f, 10.f);
+	AirDrag = FMath::Max(0.f, Setup.AirDrag);
 	bTumble = Setup.bTumble;
 	TumbleSeconds = FMath::Max(1.f, Setup.TumbleSeconds);
 	TumbleTilt = FMath::Max(0.f, Setup.TumbleTilt);
@@ -1399,6 +1424,7 @@ void APosterRainItem::StepMotion(float Dt)
 				Pos.Y = O.Y;
 			}
 			Vz -= (bLaunch ? LaunchG : Gravity) * Dt;
+			if (AirDrag > 0.f && (!bLaunch || Vz < 0.f)) Vz *= FMath::Exp(-AirDrag * Dt);   // air drag: no runaway speed-up
 			Pos.Z += Vz * Dt;
 			ActorYaw += SpinRate * Dt;
 		}
@@ -1430,6 +1456,7 @@ void APosterRainItem::StepMotion(float Dt)
 		else
 		{
 			Vz -= Gravity * Dt;
+			if (AirDrag > 0.f) Vz *= FMath::Exp(-AirDrag * Dt);
 			Pos.Z += Vz * Dt;
 			Pos.X += DriftVel.X * Dt;
 			Pos.Y += DriftVel.Y * Dt;
@@ -3735,6 +3762,7 @@ APosterRainItem* APosterRainManager::SpawnItem(const FPosterModel& Model, EPoste
 	Setup.PopParticleCount = PopParticleCount;
 	Setup.SizeScale = SizeScale;
 	Setup.bPhysicsBounce = bPhysicsBounce;
+	Setup.AirDrag = AirDrag;
 	Setup.SoftBodyClass = SoftBodyClass;
 	Setup.SoftPreset = Model.bOverrideSoftPreset ? Model.SoftPreset : BalanceSoftPreset(ResolveSoftPreset(Model));
 	const float Strength = SoftStrength(Setup.SoftPreset);

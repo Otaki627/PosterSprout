@@ -129,7 +129,7 @@ export const CONFIG = {
 
   // ---- Going away ----
   popDuration: 0.3,             // PopDuration (item time)
-  popParticles: 12,             // PopParticleCount
+  popParticles: 28,             // PopParticleCount (UE 12; web 28 small grains, a firework burst — user 2026-12-12)
 
   // ---- Globe ----
   globeDegreesPerSecond: 8,     // GlobeDegreesPerSecond 地球の回る速さ（度/秒）

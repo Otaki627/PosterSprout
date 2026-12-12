@@ -283,6 +283,16 @@ def make_soft_earth_material(jelly, earth_mats):
 
 
 # ----------------------------------------------------------------------------- level
+def earth_only_light_off(a):
+    """The poster's extra light for the Earth alone (lighting channel 1 only): off (user, 2026-12-12, draft 10)."""
+    for c in a.get_components_by_class(unreal.LightComponent):
+        ch = c.get_editor_property("lighting_channels")
+        if ch.get_editor_property("channel1") and not ch.get_editor_property("channel0"):
+            c.set_editor_property("intensity", 0.0)
+            c.set_visibility(False)
+            log("earth-only light %s off" % a.get_actor_label())
+
+
 def build_level():
     if not eal.does_directory_exist(FOLDER):
         eal.make_directory(FOLDER)
@@ -328,6 +338,7 @@ def build_level():
             log("kept " + a.get_class().get_name() + " " + label)
             if isinstance(a, (unreal.DirectionalLight, unreal.PointLight)):
                 a.light_component.set_cast_shadows(False)
+            earth_only_light_off(a)
             if isinstance(a, unreal.DirectionalLight):
                 fwd = a.get_actor_forward_vector()
                 light_yaw = math.degrees(math.atan2(fwd.y, fwd.x))
