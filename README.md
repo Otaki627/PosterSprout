@@ -10,6 +10,7 @@
 | `PosterSprout.uproject`、`Content/`、`Config/`、`Source/` | 動画を作る Unreal Engine 5.6 のプロジェクト。マップは `/Game/NewMap_Rain`、動画の書き出しは `LS_PosterRain` + `MRQ_PosterRain_Video` |
 | `Tools/` | Unreal 用の補助スクリプト（`Tools/PosterRain`）と、やわらかさの仕組み（`Tools/SoftBody`） |
 | `Renders/PosterRain_30s.mp4` | できあがった 30 秒の動画 |
+| `Renders/SPROUT_v5_draft10_30s.mp4` | SPROUT の 30 秒動画の最新版（確認用その10、540×960・30 fps・900 コマ。音を合わせる用。本番の画質ではありません）。作り方は `/Game/Sprout/V5`（`LS_Sprout_v5` と `LS_Sprout_v5_End`） |
 | `Web/` | Web 版のサイト一式。くわしくは [`Web/README_制作担当者向け.md`](Web/README_制作担当者向け.md) |
 
 ## 取ってくるとき（Git LFS が必要）
