@@ -17,6 +17,8 @@ import math
 import os
 import unreal
 
+from sprout_v5_camera import add_key as key, bake_initial
+
 REBUILD = os.environ.get("SPROUT_REBUILD", "") == "1"
 
 SRC_MAP = "/Game/NewMap"
@@ -90,7 +92,6 @@ PALE_MAX = 0.7
 MAIN_COLORS = "Sprout/Data/MainColors_v5.json"   # sRGB main colour per mesh (v4 data + main_color_v5.ps1 for the rest)
 SPORE_NS = "/Game/Sprout/V4/NS_SporeBalls"     # v4's pop balls: only used, never changed
 # Look (user, 2026-12-11, after draft 5): brighter and whiter, haze that grows with distance.
-EXPOSURE_LIFT = 0.35          # EV on top of the aperture-following exposure
 GRADE = {"grade_saturation": 1.05, "grade_density": 0.9, "black_lift": 0.1}
 # The rainbow band, fluorescent (user, 2026-12-11): pushed past the given colours, since haze and the grade lift them
 TRAIL = {"trail_saturation": 2.4, "trail_brightness": 1.15}
@@ -457,15 +458,6 @@ def find_level_actors():
 
 
 # ----------------------------------------------------------------------------- sequence
-def key(channel, frame, value, interp):
-    channel.add_key(unreal.FrameNumber(int(frame)), float(value), 0.0, unreal.MovieSceneTimeUnit.DISPLAY_RATE, interp)
-
-
-def smoother(t):
-    t = min(1.0, max(0.0, t))
-    return t * t * t * (t * (6.0 * t - 15.0) + 10.0)
-
-
 def build_sequence(cam, director):
     if eal.does_asset_exist(SEQ):
         eal.delete_asset(SEQ)
@@ -489,92 +481,8 @@ def build_sequence(cam, director):
     key(ch, FRAMES, float(SECONDS), linear)
 
     cb = seq.add_possessable(cam)
-    tr = cb.add_track(unreal.MovieScene3DTransformTrack)
-    sec = tr.add_section()
-    sec.set_range(0, FRAMES)
-    chans = {c.get_name(): c for c in sec.get_all_channels()}
-
-    def chan(prefix):
-        for n in sorted(chans.keys()):
-            if n.startswith(prefix):
-                return chans[n]
-        raise RuntimeError("channel " + prefix)
-
-    lx, ly, lz = chan("Location.X"), chan("Location.Y"), chan("Location.Z")
-    rx, ry, rz = chan("Rotation.X"), chan("Rotation.Y"), chan("Rotation.Z")
-    prev_yaw = None
-    for f in range(FRAMES + 1):
-        loc, rot = director.get_camera_pose_at(f / float(FPS))
-        yaw = rot.yaw
-        if prev_yaw is not None:                       # keep yaw continuous (no 360-degree spins between keys)
-            while yaw - prev_yaw > 180.0:
-                yaw -= 360.0
-            while yaw - prev_yaw < -180.0:
-                yaw += 360.0
-        prev_yaw = yaw
-        key(lx, f, loc.x, linear)
-        key(ly, f, loc.y, linear)
-        key(lz, f, loc.z, linear)
-        key(rx, f, rot.roll, linear)
-        key(ry, f, rot.pitch, linear)
-        key(rz, f, yaw, linear)
-    for c in (chan("Scale.X"), chan("Scale.Y"), chan("Scale.Z")):
-        key(c, 0, 1.0, linear)
-
-    # Lens: 30 mm; under the white it switches to the poster framing: the poster's horizontal view (about 34 mm on this
-    # narrower sensor) and a sensor shift so the poster sits low in the 9:16 frame with sky above it for the logo.
-    try:
-        ccb = seq.add_possessable(cam.get_cine_camera_component())
-        tracks = []
-        for label, path in (("Current Focal Length", "CurrentFocalLength"), ("Sensor Vertical Offset", "Filmback.SensorVerticalOffset")):
-            t = ccb.add_track(unreal.MovieSceneFloatTrack)
-            t.set_property_name_and_path(label, path)
-            s = t.add_section()
-            s.set_range(0, FRAMES)
-            tracks.append(s.get_all_channels()[0])
-        const = unreal.MovieSceneKeyInterpolation.CONSTANT
-        last = None
-        for f in range(FRAMES + 1):
-            focal, off = director.get_lens_at(f / float(FPS))
-            if last != (focal, off):
-                key(tracks[0], f, focal, const)
-                key(tracks[1], f, off, const)
-                last = (focal, off)
-        log("lens keyed")
-    except Exception as ex:
-        log("lens track skipped: %s" % ex)
-
-    # Focus: on the subject (keyed every frame), with a shallow depth of field so far things blur.
-    try:
-        fd_t = ccb.add_track(unreal.MovieSceneFloatTrack)
-        fd_t.set_property_name_and_path("Manual Focus Distance (Focus Distance)", "FocusSettings.ManualFocusDistance")
-        fd_s = fd_t.add_section()
-        fd_s.set_range(0, FRAMES)
-        fd = fd_s.get_all_channels()[0]
-        ap_t = ccb.add_track(unreal.MovieSceneFloatTrack)
-        ap_t.set_property_name_and_path("Current Aperture", "CurrentAperture")
-        ap_s = ap_t.add_section()
-        ap_s.set_range(0, FRAMES)
-        ap = ap_s.get_all_channels()[0]
-        # The camera's exposure follows the aperture (physical camera exposure, as on the poster camera): keep the
-        # brightness constant by moving the exposure bias with it (+2*log2(F/F0)), as Poster Rain does.
-        cc = cam.get_cine_camera_component()
-        pp = cc.get_editor_property("post_process_settings")
-        b0 = pp.get_editor_property("auto_exposure_bias")
-        a0 = max(0.5, cc.get_editor_property("current_aperture"))
-        eb_t = ccb.add_track(unreal.MovieSceneFloatTrack)
-        eb_t.set_property_name_and_path("Exposure Compensation", "PostProcessSettings.AutoExposureBias")
-        eb_s = eb_t.add_section()
-        eb_s.set_range(0, FRAMES)
-        eb = eb_s.get_all_channels()[0]
-        for f in range(FRAMES + 1):
-            dist, fnum = director.get_focus_at(f / float(FPS))
-            key(fd, f, dist, linear)
-            key(ap, f, fnum, linear)
-            key(eb, f, b0 + EXPOSURE_LIFT + 2.0 * math.log(fnum / a0, 2.0), linear)
-        log("focus keyed (exposure bias %.2f at f/%.1f, override %s)" % (b0, a0, pp.get_editor_property("override_auto_exposure_bias")))
-    except Exception as ex:
-        log("focus track skipped: %s" % ex)
+    ccb = seq.add_possessable(cam.get_cine_camera_component())
+    bake_initial(seq, cb, ccb, director, cam, FPS, FRAMES)
 
     # One camera, but a camera-cut section per shot, so the renderer treats each cut as a new shot (no smear across it).
     cut = seq.add_track(unreal.MovieSceneCameraCutTrack)

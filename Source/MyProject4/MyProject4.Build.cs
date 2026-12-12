@@ -8,5 +8,9 @@ public class MyProject4 : ModuleRules
 
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "PhysicsCore", "CinematicCamera", "Niagara" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "AssetRegistry" });
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.Add("PropertyEditor");
+		}
 	}
 }

@@ -7,6 +7,7 @@
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
 #include "SoftBody.h"
+#include "SproutLiquidMotion.h"
 #include "PosterRain.generated.h"
 
 class UBoxComponent;
@@ -1358,6 +1359,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Floor", meta=(ClampMin="0"))
 	float FloatingDropDelay = 0.f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drift", meta=(DisplayName="ポスターの沈む動きを使う"))
+	bool bDriftPosterDrops = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drift", meta=(DisplayName="ポスターの落下物", EditCondition="bDriftPosterDrops", EditConditionHides))
+	FSproutLiquidMotion DriftPosterMotion;
+
 	/** 落ちる物にかかる空気の抵抗（1/秒）。0 = なし（今まで通り）。大きいほどふわっと、加速しすぎずに落ちて跳ねも小さくなる。SPROUT v5 の最後の場面で使う */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Floor", meta=(ClampMin="0"))
 	float AirDrag = 0.f;
@@ -1590,6 +1597,21 @@ private:
 	UPROPERTY() TArray<TObjectPtr<AActor>> PendingDropActors;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> PendingDropComps;
 	void TickPendingDrops();
+	struct FDriftPosterDrop
+	{
+		TWeakObjectPtr<AActor> Actor;
+		TWeakObjectPtr<UStaticMeshComponent> Mesh;
+		FTransform Start;
+		float Depth = 0.f;
+		float Time = 0.f;
+		float Duration = 1.f;
+		float Width = 0.f;
+		float TurnRate = 0.f;
+		float Phase = 0.f;
+		bool bFinished = false;
+	};
+	TArray<FDriftPosterDrop> DriftPosterDrops;
+	void TickDriftPosterDrops(float Now);
 	UPROPERTY() TArray<TObjectPtr<APosterRainShapeShifter>> ShapeShifters;
 	TArray<float> JiggleTimers;
 	FRandomStream JiggleRandom;

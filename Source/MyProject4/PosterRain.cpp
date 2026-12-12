@@ -4096,6 +4096,10 @@ void APosterRainManager::AttachJiggle(AActor* Actor, UStaticMeshComponent* Comp)
 void APosterRainManager::TickPendingDrops()
 {
 	UWorld* World = GetWorld();
+	if (World && DriftPosterDrops.Num() > 0)
+	{
+		TickDriftPosterDrops(World->GetTimeSeconds());
+	}
 	if (PendingDropActors.Num() == 0 || !World || World->GetTimeSeconds() - PlayStartTime < FloatingDropDelay)
 	{
 		return;
@@ -4113,6 +4117,28 @@ void APosterRainManager::TickPendingDrops()
 	PendingDropComps.Reset();
 }
 
+void APosterRainManager::TickDriftPosterDrops(float Now)
+{
+	for (FDriftPosterDrop& Drop : DriftPosterDrops)
+	{
+		AActor* Actor = Drop.Actor.Get();
+		UStaticMeshComponent* Comp = Drop.Mesh.Get();
+		if (Drop.bFinished || !Actor || !Comp) continue;
+		const float U = FMath::Clamp((Now - Drop.Time) / Drop.Duration, 0.f, 1.f);
+		const FVector Slide = FSproutLiquidMotion::Offset(Drop.Width, U, Drop.Phase);
+		const FVector Axis(FMath::Cos(Drop.Phase), FMath::Sin(Drop.Phase), 0.f);
+		const float Rock = FMath::Sin(PI * U) * Drop.TurnRate * Drop.Duration / PI;
+		const FQuat Rotation = FQuat(Axis, FMath::DegreesToRadians(Rock)) * Drop.Start.GetRotation();
+		FVector Position = Drop.Start.GetLocation() + Slide;
+		Position.Z -= Drop.Depth * (U + U * U * (1.f - U));
+		Actor->SetActorLocationAndRotation(Position, Rotation);
+		Comp->UpdateBounds();
+		const double Bottom = Comp->Bounds.Origin.Z - Comp->Bounds.BoxExtent.Z;
+		if (Bottom < GroundZ) Actor->AddActorWorldOffset(FVector(0.0, 0.0, GroundZ - Bottom));
+		Drop.bFinished = U >= 1.f;
+	}
+}
+
 bool APosterRainManager::DropFloatingOriginal(AActor* Actor, UStaticMeshComponent* Comp, bool bReplaceable)
 {
 	UWorld* World = GetWorld();
@@ -4120,6 +4146,20 @@ bool APosterRainManager::DropFloatingOriginal(AActor* Actor, UStaticMeshComponen
 	if (!World || !World->IsGameWorld() || !Mesh)
 	{
 		return false;
+	}
+	if (bDriftPosterDrops)
+	{
+		FDriftPosterDrop& Drop = DriftPosterDrops.AddDefaulted_GetRef();
+		Drop.Actor = Actor;
+		Drop.Mesh = Comp;
+		Drop.Start = Actor->GetActorTransform();
+		Drop.Depth = FMath::Max(0.f, (float)(Comp->Bounds.Origin.Z - Comp->Bounds.BoxExtent.Z - GroundZ));
+		Drop.Time = World->GetTimeSeconds();
+		Drop.Duration = FMath::Max(0.4f, Drop.Depth / DriftPosterMotion.SinkSpeed.Sample(JiggleRandom, 1.f));
+		Drop.Width = DriftPosterMotion.Lateral.Sample(JiggleRandom);
+		Drop.TurnRate = DriftPosterMotion.TurnRate.Sample(JiggleRandom);
+		Drop.Phase = JiggleRandom.FRandRange(0.f, 2.f * PI);
+		return true;
 	}
 	// Same model entry as the rain uses (motions allowed, gait...), at the placed object's own size.
 	FPosterModel Model;
@@ -4175,6 +4215,11 @@ bool APosterRainManager::DropFloatingOriginal(AActor* Actor, UStaticMeshComponen
 
 void APosterRainManager::ReleaseFloorEffects()
 {
+	for (const FDriftPosterDrop& Drop : DriftPosterDrops)
+	{
+		if (AActor* Actor = Drop.Actor.Get()) Actor->SetActorTransform(Drop.Start);
+	}
+	DriftPosterDrops.Reset();
 	for (USoftBodyComponent* SB : JiggleComps)
 	{
 		if (IsValid(SB))

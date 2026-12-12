@@ -201,7 +201,16 @@ float ASproutRollDirector::RollDistance(float T) const
 	const float Tau = T - RollStart;
 	if (Tau <= 0.f) return 0.f;
 	const float A = 0.7f;                                  // gets going over about a second
-	return RollSpeed * (Tau - A * (1.f - FMath::Exp(-Tau / A)));
+	float TravelTime = Tau;
+	if (bDriftMotion)
+	{
+		const float Period = FMath::Max(0.3f, DriftRollPeriod);
+		const float Phase = FMath::Frac(Tau / Period);
+		const float Accent = FMath::Clamp(DriftRollAccent, 0.f, 0.85f);
+		// The same travel per beat, with a clear change of pace halfway through.
+		TravelTime -= Period * Accent * FMath::Min(Phase, 1.f - Phase);
+	}
+	return RollSpeed * (TravelTime - A * (1.f - FMath::Exp(-TravelTime / A)));
 }
 
 float ASproutRollDirector::TimeAtDistance(float S) const
@@ -262,6 +271,14 @@ FVector ASproutRollDirector::EarthCenterAt(float T, bool bWithHop) const
 
 void ASproutRollDirector::EarthSoft(float T, FVector& OutPivot, FVector& OutScale, float& OutJellyTime, float& OutJellyAmp) const
 {
+	if (bDriftMotion)
+	{
+		OutPivot = EarthCenterAt(T, false);
+		OutScale = FVector::OneVector;
+		OutJellyTime = -1.f;
+		OutJellyAmp = 0.f;
+		return;
+	}
 	float Vz = 0.f, Since = 0.f, Str = 0.f;
 	const float H = HopHeight(T, &Vz, &Since, &Str);
 	float MaxH = 1.f;
@@ -292,6 +309,7 @@ void ASproutRollDirector::BuildPlan()
 	Hops.Reset();
 	SegContact.Reset();
 	EarthIndex = INDEX_NONE;
+	DriftFeatureIndex = INDEX_NONE;
 	LastTrailS = -1.f;
 	FRandomStream Rng(RandomSeed);
 
@@ -323,7 +341,7 @@ void ASproutRollDirector::BuildPlan()
 
 	// hops: each bounce series gets lower by BounceKeep until it is under 2 cm (or the next series starts)
 	{
-		TArray<FVector2D> B = Bounces;
+		TArray<FVector2D> B = bDriftMotion ? TArray<FVector2D>() : Bounces;
 		B.Sort([](const FVector2D& L, const FVector2D& R) { return L.X < R.X; });
 		float MaxH = 1.f;
 		for (const FVector2D& V : B) MaxH = FMath::Max(MaxH, V.Y);
@@ -400,20 +418,29 @@ void ASproutRollDirector::BuildPlan()
 	// ---- sprouts beside the band
 	{
 		TArray<int32> Grass, Other;
+		const FSproutRollItem* Feature = bDriftMotion && DriftFeatureMesh
+			? PosterItems.FindByPredicate([this](const FSproutRollItem& Item) { return Item.Mesh == DriftFeatureMesh; })
+			: nullptr;
 		for (int32 I = 0; I < PosterItems.Num(); ++I)
 		{
 			const FSproutRollItem& It = PosterItems[I];
 			if (!It.Mesh) continue;
+			if (bDriftMotion && DriftSproutMeshes.Num() > 0 && !DriftSproutMeshes.Contains(It.Mesh)) continue;
 			FSproutRollPiece Probe;
 			SproutRollInitPiece(Probe, It);
 			if (Probe.Size > 150.f || PaleMeshes.Contains(It.Mesh)) continue;
 			(SproutRollIsGrassy(It.Mesh) ? Grass : Other).Add(I);
 		}
 		const float SEnd = RollDistance(WhiteFadeStart - 1.2f);
+		const float FeatureDistance = FMath::Clamp(RollDistance(DriftFeatureTime - EmergeSeconds - SproutDelay)
+			- 0.9f * EarthRadius, 70.f, FMath::Max(70.f, SEnd - 70.f));
 		float S = 70.f;
-		while (S < SEnd && (Grass.Num() + Other.Num()) > 0)
+		while (S < SEnd && ((Grass.Num() + Other.Num()) > 0 || (Feature && DriftFeatureIndex == INDEX_NONE)))
 		{
-			const bool bGrass = Grass.Num() > 0 && (Other.Num() == 0 || Rng.FRand() < GrassShare);
+			if (Grass.Num() + Other.Num() == 0) S = FMath::Max(S, FeatureDistance);
+			const bool bFeature = Feature && DriftFeatureIndex == INDEX_NONE && S >= FeatureDistance;
+			const bool bGrass = bFeature ? SproutRollIsGrassy(Feature->Mesh)
+				: Grass.Num() > 0 && (Other.Num() == 0 || Rng.FRand() < GrassShare);
 			const TArray<int32>& Pool = bGrass ? Grass : Other;
 			const float Side = Rng.FRand() < 0.5f ? -1.f : 1.f;
 			const float Out = FMath::Pow(Rng.FRand(), 1.4f) * SproutSpread;
@@ -426,10 +453,10 @@ void ASproutRollDirector::BuildPlan()
 			FSproutRollPiece P;
 			float Lat = 0.f, BestNear = -1.f;
 			FVector2D XY = C;
-			for (int32 Try = 0; Try < 12 && BestNear < 700.f; ++Try)
+			for (int32 Try = 0; Try < (bFeature ? 1 : 12) && BestNear < 700.f; ++Try)
 			{
 				FSproutRollPiece Q;
-				SproutRollInitPiece(Q, PosterItems[Pool[Rng.RandHelper(Pool.Num())]]);
+				SproutRollInitPiece(Q, bFeature ? *Feature : PosterItems[Pool[Rng.RandHelper(Pool.Num())]]);
 				const float K = SproutScale * (bGrass ? GrassScale : 1.f);
 				Q.BaseScale *= K;
 				Q.Height *= K;
@@ -463,7 +490,12 @@ void ASproutRollDirector::BuildPlan()
 			if (S > RollDistance(FollowStart) && FVector2D::DotProduct(Normal(Yaw), -SRM::YawDir(LightYaw)) * Lat > 0.f && Rng.FRand() < 0.75f
 				&& FMath::Abs(Lat) - 0.5f * P.Size > 1.15f * EarthRadius)
 				P.Birth = FMath::Max(FollowStart, TimeAtDistance(S) - Rng.FRandRange(0.8f, 2.6f));
-			if (P.Birth < WhiteFadeStart - 0.4f) Pieces.Add(P);
+			if (bFeature) P.Birth = FMath::Min(P.Birth, DriftFeatureTime - 0.6f * EmergeSeconds);
+			if (P.Birth < WhiteFadeStart - 0.4f)
+			{
+				const int32 Index = Pieces.Add(P);
+				if (bFeature) DriftFeatureIndex = Index;
+			}
 			// sparse at first, denser and denser as it rolls on
 			const float Ramp = FMath::Lerp(SproutSpacingRamp.X, SproutSpacingRamp.Y, SRM::Smooth(0.f, 1.f, S / FMath::Max(1.f, SEnd)));
 			S += SproutSpacing * FMath::Max(0.1f, Ramp) * Rng.FRandRange(0.55f, 1.45f);
@@ -544,6 +576,12 @@ void ASproutRollDirector::BuildPlan()
 			P.SwayAmp = FVector2D(Rng.FRandRange(18.f, 45.f), Rng.FRandRange(18.f, 45.f));
 			P.SpinAxis = SRM::RandUnit(Rng);
 			P.SpinDeg = Rng.FRandRange(90.f, 260.f);
+			if (bDriftMotion)
+			{
+				P.FallSpeed = DriftRain.SinkSpeed.Sample(Rng, 1.f);
+				P.SwayAmp.X = DriftRain.Lateral.Sample(Rng);
+				P.SpinDeg = DriftRain.TurnRate.Sample(Rng) * (P.Land - P.Birth);
+			}
 			P.Burst = P.Land + RainPopDelay * Rng.FRandRange(0.8f, 1.3f);
 			if (const FLinearColor* Col = MainColors.Find(P.Mesh)) P.Color = *Col;
 			Pieces.Add(P);
@@ -612,6 +650,7 @@ void ASproutRollDirector::BuildPlan()
 		{
 			const FSproutRollItem& It = PosterItems[I];
 			if (!It.Mesh || PaleMeshes.Contains(It.Mesh)) continue;
+			if (bDriftMotion && DriftSproutMeshes.Num() > 0 && !DriftSproutMeshes.Contains(It.Mesh)) continue;
 			FSproutRollPiece Probe;
 			SproutRollInitPiece(Probe, It);
 			if (Probe.Size <= 150.f) Pool.Add(I);
@@ -1080,7 +1119,9 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 			const float Calm = FMath::Min(1.f, Left / 1.5f);
 			const FVector Sway(P.SwayAmp.X * FMath::Sin(2.f * PI * (0.23f * T + P.Phase)), P.SwayAmp.Y * FMath::Sin(2.f * PI * (0.19f * T + 0.3f + P.Phase)), 0.f);
 			const FQuat Rot = FQuat(P.SpinAxis, FMath::DegreesToRadians(P.SpinDeg * Left / Fall)) * P.BaseRot;
-			const FVector Center = P.Foot + HalfUp + FVector(0.f, 0.f, RainHeight(P.FallSpeed, Left)) + Sway * Calm;
+			const FVector Lateral = bDriftMotion
+				? FSproutLiquidMotion::Offset(P.SwayAmp.X, 1.f - Left / Fall, 2.f * PI * P.Phase) : Sway * Calm;
+			const FVector Center = P.Foot + HalfUp + FVector(0.f, 0.f, RainHeight(P.FallSpeed, Left)) + Lateral;
 			Out = SRM::ComposeAt(P.LocalCenter, Center, Rot, P.BaseScale * SRM::Squash(G, 0.06f * Calm));
 			OutJellyTime = Tau;
 			OutJellyAmp = 0.05f;
@@ -1355,6 +1396,18 @@ void ASproutRollDirector::GetLensAt(float Seconds, float& OutFocal, float& OutSe
 	const bool bPoster = Seconds >= PosterCutTime;
 	OutFocal = bPoster ? PosterFocal : 30.f;
 	OutSensorOffset = bPoster ? PosterSensorOffset : 0.f;
+}
+
+bool ASproutRollDirector::GetDriftFeatureAt(float Seconds, FVector& OutCenter)
+{
+	if (!bPlanBuilt) BuildPlan();
+	if (!Pieces.IsValidIndex(DriftFeatureIndex)) return false;
+	const FSproutRollPiece& Piece = Pieces[DriftFeatureIndex];
+	FTransform Pose;
+	float JellyTime, JellyAmp, Bloom;
+	if (!PiecePose(Piece, Seconds, Pose, JellyTime, JellyAmp, Bloom)) return false;
+	OutCenter = Pose.TransformPosition(Piece.LocalCenter);
+	return true;
 }
 
 // ====================================================================== overlay

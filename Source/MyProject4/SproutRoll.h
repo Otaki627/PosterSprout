@@ -19,6 +19,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "SproutLiquidMotion.h"
 #include "SproutRoll.generated.h"
 
 class UStaticMesh;
@@ -105,6 +106,27 @@ class MYPROJECT4_API ASproutRollDirector : public AActor
 
 public:
 	ASproutRollDirector();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="Driftの動きを使う"))
+	bool bDriftMotion = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="生える物の候補（空なら全候補）", EditCondition="bDriftMotion", EditConditionHides))
+	TArray<TObjectPtr<UStaticMesh>> DriftSproutMeshes;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="カメラがそばを通る物", EditCondition="bDriftMotion", EditConditionHides))
+	TObjectPtr<UStaticMesh> DriftFeatureMesh;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="そばを通る時刻（秒）", EditCondition="bDriftMotion", EditConditionHides, ClampMin="1"))
+	float DriftFeatureTime = 13.4f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="地球のゴロンの間隔（秒）", EditCondition="bDriftMotion", EditConditionHides, ClampMin="0.3"))
+	float DriftRollPeriod = 1.45f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="ゴロンの強弱", EditCondition="bDriftMotion", EditConditionHides, ClampMin="0", ClampMax="0.85"))
+	float DriftRollAccent = 0.6f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="本編の落下物", EditCondition="bDriftMotion", EditConditionHides))
+	FSproutLiquidMotion DriftRain;
 
 	// ---------------------------------------------------------------- 1. 時間
 	/** シーケンスが毎フレーム入れる「今は何秒目か」 */
@@ -496,6 +518,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "SPROUT v5")
 	void GetLensAt(float Seconds, float& OutFocal, float& OutSensorOffset);
 
+	UFUNCTION(BlueprintCallable, Category="SPROUT v5")
+	bool GetDriftFeatureAt(float Seconds, FVector& OutCenter);
+
 	UFUNCTION(BlueprintCallable, Category = "SPROUT v5")
 	TMap<FString, float> GetKeyEventTimes();
 
@@ -585,6 +610,7 @@ private:
 
 	TArray<FSproutRollPiece> Pieces;
 	int32 EarthIndex = INDEX_NONE;
+	int32 DriftFeatureIndex = INDEX_NONE;
 	bool bPlanBuilt = false;
 	float LastEvaluated = -1.f;
 	float LastTrailS = -1.f;
