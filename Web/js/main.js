@@ -349,6 +349,15 @@ async function load() {
   // The floor receives the sun's shadow (nothing else does: no self-shadow speckle on the clay).
   const floorNode = root.getObjectByName('Plane8');
   if (floorNode) floorNode.traverse((m) => { if (m.isMesh) m.receiveShadow = true; });
+  // The rainbow road is a picture on a flat plane seen at a slant: anisotropic filtering keeps its lines sharp
+  // (its texture comes from the UE source at 1024 / 2048 px, 2026-12-13).
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  root.traverse((o) => {
+    if (o.isMesh && o.material && o.material.name === 'Bitworld3_Mat_Inst' && o.material.map) {
+      o.material.map.anisotropy = maxAniso;
+      o.material.map.needsUpdate = true;
+    }
+  });
 
   // Camera: the poster's fixed camera.
   const cam = gltf.cameras[0];

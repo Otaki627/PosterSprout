@@ -377,7 +377,8 @@ Unreal 側でシーンやモデルを変えた場合の手順です。
 2. **Web 用に軽くする**（Blender 5.0 のバックグラウンド）
    - コマンド：`blender -b --factory-startup --python tools/slim_glb.py -- <入力.glb> <出力.glb> <テクスチャ最大px> [<ベースカラー最大px>]`
    - 処理内容：テクスチャの縮小、WebP（品質 80）への変換、ほぼ黒のエミッションテクスチャの削除、Draco 圧縮（レベル 7）。
-   - 出力先：`assets_web/scene.glb` と `assets_web/models/*.glb` に出力します（ファイルごとに実行）。細かい方 `assets_web/fine/` は、軽くする前の設定（三角形を減らさず、テクスチャを大きめ）で作ったものです。作り直したら、`assets_web/` と `assets_web/fine/` の両方を同じ元データから作ってください（ノード名がずれると動きません）。
+   - 出力先：`assets_web/scene.glb` と `assets_web/models/*.glb` に出力します（ファイルごとに実行）。
+   - **虹の道（床の絵、マテリアル `Bitworld3_Mat_Inst`）だけは別に作り直しています**（2026-12-13）。Unreal の書き出しでは 512px に焼かれて線が粗くなるため、Unreal の元画像 `/Game/Artwork/Tex/Bitworld3`（4096px）を `tools/export_road_texture_ue.py`（UnrealEditor-Cmd の pythonscript、出力先は中のパスを書き換え）で取り出し、`tools/make_road_texture.py`（Blender、Unreal のコントラスト 1.4 に合わせた色に変換）で 1024px と 2048px の WebP を作り、`tools/glb_swap_image.py <入力.glb> <出力.glb> Bitworld3_Mat_Inst <画像.webp>` で `assets_web/scene.glb`（1024px）と `assets_web/fine/scene.glb`（2048px）の床の画像だけを差し替えました。`scene.glb` を作り直したときは、この差し替えもやり直してください。細かい方 `assets_web/fine/` は、軽くする前の設定（三角形を減らさず、テクスチャを大きめ）で作ったものです。作り直したら、`assets_web/` と `assets_web/fine/` の両方を同じ元データから作ってください（ノード名がずれると動きません）。
    - `export_info.json` は `assets/` から `assets_web/` にそのままコピーします（現在の 2 つは同一です）。
 3. **ポスターの物の分類を作り直す**
    - コマンド：`python tools/make_originals.py`

@@ -166,12 +166,10 @@ html, body {
   line-height: 1.4;
   letter-spacing: 0.02em;
 }
-.eyebrow-sub {
-  margin-top: 0.3rem;
-  font-size: 0.82em;
-  font-weight: 900;                /* 上の 2 行と同じ太さ（ユーザーの決定） */
-  color: var(--ink-soft);
-}
+/* 3 行目も 上の 2 行と同じ大きさ・太さ・色（ユーザーの決定 2026-12-13） */
+.eyebrow-sub { }
+/* 幅が足りないときは「専攻」と「修士」の間で折り返す（1 文字だけ次の行に落ちないように） */
+.eyebrow-sub > span { display: inline-block; }
 
 /* SPROUT のロゴ：ポスターの文字を 1 文字ずつ型（マスク）にして、色を流し込んでいます。
    文字の幅は元画像の幅（S 310, P 321, R 327, O 359, U 337, T 270 px／高さ 306 px）で、となりと 4px 重ねています。 */
