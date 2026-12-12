@@ -1,0 +1,47 @@
+# Publishes the SPROUT web version (Web/) to GitHub Pages on every push to main that touches it.
+# Only the public files go up: index.html, style.css, js/ and assets_web/ (not tools/, assets/, README or the .bat files).
+name: Publish web
+
+on:
+  push:
+    branches: [main]
+    paths: ["Web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      # only the web's own LFS files (the logo PNGs), not the Unreal assets
+      - run: git lfs pull --include="Web/assets_web/**"
+      - name: Collect the public files
+        run: |
+          mkdir _site
+          cp -r Web/index.html Web/style.css Web/js Web/assets_web _site/
+          touch _site/.nojekyll
+          du -sh _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
