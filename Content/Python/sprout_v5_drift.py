@@ -66,47 +66,151 @@ def camera_settings():
 def apply_flyby(sequence, director, times, curves, shot):
     rate = sequence.get_display_rate()
     fps = rate.numerator / rate.denominator
+
     center = float(shot["seconds"])
-    if hasattr(director, "get_drift_feature_at") and director.get_editor_property("drift_motion"):
+    if director.get_editor_property("drift_motion"):
         center = director.get_editor_property("drift_feature_time")
+
     half = 0.5 * float(shot["duration"])
-    safe_end = min(director.get_editor_property("cross_time"), director.get_editor_property("white_fade_start")) - 0.6
+    safe_end = min(
+        director.get_editor_property("cross_time"),
+        director.get_editor_property("white_fade_start")
+    ) - 0.6
+
     if half < 1 or center - half < 0 or center + half > safe_end:
-        raise RuntimeError("通過区間は2秒以上で、レンズを横切る演出より前に収めてください。")
-    sample = times[round(center * fps)]
+        raise RuntimeError("通過区間が本編の範囲外です。")
+
+    center_frame = min(times, key=lambda f: abs(f / fps - center))
+    sample = times[center_frame]
+
+    selected = director.get_editor_property("drift_feature_mesh")
     hero = getattr(director, "get_drift_feature_at", None)
     anchor = hero(sample) if hero else None
+
     if isinstance(anchor, tuple):
         found, point = anchor
         anchor = point if found else None
+
     if anchor is None:
+        if selected:
+            raise RuntimeError(
+                "指定した物体を生成できませんでした: "
+                + selected.get_name()
+                + " / Poster Itemsと通過時刻を確認してください。"
+            )
+
         target = target_at(director, shot.get("mesh", ""), sample)
         anchor = target[1] if target else None
+
+    if anchor is None:
+        raise RuntimeError("カメラの通過対象が見つかりません。")
+
+    base_center = unreal.Vector(
+        *(curves[name][center_frame] for name in POSE[:3])
+    )
+
+    base_rotation = unreal.Rotator(
+        pitch=curves[POSE[4]][center_frame],
+        yaw=curves[POSE[5]][center_frame],
+        roll=curves[POSE[3]][center_frame]
+    )
+
+    direction = unreal.MathLibrary.get_forward_vector(base_rotation)
+    length = max(0.001, math.hypot(direction.x, direction.y))
+
+    forward = unreal.Vector(direction.x / length, direction.y / length, 0)
+    right = unreal.Vector(-forward.y, forward.x, 0)
+
+    lateral = float(shot["lateral_cm"])
+    clearance = max(160.0, abs(lateral))
+
+    side = 1.0 if unreal.MathLibrary.dot_vector_vector(
+        base_center - anchor, right
+    ) >= 0 else -1.0
+
+    if lateral < 0:
+        side *= -1.0
+
+    height = max(
+        50.0,
+        min(140.0, base_center.z - float(shot["lower_cm"]) - anchor.z)
+    )
+
+    unreal.log(
+        f"SPROUT Flyby: target={selected.get_name() if selected else 'auto'}, "
+        f"time={center:.2f}s, clearance={clearance:.0f}cm"
+    )
+
     for frame in times:
         phase = (frame / fps - center) / half
+
         if abs(phase) >= 1:
             continue
-        # Leave forward travel to the Director. These offsets describe one continuous lane.
-        envelope = ease((1.0 - abs(phase)) / 0.62)
-        location = unreal.Vector(*(curves[name][frame] for name in POSE[:3]))
-        rotation = unreal.Rotator(pitch=curves[POSE[4]][frame], yaw=curves[POSE[5]][frame], roll=curves[POSE[3]][frame])
-        forward = unreal.MathLibrary.get_forward_vector(rotation)
-        right = unreal.MathLibrary.get_right_vector(rotation)
-        aim = location + forward * 850.0
-        location = location + (right * float(shot["lateral_cm"]) - unreal.Vector(0, 0, float(shot["lower_cm"]))) * envelope
-        if anchor is not None:
-            look = ease((1.0 - abs(phase + 0.12)) / 0.8) * ease((phase + 1.0) / 0.25)
-            aim = mix(aim, anchor, 0.45 * look)
-        new_rotation = unreal.MathLibrary.find_look_at_rotation(location, aim)
-        yaw = rotation.yaw + (new_rotation.yaw - rotation.yaw + 180.0) % 360.0 - 180.0
-        for name, value in zip(POSE, (location.x, location.y, location.z, rotation.roll, new_rotation.pitch, yaw)):
+
+        weight = ease(1.0 - abs(phase))
+
+        original = unreal.Vector(
+            *(curves[name][frame] for name in POSE[:3])
+        )
+
+        rotation = unreal.Rotator(
+            pitch=curves[POSE[4]][frame],
+            yaw=curves[POSE[5]][frame],
+            roll=curves[POSE[3]][frame]
+        )
+
+        original_forward = unreal.MathLibrary.get_forward_vector(rotation)
+
+        lane = (
+            anchor
+            + forward * (phase * 420.0)
+            + right * (clearance * side)
+            + unreal.Vector(0, 0, height)
+        )
+
+        location = mix(original, lane, weight)
+
+        look = ease((phase + 1.0) / 0.35) * ease((0.72 - phase) / 0.65)
+
+        lane_aim = mix(
+            lane + forward * 450.0,
+            anchor,
+            0.72 * look
+        )
+
+        aim = mix(
+            original + original_forward * 850.0,
+            lane_aim,
+            weight
+        )
+
+        new_rotation = unreal.MathLibrary.find_look_at_rotation(
+            location, aim
+        )
+
+        yaw = rotation.yaw + (
+            new_rotation.yaw - rotation.yaw + 180.0
+        ) % 360.0 - 180.0
+
+        for name, value in zip(
+            POSE,
+            (location.x, location.y, location.z,
+             rotation.roll, new_rotation.pitch, yaw)
+        ):
             curves[name][frame] = value
-        if anchor is not None:
-            facing = unreal.MathLibrary.get_forward_vector(new_rotation)
-            distance = unreal.MathLibrary.dot_vector_vector(facing, anchor - location)
-            if distance > 100:
-                pull = ease(1.0 - abs(phase + 0.10) / 0.48)
-                curves[FOCUS[0]][frame] = mix(curves[FOCUS[0]][frame], distance, pull)
+
+        facing = unreal.MathLibrary.get_forward_vector(new_rotation)
+        distance = unreal.MathLibrary.dot_vector_vector(
+            facing, anchor - location
+        )
+
+        if distance > 20:
+            curves[FOCUS[0]][frame] = mix(
+                curves[FOCUS[0]][frame],
+                distance,
+                weight * look
+            )
+
 
 
 def apply_camera_beats(sequence, director, times, curves, exposure_base, settings=None):

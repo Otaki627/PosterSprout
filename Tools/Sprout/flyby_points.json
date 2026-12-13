@@ -1,0 +1,8 @@
+{
+  "SPROUT_FLYBY_POINT": {
+    "seconds": 10.0,
+    "duration": 15.0,
+    "distance": 100.0,
+    "height": 70.0
+  }
+}

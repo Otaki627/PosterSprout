@@ -498,7 +498,9 @@ void ASproutRollDirector::BuildPlan()
 			}
 			// sparse at first, denser and denser as it rolls on
 			const float Ramp = FMath::Lerp(SproutSpacingRamp.X, SproutSpacingRamp.Y, SRM::Smooth(0.f, 1.f, S / FMath::Max(1.f, SEnd)));
-			S += SproutSpacing * FMath::Max(0.1f, Ramp) * Rng.FRandRange(0.55f, 1.45f);
+			const float NextS = S + SproutSpacing * FMath::Max(0.1f, Ramp) * Rng.FRandRange(0.55f, 1.45f);
+            S = Feature && DriftFeatureIndex == INDEX_NONE && S < FeatureDistance && NextS >= FeatureDistance
+                ? FeatureDistance : NextS;
 		}
 	}
 
@@ -516,8 +518,29 @@ void ASproutRollDirector::BuildPlan()
 			const bool bFarOne = (I % 3) == 2;                  // every third one far off, and bigger
 			const float Target = bFarOne ? Rng.FRandRange(80.f, 150.f) : Rng.FRandRange(42.f, 95.f);
 			// births spread out after RainStart (so the rain builds up instead of all appearing at once)
-			const float Born = FMath::Lerp(R0, L1 - 3.5f, (I + Rng.FRand()) / FMath::Max(1, RainCount));
-			P.Land = FMath::Min(Born + Rng.FRandRange(3.5f, 6.f), L1);
+            const float U = (I + Rng.FRand()) / FMath::Max(1, RainCount);
+            const float Duration = Rng.FRandRange(3.5f, 6.f);
+            float Born = FMath::Lerp(R0, L1 - 3.5f, U);
+            P.Land = FMath::Min(Born + Duration, L1);
+
+            if (bDriftMotion)
+            {
+                const float Window = FMath::Max(0.1f, L1 - R0);
+                const float Start = L1 - Window;
+                const float FirstLand = Start + FMath::Min(3.5f, Window * 0.45f);
+                const float LandU = (I == RainCount - 1) ? 1.f : U;
+
+                P.Land = FMath::Lerp(FirstLand, L1, LandU);
+
+                const float Available = P.Land - Start;
+                const float Fall = FMath::Lerp(
+                    FMath::Min(3.5f, Available * 0.65f),
+                    FMath::Min(6.f, Available),
+                    (Duration - 3.5f) / 2.5f
+                );
+
+                Born = P.Land - Fall;
+            }
 			const float SLand = RollDistance(P.Land);
 			// The best of 40 tries: the spot with the most room (from the camera, the Earth's later path, the sprouts and
 			// the rain already placed); a spot with room everywhere is taken at once.
