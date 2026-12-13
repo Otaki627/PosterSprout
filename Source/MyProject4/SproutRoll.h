@@ -30,7 +30,10 @@ class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UTextRenderComponent;
 class UTexture2D;
+class UTextureRenderTarget2D;
+class UFont;
 class ACineCameraActor;
+class UCineCameraComponent;
 class UNiagaraSystem;
 class UNiagaraComponent;
 
@@ -48,6 +51,51 @@ struct FSproutRollItem
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5")
 	TArray<TObjectPtr<UMaterialInterface>> Materials;
+};
+
+USTRUCT(BlueprintType)
+struct FSproutTransitionCard
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="差し替えを有効にする"))
+	bool bEnabled = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="表示する文章", MultiLine=true))
+	FText Text;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="文字のフォント（オフライン）"))
+	TObjectPtr<UFont> Font = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="カード画像（設定時は画像を優先）"))
+	TObjectPtr<UTexture2D> Image = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="文字色"))
+	FLinearColor TextColor = FLinearColor(0.16f, 0.16f, 0.16f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="背景色"))
+	FLinearColor Background = FLinearColor::White;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="表示幅（画面幅の比率）", ClampMin="0", ClampMax="1"))
+	float Width = 0.76f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="横位置（左端が0）", ClampMin="0", ClampMax="1"))
+	float X = 0.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="縦位置（上端が0）", ClampMin="0", ClampMax="1"))
+	float Y = 0.45f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="表示開始（秒）", ClampMin="0"))
+	float Start = 21.7f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="表示時間（フェード込み・秒）", ClampMin="0"))
+	float Duration = 2.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="フェードイン（秒）", ClampMin="0"))
+	float FadeIn = 0.6f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="フェードアウト（秒）", ClampMin="0"))
+	float FadeOut = 0.5f;
 };
 
 enum class ESproutRollRole : uint8
@@ -127,6 +175,21 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="本編の落下物", EditCondition="bDriftMotion", EditConditionHides))
 	FSproutLiquidMotion DriftRain;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift|泳ぐ物体", meta=(DisplayName="空間への広がり（cm・XY）"))
+    FVector2D SwimSpreadPadding = FVector2D(800.f, 800.f);
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift|泳ぐ物体", meta=(DisplayName="出現する高さ（cm・最小最大）"))
+    FVector2D SwimHeightRange = FVector2D(260.f, 520.f);
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift|泳ぐ物体", meta=(DisplayName="終盤への出現密度の集中度", ClampMin="1", ClampMax="5"))
+    float SwimDensity = 2.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift|泳ぐ物体", meta=(DisplayName="泳ぐ周期（秒）", ClampMin="0.3"))
+    float SwimPulsePeriod = 1.2f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift|泳ぐ物体", meta=(DisplayName="泳ぎの強さ", ClampMin="0", ClampMax="1"))
+    float SwimPulseStrength = 0.75f;
 
 	// ---------------------------------------------------------------- 1. 時間
 	/** シーケンスが毎フレーム入れる「今は何秒目か」 */
@@ -422,6 +485,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|7. 白・ロゴ・タイトル", meta = (DisplayName = "白の明るさ"))
 	float WhiteBrightness = 20.f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|7. 白・ロゴ・タイトル", meta=(DisplayName="つなぎカード"))
+	FSproutTransitionCard TransitionCard;
+
 	/** ⑤のロゴ（画像が届くまでの仮の文字） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|7. 白・ロゴ・タイトル", meta = (DisplayName = "代替ロゴの文字"))
 	FString LogoText = TEXT("SPROUT");
@@ -599,6 +665,15 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> TitleMID;
 
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> TransitionCardMaterial;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> TransitionCardMID;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTextureRenderTarget2D> TransitionCardText;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> ColorUnifyMID;
 
@@ -635,6 +710,9 @@ private:
 	void EvaluateTrail(float T);
 	float TrailHeightAt(float S, float SNow) const;
 	void EvaluateOverlay(float T);
+	bool UsesTransitionCard() const;
+	void EvaluateTransitionCard(UCineCameraComponent* Camera, float T);
+	void CreateTransitionCardText();
 	void ApplyColorGrade();
 
 	float RollDistance(float T) const;

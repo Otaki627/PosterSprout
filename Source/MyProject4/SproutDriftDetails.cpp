@@ -284,7 +284,15 @@ public:
 	{
 		TArray<TWeakObjectPtr<UObject>> Objects;
 		Layout.GetObjectsBeingCustomized(Objects);
-		if (Objects.IsEmpty() || Objects.ContainsByPredicate([](const TWeakObjectPtr<UObject>& Object) { return !IsDriftActor(Object); })) return;
+		if (Objects.IsEmpty()) return;
+		if (Objects.ContainsByPredicate([](const TWeakObjectPtr<UObject>& Object) { return !IsDriftActor(Object); }))
+		{
+			if (Objects[0]->IsA<ASproutRollDirector>())
+			{
+				Layout.HideProperty(GET_MEMBER_NAME_CHECKED(ASproutRollDirector, TransitionCard), ASproutRollDirector::StaticClass());
+			}
+			return;
+		}
 
 		const bool bDirector = Objects[0]->IsA<ASproutRollDirector>();
 		const UClass* Owner = bDirector ? ASproutRollDirector::StaticClass() : APosterRainManager::StaticClass();
