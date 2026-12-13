@@ -33,6 +33,10 @@ export const LAYOUT = {
   textGap: 0.02,           // 文字の列（'left' / 'side'）の右端と 3D の場面の間のすき間（画面の横幅の割合）。
                            //   文字の列の幅は style.css で決まり、その実際の幅を測って、場面と着地の範囲を
                            //   列の右側に収めます（下の margin.left は「少なくともこれだけ」という最小の余白です）。
+  // 最初のカード（NEWS）は、開いたとき 3D の絵の下端のすぐ下から始まります（2026-12-13 ユーザーの決定）。
+  // すき間 = 「画面の高さ × vh」と「画面の横幅 × vw」の小さい方。いちばん大きい画面（1920×1080 など）では今までと
+  // 同じ位置（高さの 92%）、縦長の画面ではすき間が狭くなります。カードが今までより下に行くことはありません。
+  cardGap: { vh: 0.08, vw: 0.045 },
   avoidBrowserBar: true,   // true = スマホのブラウザのバー（下のツールバーなど）に隠れる部分を、下の余白に足す
   originalsReach: 1,       // 元の物が歩き回る範囲（Unreal の OriginalWanderRadius = 80cm）の何倍まで、
                            //   画面の端で切れないように見込むか。0 = 見込まない（置いてある場所だけ）
@@ -194,7 +198,8 @@ export const LAYOUT = {
   //   shadows       … 影。'soft' = やわらかい影、'pcf' = ふつうの影、'off' = 影なし
   //   shadowMapSize … 影の細かさ（2048 / 1024 / 512）
   //   blur          … 奥をぼかす（Unreal の被写界深度）。スマホは常に なし（ユーザーの決定）
-  //   msaa          … ギザギザを消す強さ（4 / 2 / 0）
+  //   msaa          … ギザギザを消す強さ（4 / 2 / 0）。2026-12-13 軽さのため 高・中とも 4 → 2（ユーザーの決定）
+  //   maxPixels     … 3D を描く点の数の上限（大きい画面・4K 画面で 細かさを自動で下げる。ユーザーの決定 2026-12-13）
   //   floorTarget   … 床に置いておく物の数。高 = 37（Unreal と同じ）、低 = 25（スマホ用にユーザーが決めた数）
   //                   ※ 開いたときに一度だけ決まります（最初の並びが この数で作られるため）
   //   maxFalling    … 同時に空中を落ちている物の 最大数
@@ -208,9 +213,9 @@ export const LAYOUT = {
   tiers: {
     high: {
       label: '高',
-      pixelRatioMax: 2,
+      pixelRatioMax: 2, maxPixels: 4.1e6,
       shadows: 'soft', shadowMapSize: 2048,
-      blur: true, msaa: 4,
+      blur: true, msaa: 2,
       floorTarget: 37,
       maxFalling: 40, maxActive: 120,
       poolSize: 12, poolSpare: 10, maxLoads: 3, shiftReserve: 4,
@@ -218,9 +223,9 @@ export const LAYOUT = {
     },
     mid: {
       label: '中',
-      pixelRatioMax: 1.5,
+      pixelRatioMax: 1.5, maxPixels: 2.5e6,
       shadows: 'pcf', shadowMapSize: 1024,
-      blur: true, msaa: 4,
+      blur: true, msaa: 2,
       floorTarget: 31,
       maxFalling: 25, maxActive: 90,
       poolSize: 9, poolSpare: 6, maxLoads: 2, shiftReserve: 4,
@@ -228,7 +233,7 @@ export const LAYOUT = {
     },
     low: {
       label: '低',
-      pixelRatioMax: 1.25,
+      pixelRatioMax: 1.25, maxPixels: 1.5e6,
       shadows: 'off', shadowMapSize: 512,
       blur: false, msaa: 0,
       floorTarget: 25,
@@ -244,13 +249,51 @@ export const LAYOUT = {
     blur: false,                   // 奥のぼかしは なし
     msaa: 0,                       // ギザギザ消しは なし（画面が細かいので目立たず、軽くなる）
     shiftReserveMax: 3,            // 変身用に先に読み込んでおくモデルは 最大 3 個
+    // 見た目を変えずに軽くする設定（2026-12-13）
+    maxFps: 30,                    // 3D は 1 秒 最大 30 コマ（2026-12-13 ユーザーの決定: スマホは 30。その前は 60）
+    shadowEvery: 1,                // 影の計算は 毎コマ（30 コマにしたので 毎コマに戻した。60 コマの時は 2 = 2 コマに 1 回だった）
+    poolSpareMax: 2,               // 使っていない予備の 3D モデルを 持っておく数は 最大 2 個
+    phoneAssets: true,             // スマホ用の さらに軽い 3D データ（assets_web/phone、三角形は元の 4 分の 1）を使う。false で ふつうの軽い方
+    // 見た目が少し変わる 軽さの設定（2026-12-13 ユーザーが選んだもの）
+    pixelRatioMax: 1.25,           // 3D の描く細かさは 最大 1.25 倍（パソコンの中ランクは 1.5）
+    idleFps: 30,                   // しばらく さわらない時は 3D を 1 秒 30 コマに（さわると すぐ 60 に戻る）。0 で なし
+    idleAfterSeconds: 10,          //   何秒 さわらなければ 30 コマにするか
+  },
+
+  // パソコン（マウスの端末）だけの 軽さの設定（2026-12-13 ユーザーが選んだもの。見た目が少し変わる）
+  desktop: {
+    msaaOffAtPixelRatio: 1.75,     // 画面が細かい（pixel ratio 1.75 以上）パソコンは ギザギザ消しなし（細かいので目立たない）
+    highRefreshHalf: true,         // 120〜144Hz の速い画面は、スクロールしていない時 3D のコマ数を半分（60〜72）に。60Hz の画面は変わらない
+    idleFps: 30,                   // しばらく マウスもキーも さわらない時は 3D を 1 秒 30 コマに（動かすと すぐ戻る）。0 で なし
+    idleAfterSeconds: 10,          //   何秒 さわらなければ 30 コマにするか
   },
 
   // 性能ランクの判定に使う目安
   detect: {
     weakGpu: /(Mali-[24T]|Mali-G[35]\d\b|Adreno \(TM\) [2-5]\d\d|Adreno [2-5]\d\d|PowerVR|SGX|SwiftShader|llvmpipe|softpipe|Software|Microsoft Basic Render|Intel.*(HD|GMA).*(Graphics )?[2-5]\d{3})/i,
     strongGpu: /(RTX|GTX|Radeon RX|Radeon Pro|Apple M\d|Arc A\d)/i,
+    // 内蔵グラフィック（ノートパソコンなど）。strongGpu に当たらなければ 最初から「中」（2026-12-13 ユーザーの決定）
+    integratedGpu: /(Intel|AMD Radeon\(TM\) Graphics|Radeon\(TM\) \d{3,4}M|Radeon Vega)/i,
     phoneMaxShortSide: 540,        // 画面の短い辺がこれ以下（CSS ピクセル）の タッチ端末は「スマホ」
+  },
+
+  // ---------------------------------------------------------------- ガラスのカード（パソコンでの標準。?cards=plain で なし）
+  // ふちだけガラス。外周の屈折と中央のぼかし（js/post.js）の設定。帯の幅・白さ・反射光は style.css の --glass-* です。
+  // 外周の帯に「後ろの絵」を押しつぶして映し、赤・緑・青を少しずつずらして読みます（描いた虹ではありません）。
+  glass: {
+    levels: { high: 'full', mid: 'full', low: 'off' },   // パソコンの性能ランクごと（full = ふちのガラス、off = いつもの版）
+    touch: 'off',                  // スマホ・タブレットは いつもの版（軽さ優先。ユーザーの決定）
+    refract: true,                 // false = どの端末も いつもの版
+    strength: 1,                   // 屈折の強さ（0 = なし、1 = いっぱい）。外周で最大、帯の内側へ なめらかに 0 になる
+    falloff: 1.5,                  // 外周から中央への 弱まり方（1 以上。大きいほど 外周の近くだけ）
+    reach: 48,                     // 帯に押しこむ 背景の範囲（CSS ピクセル）。帯の幅を変えても 曲がり具合は同じ。
+                                   //   48 = ふち 16px の時（16 × 3）の曲がり具合（2026-12-13 ユーザーの決定）。null なら下の compress を使う
+    compress: 3,                   // 圧縮: 帯の幅の 何倍の範囲の背景を 帯に押しこむか（reach が null のときだけ。1 = 押しこまない）
+    flip: 1,                       // 反転: 1 = 押しつぶした像を 法線方向に反転（鏡像）、0 = 反転しない（外側の背景を映す）
+    split: 2,                      // 色ずれ（色収差）: 画面上で 赤と青が ずれて見える幅（CSS ピクセル）。帯の中だけ（3 を試して 2 に戻した。ユーザーの指示）
+    centerBlur: 6,                 // 中央のぼかしの半径（CSS ピクセル。6 で いつもの版の blur(5px) と同じくらい）
+    blurFrom: 0.35,                // ぼかしが始まる位置（0 = ふちの外側の端、1 = ふちの内側の端）。そこから内側へ 少しずつ強くなり、
+                                   //   ふちと中央の境目に 線が出ない。0.8 = 以前の くっきりした境目、0 = ふち全体がぼけて しま模様が消える
   },
 
   // ---------------------------------------------------------------- 重いときの自動調整

@@ -26,6 +26,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache')   # always the newest files while testing
         super().end_headers()
 
+class Server(http.server.ThreadingHTTPServer):
+    # The page asks for about 40 files at once, each on its own connection. With Python's default waiting line (5)
+    # a load was now and then refused (ERR_CONNECTION_REFUSED) and the 3D did not start; a longer line avoids that.
+    request_queue_size = 128
+
 def lan_ip():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -39,7 +44,7 @@ def lan_ip():
 if __name__ == '__main__':
     lan = '--lan' in sys.argv
     host = '0.0.0.0' if lan else '127.0.0.1'
-    httpd = http.server.ThreadingHTTPServer((host, PORT), Handler)
+    httpd = Server((host, PORT), Handler)
     print('PC:    http://127.0.0.1:%d/' % PORT, flush=True)
     if lan:
         print('PHONE: http://%s:%d/   (same Wi-Fi)' % (lan_ip(), PORT), flush=True)

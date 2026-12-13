@@ -3,13 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- 3D の場面: スマホ・タブレットは 軽い方（assets_web/scene.glb）に決まっているので、すぐ読み始める。
+  <!-- 3D の場面: スマホ・タブレットは スマホ用（assets_web/phone/scene.glb。js/layout-config.js の touch.phoneAssets と合わせること）に決まっているので、すぐ読み始める。
        パソコンは 性能ランクで 細かい方（assets_web/fine）か 軽い方かが決まるので、js/main.js が決めてから読む。
        （スタイルシートより前に置くこと: 後ろだと CSS が届くまで実行されない。?tier=high は テスト用に「高」を固定する指定。js/layout-config.js の tiers.*.fineAssets と合わせること） -->
+  <!-- カードの ふちだけガラス（style.css html.cards-glass）は パソコンでの標準（2026-12-13 ユーザーの決定。スマホは js/main.js が いつもの版にする）。
+       比較用: ?cards=plain を付けると ガラスなしの版。?white=70 のように付けると、カードの白さを その % にする（30〜95。付けなければ 60%） -->
+  <script>(function () {
+    var q = new URLSearchParams(location.search), h = document.documentElement;
+    if (q.get('cards') !== 'plain') h.classList.add('cards-glass');
+    var w = parseInt(q.get('white'), 10);
+    if (w >= 30 && w <= 95 && !matchMedia('(prefers-reduced-transparency: reduce)').matches) { h.style.setProperty('--card', 'rgba(255, 255, 255, ' + w / 100 + ')'); h.style.setProperty('--glass-white', String(w / 100)); }
+  })();</script>
   <script>
     if (matchMedia('(pointer: coarse)').matches && new URLSearchParams(location.search).get('tier') !== 'high') {
       const l = document.createElement('link');
-      l.rel = 'preload'; l.as = 'fetch'; l.href = 'assets_web/scene.glb'; l.crossOrigin = 'anonymous';
+      l.rel = 'preload'; l.as = 'fetch'; l.href = 'assets_web/phone/scene.glb'; l.crossOrigin = 'anonymous';
       document.head.appendChild(l);
     }
   </script>
@@ -36,6 +44,20 @@
   <link rel="preload" as="fetch" href="assets_web/originals.json" crossorigin>
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
   <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/item.js">
+  <link rel="modulepreload" href="js/soft.js">
+  <link rel="modulepreload" href="js/originals.js">
+  <link rel="modulepreload" href="js/space.js">
+  <link rel="modulepreload" href="js/post.js">
+  <link rel="modulepreload" href="js/grass.js">
+  <link rel="modulepreload" href="js/shapeshift.js">
+  <link rel="modulepreload" href="js/layout-config.js">
+  <link rel="modulepreload" href="js/layout.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
   <link rel="preload" as="image" href="assets_web/loading_globe.webp">
   <link rel="preload" as="image" href="assets_web/logo/sprout_0.png" crossorigin>
   <link rel="preload" as="image" href="assets_web/logo/sprout_1.png" crossorigin>
@@ -143,7 +165,8 @@
 
   <div id="debug" hidden></div>
 
-  <script type="module" src="js/main.js"></script>
+  <!-- プログラムの部品が 1 つでも届かなかった時（電波が切れた等）は、1 回だけ 自動で読み込み直す（3D が出ないままに ならないように） -->
+  <script type="module" src="js/main.js" onerror="try{if(!sessionStorage.getItem('pr-retry')){sessionStorage.setItem('pr-retry','1');location.reload();}}catch(e){}"></script>
   <script src="js/site.js" defer></script>
 </body>
 </html>

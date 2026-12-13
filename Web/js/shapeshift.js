@@ -58,6 +58,7 @@ export const SHIFT = { ...SHIFT_DEFAULTS, ...(CONFIG.shapeShift || {}) };
 // ------------------------------------------------------------------ helpers
 
 const _inv = new THREE.Matrix4(), _rel = new THREE.Matrix4(), _box = new THREE.Box3();
+const _choices = [];
 
 // Local mesh bounds of a node (its own frame, before its scale) in UE cm: { origin, extent } like export_info.
 function localBoundsUE(node) {
@@ -250,15 +251,18 @@ export class ShapeShifter {
   }
 
   chooseNext() {
-    const choices = [];
+    // (One list, written over in place and cut to size: with nothing to turn into it looks 4 times a second.)
+    const choices = _choices;
+    let n = 0;
     const cur = this.currentModelName;
     const pool = this.candidates ? this.candidates(this) : this.ready.values();
     for (const m of pool) {
       const name = m.name;
       if (name === cur || !m.template) continue;
       if (SHIFT.uniqueModels && this.isOnScreen && this.isOnScreen(name, this)) continue;
-      choices.push(m);
+      choices[n++] = m;
     }
+    choices.length = n;
     return choices.length ? choices[Math.min(choices.length - 1, Math.floor(this.random() * choices.length))] : null;
   }
 

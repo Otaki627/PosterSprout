@@ -5,6 +5,17 @@ export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const unwind = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 export const deltaAngle = (from, to) => unwind(to - from);
+// Math.hypot(x, y) without the garbage: the browser's own makes a small throw-away array on every call (Chrome: 36
+// bytes), and the motion calls it a few hundred times a frame. Same arithmetic as Chrome's (both scaled by the
+// larger, squared, summed, root, scaled back), so there the result is the same to the last bit.
+export function hypot2(x, y) {
+  if (x < 0) x = -x;
+  if (y < 0) y = -y;
+  const m = x > y ? x : y;
+  if (m > 0 && m < Infinity) { x /= m; y /= m; return Math.sqrt(x * x + y * y) * m; }
+  // Both zero, or an infinity or a NaN among them: as Math.hypot answers.
+  return x === Infinity || y === Infinity ? Infinity : x !== x || y !== y ? NaN : 0;
+}
 let uidCounter = 1;
 export const newUid = () => uidCounter++;                             // ids for contact pairs
 export const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };

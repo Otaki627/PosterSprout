@@ -63,6 +63,8 @@ export function detectTier(renderer, cfg = LAYOUT) {
     if (mem > 0 && mem <= 2) score--;
     if (weak) score -= 3;
     if (strong) score++;
+    // Integrated graphics (most laptops) start at 'mid' at best (user's choice, 2026-12-13).
+    if (!strong && cfg.detect.integratedGpu && cfg.detect.integratedGpu.test(gpu)) score = Math.min(score, 1);
     name = score >= 2 ? 'high' : score >= 0 ? 'mid' : 'low';
   }
   // Only the tiers' own names count (not inherited keys such as ?tier=toString or ?tier=__proto__).
@@ -75,6 +77,12 @@ export function detectTier(renderer, cfg = LAYOUT) {
     settings.floorTarget = Math.min(settings.floorTarget, cfg.touch.floorTargetMax);
     if (cfg.touch.blur === false) settings.blur = false;
     if (typeof cfg.touch.msaa === 'number') settings.msaa = Math.min(settings.msaa, cfg.touch.msaa);
+    if (typeof cfg.touch.pixelRatioMax === 'number') {
+      settings.pixelRatioMax = Math.min(settings.pixelRatioMax, cfg.touch.pixelRatioMax);
+    }
+    if (typeof cfg.touch.poolSpareMax === 'number' && typeof settings.poolSpare === 'number') {
+      settings.poolSpare = Math.min(settings.poolSpare, cfg.touch.poolSpareMax);
+    }
     if (typeof cfg.touch.shiftReserveMax === 'number' && typeof settings.shiftReserve === 'number') {
       settings.shiftReserve = Math.min(settings.shiftReserve, cfg.touch.shiftReserveMax);
     }
@@ -183,6 +191,7 @@ export class Composer {
   setFramePoints(groups) {
     this.groups = {
       floor: groups.floor || [], globe: groups.globe || [], originals: groups.originals || [], reach: groups.reach || [],
+      picture: groups.picture || [],
     };
     const must = [...this.groups.globe, ...this.groups.originals];
     const src = must.length ? must : this.groups.floor;
@@ -437,6 +446,29 @@ export class Composer {
     return { fov: fov / D2R, yaw, pitch, dist };
   }
 
+  /** Where the picture's lowest point (groups.picture: the road's drawn parts and the globe) ends up on screen in the composition
+   *  being eased to: share of the canvas height from the top (0 = top edge, 1 = bottom edge). null before the first
+   *  composition. Used by main.js to put the first card right under the picture (web, 2026-12-13). */
+  sceneBottom() {
+    if (!this.ready || this.cssW < 1) return null;
+    const t = this.to;
+    const tv = Math.tan((t.fov * D2R) / 2);
+    this.basis(t.yaw, t.pitch, t.dist);
+    let yMin = Infinity;
+    const keys = this.groups.picture.length ? ['picture'] : ['floor', 'globe', 'originals'];
+    for (const key of keys) {
+      for (const p of this.groups[key]) {
+        const dx = p.x - _pos.x, dy = p.y - _pos.y, dz = p.z - _pos.z;
+        const f = -(dx * _bz.x + dy * _bz.y + dz * _bz.z);
+        if (f < NEAR) continue;
+        const yn = (dx * _by.x + dy * _by.y + dz * _by.z) / f / tv;
+        if (yn < yMin) yMin = yn;
+      }
+    }
+    if (!Number.isFinite(yMin)) return null;
+    return (1 - yMin) / 2;
+  }
+
   describe() {
     const c = this.cur;
     return `${this.profile ? this.profile.mix : '-'}\n`
@@ -520,7 +552,7 @@ export class FpsGovernor {
         return;
       }
     }
-    if (this.fps >= this.cfg.minFps) return;
+    if (this.fps >= (this.minFps ?? this.cfg.minFps)) return;   // minFps: set by main.js under a frame-rate cap
     const what = this.stepDown();
     if (what) { this.steps.push(what); this.wait = this.cfg.waitSeconds; this.fpsBeforeStep = this.fps; }
     else this.done = true;

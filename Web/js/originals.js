@@ -5,7 +5,7 @@
 // Logic in UE units (cm, Z up); the scene node from scene.glb is moved directly.
 import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
-import { rand, clamp, noise1, fInterp, fInterpConst, v2Interp, pathHits, newUid } from './util.js';
+import { rand, clamp, noise1, fInterp, fInterpConst, v2Interp, pathHits, newUid, hypot2 } from './util.js';
 import { toGL, vanishScale } from './item.js';
 import { softPresetFor, SoftWobble } from './soft.js';
 
@@ -112,7 +112,7 @@ export class FloorOriginal {
 
   // PushOriginal: bumped by a fallen thing.
   push(nx, ny, speed) {
-    const d = Math.hypot(nx, ny) || 1;
+    const d = hypot2(nx, ny) || 1;
     this.vel.x += nx / d * speed;
     this.vel.y += ny / d * speed;
     this.liftVel = Math.max(this.liftVel, 0.45 * speed);
@@ -186,11 +186,11 @@ export class FloorOriginal {
     const vdt = Math.min(dt, 0.1);
     const hop = this.moving * Math.min(4, 0.12 * this.r) * Math.abs(Math.sin(this.stepPhase));
     let hx = this.goal.x - this.wander.x, hy = this.goal.y - this.wander.y;
-    const hl = Math.hypot(hx, hy);
+    const hl = hypot2(hx, hy);
     if (hl > 1e-4) { hx /= hl; hy /= hl; } else { hx = 0; hy = 0; }
     const roll = this.moving * 5 * D2R * Math.sin(this.stepPhase);
     v2Interp(this.rollVec, hx * roll, hy * roll, vdt, 12);
-    const ang = Math.hypot(this.rollVec.x, this.rollVec.y);
+    const ang = hypot2(this.rollVec.x, this.rollVec.y);
 
     // TumbleRotation: yaw first, then a world-fixed tilt (GL Euler order 'ZXY').
     const tilt = Math.max(0, C.spinTiltDegrees) * this.tumbleOn;
@@ -267,7 +267,7 @@ export function tickOriginals(world, dt) {
     if (!C.originalsWander) { P.goal.x = 0; P.goal.y = 0; }
     if (!awaited.has(P) && !bumped) {
       // Stop short when something is about to come down on the way.
-      if (C.originalsWander && Math.hypot(P.goal.x - P.wander.x, P.goal.y - P.wander.y) > 1) {
+      if (C.originalsWander && hypot2(P.goal.x - P.wander.x, P.goal.y - P.wander.y) > 1) {
         const ax = P.home.x + P.wander.x, ay = P.home.y + P.wander.y, bx = P.home.x + P.goal.x, by = P.home.y + P.goal.y;
         for (let k = 0; k < space.nLandings; k++) {
           const L = space.landings[k];
@@ -278,7 +278,7 @@ export function tickOriginals(world, dt) {
           }
         }
       }
-      const tx = P.goal.x - P.wander.x, ty = P.goal.y - P.wander.y, dist = Math.hypot(tx, ty);
+      const tx = P.goal.x - P.wander.x, ty = P.goal.y - P.wander.y, dist = hypot2(tx, ty);
       if (dist > 1) {
         const step = Math.min(dist, speed * (0.35 + 0.65 * P.moving) * Dt);
         const dx = tx / dist, dy = ty / dist, cx = P.fx, cy = P.fy;
@@ -329,16 +329,16 @@ export function tickOriginals(world, dt) {
       o.x += v.x * h; o.y += v.y * h;
       const f = Math.exp(-6 * h);
       v.x *= f; v.y *= f;
-      const settle = 1 - clamp(Math.hypot(v.x, v.y) / 20, 0, 1);
+      const settle = 1 - clamp(hypot2(v.x, v.y) / 20, 0, 1);
       const back = Math.exp(-returnRate * settle * h);
       o.x *= back; o.y *= back;
-      const maxOff = Math.max(40, 3 * P.r), ol = Math.hypot(o.x, o.y);
+      const maxOff = Math.max(40, 3 * P.r), ol = hypot2(o.x, o.y);
       if (ol > maxOff) { o.x *= maxOff / ol; o.y *= maxOff / ol; }
       // Web: a bump never carries it off the floor or into the globe; the speed into the wall is dropped.
       constrainSpot(world, P, P.fx, P.fy);
       if (_cp.x !== 0 || _cp.y !== 0) {
         o.x += _cp.x; o.y += _cp.y;
-        const cl = Math.hypot(_cp.x, _cp.y), nx = _cp.x / cl, ny = _cp.y / cl, vn = v.x * nx + v.y * ny;
+        const cl = hypot2(_cp.x, _cp.y), nx = _cp.x / cl, ny = _cp.y / cl, vn = v.x * nx + v.y * ny;
         if (vn < 0) { v.x -= vn * nx; v.y -= vn * ny; }
       }
       P.liftVel -= 980 * h;
@@ -362,7 +362,7 @@ export function shakeNear(world, x, y, strength) {
   if (R <= 0) return;
   for (const P of world.originals) {
     if (!P.active) continue;
-    const d = Math.hypot(P.fx - x, P.fy - y);
+    const d = hypot2(P.fx - x, P.fy - y);
     if (d < R) P.wobble(strength * (1 - d / R));
   }
 }
@@ -375,9 +375,9 @@ function constrainSpot(world, P, x, y) {
   _cp.x = x; _cp.y = y;
   world.clampToFloor(_cp, P.edgeInset);
   for (const O of world.obstacles) {
-    const hx = P.home.x - O.x, hy = P.home.y - O.y, hd = Math.hypot(hx, hy);
+    const hx = P.home.x - O.x, hy = P.home.y - O.y, hd = hypot2(hx, hy);
     const lim = Math.min(O.r + P.sepR, hd);
-    const dx = _cp.x - O.x, dy = _cp.y - O.y, d = Math.hypot(dx, dy);
+    const dx = _cp.x - O.x, dy = _cp.y - O.y, d = hypot2(dx, dy);
     if (d >= lim) continue;
     if (d > 1e-3) { _cp.x = O.x + dx / d * lim; _cp.y = O.y + dy / d * lim; }
     else if (hd > 1e-3) { _cp.x = O.x + hx / hd * lim; _cp.y = O.y + hy / hd * lim; }
@@ -404,7 +404,7 @@ function pickGoal(world, P) {
   let n = 0;
   for (let t = 0; t < 14 && n < 5; t++) {
     let gx = rand(-1, 1), gy = rand(-1, 1);
-    const l = Math.hypot(gx, gy);
+    const l = hypot2(gx, gy);
     if (l > 1) { gx /= l; gy /= l; }
     gx *= R; gy *= R;
     const wx = P.home.x + gx, wy = P.home.y + gy;

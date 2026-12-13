@@ -8,7 +8,7 @@
 //   uid    a number for the contact bookkeeping.
 import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
-import { rand } from './util.js';
+import { rand, hypot2 } from './util.js';
 
 const _v = new THREE.Vector3();
 const _me = { sx: 0, sy: 0, rs: 0, lx: 0, ly: 0, lz: 0, nx: 0, ny: 0 };
@@ -34,10 +34,13 @@ export class Space {
   // ---------------------------------------------------------------- once per frame
   rebuild() {
     const w = this.world, d = this.discs;
-    d.length = 0;
-    for (const it of w.items) if (it.landed && !it.removing && !it.disposed) d.push(it);
-    for (const o of w.originals) if (o.active) d.push(o);
-    for (const s of w.shapeShiftSpots) d.push(s);
+    // Written over in place and cut to size at the end (emptying a list first makes the browser allocate its
+    // storage again on the next push: twice a frame here).
+    let k = 0;
+    for (const it of w.items) if (it.landed && !it.removing && !it.disposed) d[k++] = it;
+    for (const o of w.originals) if (o.active) d[k++] = o;
+    for (const s of w.shapeShiftSpots) d[k++] = s;
+    d.length = k;
     // GatherPendingLandings: the spot of everything still in the air, and the spot of every claimed victim.
     let n = 0;
     for (const it of w.items) {
@@ -125,7 +128,7 @@ export class Space {
     this._now = now;
     this.cooldown.forEach(this._expire);
     const next = this.touchingNext;
-    next.clear();
+    if (next.size) next.clear();          // (clear() allocates even on an empty set)
     const d = this.discs, n = d.length, speed = C.bounceOnContactSpeed;
     const cool = Math.max(1.5, C.originalReturnSeconds + 1);
     for (let i = 0; i < n; i++) {
@@ -280,7 +283,7 @@ export class Space {
       const o = this.room[i];
       if (o.owner === self && self) continue;
       if (!this._project(o.x, o.y, o.r, _ot)) continue;
-      room = Math.min(room, Math.hypot(_ot.sx - _me.sx, _ot.sy - _me.sy) - _ot.rs - _me.rs);
+      room = Math.min(room, hypot2(_ot.sx - _me.sx, _ot.sy - _me.sy) - _ot.rs - _me.rs);
     }
     return room;
   }

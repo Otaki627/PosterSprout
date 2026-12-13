@@ -149,6 +149,24 @@ python tools/serve.py --lan    # 同じ Wi-Fi のスマホからも開ける。�
 - **「いちばん上へ戻る」**：`id="to-top"` のリンクは `main.js` が拾って、スムーズにスクロールさせます。
 - **配色**：色は `style.css` の `:root`（`--gray` がポスターと同じグレー。文字・ロゴ・見出し・線はすべてこの色）と、各カードの `--accent` で決めています。
 - **ノッチ対策**：`viewport-fit=cover` と `env(safe-area-inset-*)` で、ノッチにかからないようにしています。
+- **カードの白**：`style.css` の `--card`（白 60%、2026-12-13 に決定）と、`.card` の後ろのぼかし `blur(5px)` です。白を薄くしたぶん、カードの文字には白いふち（`text-shadow`）を付けて読みやすくしています（色付きの札 `.badge` には付けません）。
+- **ふちだけガラスのカード（パソコンでの標準）**：パソコンでは、カードの中央は 白 60% ＋ 軽いぼかしのまま、外周の細い帯だけが iPhone のガラス（Liquid Glass）のようになります（2026-12-13 ユーザーの決定）。アドレスに `?cards=plain` を付けると ガラスなしの版になります（比較用）。配置・大きさ・文字・操作は いつもの版と同じです。
+  - **外周の屈折**：外周の帯（`--glass-band` 8px）に、後ろの 3D を 法線方向に押しつぶして（反転して）映し、赤・緑・青を 少しずらして読みます（`js/post.js` の `prGlass()`、3D の最後の工程）。虹色は描いた線ではなく、後ろに形や明暗の差がある所にだけ出ます。真っ白な所では ほぼ見えません。カードの文字は曲がりません（文字は 3D の上の HTML なので）。
+  - **中央のぼかし**も `js/post.js` が描きます。この版では CSS の `backdrop-filter` を使いません。ぼかしは 帯の途中（`blurFrom`）から内側へ 少しずつ強くなるので、くっきりした外周と ぼけた中央の間に 線が出ません（2026-12-13 追加）。
+  - **屈折の調整**（`js/layout-config.js` の `glass`）：
+    - `strength`：屈折の強さ（0〜1）。`falloff`：外周から中央への弱まり方
+    - `reach`：帯に押しこむ背景の範囲（CSS ピクセル、48 = ふち 16px の時の曲がり具合）。帯の幅を変えても曲がり具合は変わりません。`null` にすると代わりに `compress`（帯の幅の何倍の範囲を押しこむか）を使います
+    - `flip`：1 = 押しつぶした像を反転（鏡像）、0 = 反転しない（外側の背景を映す）
+    - `split`：色収差。画面上で 赤と青が ずれて見える幅（CSS ピクセル、2）。帯の中だけ
+    - `centerBlur`：中央のぼかしの半径（CSS ピクセル。6 で いつもの版の `blur(5px)` と同じくらい）
+    - `blurFrom`：ぼかしが始まる位置（0 = 帯の外側の端、1 = 帯の内側の端。今は 0.35）。0.8 にすると以前の くっきりした境目、0 にすると帯全体がぼけて しま模様が消えます
+    - `levels` / `touch`：どの端末で ふちのガラスにするか。`refract: false` で どの端末も いつもの版
+  - **見た目の調整**（`style.css` の `html.cards-glass` の `--glass-*`）：`--glass-white`（中央の白さ 0.6）、`--glass-rim-white`（外周の帯の白さ 0.2）、`--glass-band`（帯の幅）、`--glass-highlight` / `--glass-highlight-width`（最外周の細い反射光の 不透明度と幅 0.75px）、`--glass-hairline`（その内側の細い影）。
+  - **白さの比較**：`?white=70` のように付けると、カードの白さが その % になります（30〜95。いつもの版にも効きます）。
+  - **端末ごと**：`main.js` が `<html data-glass="...">` を付けます。
+    - `full`：パソコン（性能ランク 高・中）。ふちのガラス
+    - `off`：スマホ・タブレット（軽さ優先。ユーザーの決定）、性能ランク 低、「透明度を下げる」設定の端末。いつもの版のまま
+    - 重いと判定されたときの自動調整は、いつもの手順の最後に「いつもの版に戻す」を行います。
 
 ### 4-2. 構図・端末ごとの設定（`js/layout-config.js` の `LAYOUT`）
 
@@ -159,13 +177,15 @@ python tools/serve.py --lan    # 同じ Wi-Fi のスマホからも開ける。�
 | `easeSeconds`（0.8） / `settleMs`（160） | 画面サイズが変わったとき、カメラが新しい構図に移るまでの時間と、リサイズが落ち着くまでの待ち時間 |
 | `maxPullCm`（3000） | カメラを UE の位置から後ろへ下げてよい最大距離（cm） |
 | `textGap`（0.02） | 文章の列と 3D の場面の間のすき間（画面幅に対する割合） |
+| `cardGap`（`vh` 0.08 / `vw` 0.045） | 最初のカード（NEWS）と 3D の絵の下端のすき間。「画面の高さ × vh」と「画面の横幅 × vw」の小さい方。開いたとき、カードは絵の下端からこれだけ下で始まります（`main.js` の `fitHeroToPicture()` が `.hero` の高さ `--hero-fit` を決める。絵の下端は `Composer.sceneBottom()` が虹の道の描かれた部分と地球から計算）。いちばん大きい画面では今までと同じ位置（高さの 92%）で、それより下には行きません |
 | `avoidBrowserBar`（true） | スマホのブラウザのバーに隠れる部分を、下の余白に加える |
 | `originalsReach`（1） | 元の物が歩き回る範囲を、画面端で切れないように何倍まで見込むか |
 | `profiles[]` | 縦横比ごとの構図。`tall-phone`（0.46）、`poster`（ポスターと同じ 0.707）、`square`（1.15）、`tablet`（1.5）、`desktop`（1.778）、`wide`（2.4）。間の比率はなめらかに混ぜる。各プロファイルに `margin`、`weight`、`center`、`lookOffset`、`closer`、`fit`、`extraDistance`、`fov`、`maxTurn`、`edgeGuard`、`text` がある |
 | `phoneLandscape` | スマホ横の構図。`maxHeight` 520px 以下で完全に適用し、`fadeHeight` 700px までは混ぜる。`minAspect` は 1.25（`fadeAspect` 0.15 だけ手前から混ぜ始める）。`text: 'side'` |
 | `landing` | 雨が着地する画面範囲（`side` 0.85、`top` 0.75、`bottom` 0.9、`slack` 0.08） |
 | `tiers.high / mid / low` | 端末ランクごとの設定。`pixelRatioMax`、`shadows`（`'soft'`/`'pcf'`/`'off'`）、`shadowMapSize`、`blur`、`msaa`、`floorTarget`（37/31/25）、`maxFalling`（40/25/15）、`maxActive`（120/90/60）、`poolSize`、`poolSpare`、`maxLoads`、`shiftReserve`、`fineAssets`（`true` = `assets_web/fine/` の細かい 3D データを使う。高だけ `true`） |
-| `touch` | タッチ端末にはランクに関係なくかかる上限。`floorTargetMax: 25`、`blur: false`、`msaa: 0`、`shiftReserveMax: 3` |
+| `desktop` | パソコンだけの軽さの設定（2026-12-13 ユーザーが選択）。`msaaOffAtPixelRatio: 1.75`（細かい画面はギザギザ消しなし）、`highRefreshHalf: true`（120〜144Hz の画面はスクロールやマウスを動かしていない時 コマ数半分）、`idleFps: 30` と `idleAfterSeconds: 10`（10 秒さわらなければ 30 コマ）。あわせて `tiers.*.maxPixels`（大きい画面で描く点の数の上限: 高 410 万・中 250 万・低 150 万）、`msaa` は高・中とも 2、内蔵グラフィック（`detect.integratedGpu`）は最初から「中」 |
+| `touch` | タッチ端末にはランクに関係なくかかる上限。`floorTargetMax: 25`、`blur: false`、`msaa: 0`、`shiftReserveMax: 3`。見た目を変えずに軽くする設定: `maxFps: 30`（3D は 1 秒 30 コマまで。ユーザーの決定）、`shadowEvery: 1`（影は毎コマ。60 コマにするなら 2 が目安）、`poolSpareMax: 2`（予備のモデルは 2 個まで）。見た目が少し変わる設定（ユーザーが選択）: `pixelRatioMax: 1.25`（描く細かさ）、`idleFps: 30` と `idleAfterSeconds: 10`（10 秒さわらなければ 30 コマ）。スマホのカードと上の帯はぼかしなしで白 75%（`style.css` の最後の `@media (pointer: coarse)`） |
 | `detect` | ランク判定の目安。`weakGpu` / `strongGpu` は GPU 名の正規表現、`phoneMaxShortSide` は 540 |
 | `fpsGovernor` | 重いときの自動軽量化。`enabled` true（false で無効）、`minFps` 45、`seconds` 3、`waitSeconds` 3、`minGain` 0.1、`pixelRatioStep` 0.75、`minPixelRatio` 0.75 |
 | `shadow` | 影の濃さ・バイアスなど。`intensity` 0.7、`bias` -0.0004、`normalBias` 0.02、`liftCm` 150、`paddingCm` 40 |
@@ -253,6 +273,7 @@ python tools/serve.py --lan    # 同じ Wi-Fi のスマホからも開ける。�
   - 今の構図プロファイル、FOV、カメラ距離
   - 文章のレイアウトと画面サイズ
 - **`?tier=high` / `?tier=mid` / `?tier=low`**：端末ランクを強制します。ただしタッチ端末では、`touch` の制限が常にかかります。
+- **`?cards=plain`**：カードの ふちのガラスを なくします（4-1 の「ふちだけガラスのカード」）。**`?white=70`**：カードの白さを 70% にします（30〜95）。
 - 2 つは併用できます。例：`?debug=1&tier=low`
 - **コンソールからの操作**：`window.__posterRain` に `world`、`camera`、`renderer`、`scene`、`post`、`CONFIG`、`LAYOUT`、`tier`、`composer`、`sun`、`governor`、`models`、`spawn(kind, point)` などがあります。
   - 例：`__posterRain.spawn()` で 1 個落とせます（スクロールと同じ扱い）。戻り値は `'ok'`（落とした）、`'later'`（モデルの読み込み待ち）、`'wait'`（空いている場所がない）、`'full'`（数の上限）のどれかです。
@@ -378,7 +399,7 @@ Unreal 側でシーンやモデルを変えた場合の手順です。
    - コマンド：`blender -b --factory-startup --python tools/slim_glb.py -- <入力.glb> <出力.glb> <テクスチャ最大px> [<ベースカラー最大px>]`
    - 処理内容：テクスチャの縮小、WebP（品質 80）への変換、ほぼ黒のエミッションテクスチャの削除、Draco 圧縮（レベル 7）。
    - 出力先：`assets_web/scene.glb` と `assets_web/models/*.glb` に出力します（ファイルごとに実行）。
-   - **虹の道（床の絵、マテリアル `Bitworld3_Mat_Inst`）だけは別に作り直しています**（2026-12-13）。Unreal の書き出しでは 512px に焼かれて線が粗くなるため、Unreal の元画像 `/Game/Artwork/Tex/Bitworld3`（4096px）を `tools/export_road_texture_ue.py`（UnrealEditor-Cmd の pythonscript、出力先は中のパスを書き換え）で取り出し、`tools/make_road_texture.py`（Blender、Unreal のコントラスト 1.4 に合わせた色に変換）で 1024px と 2048px の WebP を作り、`tools/glb_swap_image.py <入力.glb> <出力.glb> Bitworld3_Mat_Inst <画像.webp>` で `assets_web/scene.glb`（1024px）と `assets_web/fine/scene.glb`（2048px）の床の画像だけを差し替えました。`scene.glb` を作り直したときは、この差し替えもやり直してください。細かい方 `assets_web/fine/` は、軽くする前の設定（三角形を減らさず、テクスチャを大きめ）で作ったものです。作り直したら、`assets_web/` と `assets_web/fine/` の両方を同じ元データから作ってください（ノード名がずれると動きません）。
+   - **虹の道（床の絵、マテリアル `Bitworld3_Mat_Inst`）だけは別に作り直しています**（2026-12-13）。Unreal の書き出しでは 512px に焼かれて線が粗くなるため、Unreal の元画像 `/Game/Artwork/Tex/Bitworld3`（4096px）を `tools/export_road_texture_ue.py`（UnrealEditor-Cmd の pythonscript、出力先は中のパスを書き換え）で取り出し、`tools/make_road_texture.py`（Blender、Unreal のコントラスト 1.4 に合わせた色に変換）で 1024px と 2048px の WebP を作り、`tools/glb_swap_image.py <入力.glb> <出力.glb> Bitworld3_Mat_Inst <画像.webp>` で `assets_web/scene.glb`（1024px）と `assets_web/fine/scene.glb`（2048px）の床の画像だけを差し替えました。`scene.glb` を作り直したときは、この差し替えもやり直してください。**2026-12-13 に軽い方とスマホ用を作り直しました（形が裂ける問題の修正）。** 書き出した GLB は頂点が継ぎ目で分かれているので、そのまま三角形を減らすと表面が破片のように裂けます。`slim_glb.py` は今、頂点をつないだ（weld）作業用の形で三角形を減らし、そのあと**元の形の面の向き（法線）を写し戻します**（Data Transfer。元の なめらかさ・角の硬さが そのまま残ります。元に法線の情報がない物だけ、角度 60° 以上の辺を硬い角にします）。減らしても 95% 以上残る物は、書き出したままの形で残します。使っていない 2 枚目の UV は捨てます（残すなら `SLIM_KEEP_UV2=1`）。光る色（エミッシブ）の画像は 色の画像と同じ大きさまで残し、`SLIM_EMIT_PX` で別の上限にできます。小さな部品が集まった物は 1 部品あたり 24 三角形を残します（`SLIM_SHELL_TRIS`）。環境変数：`SLIM_KEEP`（主役の名前。地球と藝大くん）、`SLIM_KEEP_RATIO`（主役の三角形を残す割合）、`SLIM_KEEP_PX`（主役の画像の最大 px）、`SLIM_DROP`（ファイルから抜くノード名）。今の設定 — 共通：`SLIM_KEEP=SM_EarthRound_Mic,SM_GeidaiKun_Mic`。軽い方（パソコンの中ランク）：場面 `SLIM_KEEP_RATIO=0.6 SLIM_KEEP_PX=1024 … -- assets/scene.glb <一時.glb> 128 256 0.5 12,10,10 300`、モデル `SLIM_KEEP_RATIO=0.6 SLIM_KEEP_PX=1024 … --batch assets/models assets_web/models 128 256 0.5 12,10,10 300`。スマホ・タブレット用 `assets_web/phone/`（光る色の画像は 128px まで：`SLIM_EMIT_PX=128`。256px だと合計が 3 MB ほど増えるため）：場面 `SLIM_DROP=<下の 12 個> SLIM_EMIT_PX=128 SLIM_KEEP_RATIO=0.5 SLIM_KEEP_PX=512 … -- assets/scene.glb <一時.glb> 64 256 0.35 12,10,10 300`、モデル `SLIM_EMIT_PX=128 SLIM_KEEP_RATIO=0.5 SLIM_KEEP_PX=512 … --batch assets/models assets_web/phone/models 64 256 0.35 12,10,10 300`。どちらの場面も、作った後に床の画像を 1024px のものへ差し替えます（下の `glb_swap_image.py`）。スマホ用の場面から抜く 12 個は、タッチ端末（床 25 個）では最初から出さない置き物です（`originals.json` の floor を queue_order 順に先頭 6 個、floater を drop_order 順に最後 6 個）：`SM_Dia_Actinoptychus,SM_Mic_Siphonophore,SM_Mic_JellyLantern,SM_Mic_CombJelly,SM_Mic_Trochophore,SM_Ngt_OrangeBear,SM_Mic_Euglena,SM_Mic_Paramecium,SM_Mic_PhronimaBarrel,SM_Mic_SunOrb,SM_Ngt_DarkConeTree,SM_Ngt_GlowBowlLamp`。`touch.floorTargetMax` や置き物を変えたら、この一覧も作り直してください。スマホ用を使うかどうかは `layout-config.js` の `touch.phoneAssets` です。細かい方 `assets_web/fine/` は、軽くする前の設定（三角形を減らさず、テクスチャを大きめ）で作ったものです。作り直したら、`assets_web/` と `assets_web/fine/` の両方を同じ元データから作ってください（ノード名がずれると動きません）。
    - `export_info.json` は `assets/` から `assets_web/` にそのままコピーします（現在の 2 つは同一です）。
 3. **ポスターの物の分類を作り直す**
    - コマンド：`python tools/make_originals.py`
@@ -463,6 +484,15 @@ Unreal 側でシーンやモデルを変えた場合の手順です。
   - 1 段下げても速くならない場合（iOS の低電力モードや 30 Hz 固定などのフレームレート制限）は、その段を元に戻して止まります。
 - **床に置く物の数（`floorTarget`）はページを開いたときに一度だけ決まります**。あとからウィンドウサイズを変えても変わりません。
 - **読み込みに失敗した場合**（`assets_web/` が見つからない、jsDelivr に届かないなど）は、読み込み画面に「読み込みに失敗しました: …」と原因が出たまま止まります。詳しくはブラウザのコンソールを見てください。
+  - プログラムの部品（`js/main.js` とその先）が届かなかったときは、1 回だけ自動で読み込み直します（`index.html` の `onerror`、`sessionStorage` の `pr-retry`）。
+
+**軽くする工夫（2026-12-13 追加。見た目は変わりません）**
+- **草はまとめて描きます**（`js/grass.js`）：21 個の草を 5 回の描画にまとめました（同じ形ごとの `InstancedMesh`）。元のノードは場面の外に持っていて、タップの判定・はじける動きは それを通します。`js/grass.js` の設定 `instanced: false` で以前の描き方に戻せます。
+- **使い終わった画像の控えを捨てます**（`js/main.js` の `freeImages()` / `freeSceneImages()`）：画像を GPU に送ったあと、ブラウザが持っている控え（`ImageBitmap`）を閉じます。パソコンで 約 40〜120 MB 減ります。確認用の数字は `window.__posterRain.images`。
+  - **タッチ端末では捨てません**（`keepImages`）。スマホは 裏に回したときに 3D の描画先（WebGL コンテキスト）を失いやすく、控えがあれば 次のコマで元に戻せるためです。
+  - パソコンで描画先を失ったときは、ファイルをブラウザのキャッシュから読み直して戻します（`restoreImages()` / `reloadImages()`。その間 3D は描きません。読めないファイルは 3 秒おきにやり直し、20 秒 何も届かない通信は打ち切ります）。three.js の内部の持ち物（`renderer.properties`）を見ているので、three.js を上げるときは `onGpu()` を確かめてください。
+- **読み込み中の作業を小分けにします**（`js/main.js` の `breathe()` / `prepareScene()`、`js/post.js` の `warm()` / `drawHidden()`）：シェーダーの準備・画像の転送・形の転送を 数ミリ秒ずつに分け、合間にブラウザへ順番を返します。開いた直後の 0.2〜0.5 秒の固まりが 約 0.06 秒になりました（合計の読み込み時間は ほぼ同じ）。`post.warm()` は `render()` と同じ工程を選ぶので、`render()` の工程を変えたら `warm()` も合わせてください。
+- **毎コマ作っては捨てるデータを減らしました**：2 つの数の `Math.hypot` を `util.js` の `hypot2()` に（Chrome は呼ぶたびに小さな配列を作るため。1 コマ 約 330 回）、床の物の一覧などは 同じ配列を上書きして使い回します。`freeSpotNear()` は 使い回しの点を返すので、受け取ったら すぐ x / y を写してください。
 
 **Unreal 版との違い**
 - **見た目は Unreal と完全には一致しません。**

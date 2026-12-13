@@ -4,7 +4,7 @@
 // to the three.js scene (m, Y up), the same way the glTF export does. A UE heading h is rotation.y = -h.
 import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
-import { noise1, rand, randInt, clamp, smooth, deltaAngle, unwind, fInterp, v2Interp, newUid } from './util.js';
+import { noise1, rand, randInt, clamp, smooth, deltaAngle, unwind, fInterp, v2Interp, newUid, hypot2 } from './util.js';
 import { SOFT, softPresetFor, handMadeFactors, softIntensity, SoftWobble } from './soft.js';
 
 export const toGL = (x, y, z) => new THREE.Vector3(x / 100, z / 100, y / 100);
@@ -387,7 +387,7 @@ export class Item {
       w.clampToFloor(q, this.halfFoot);
       w.pushOut(q, this.halfFoot);
       if (!w.space.isFreeFor(q.x, q.y, this.sepR + 10, this)) continue;
-      const d = Math.hypot(q.x - here.x, q.y - here.y);
+      const d = hypot2(q.x - here.x, q.y - here.y);
       if (d >= C.travelRange[0] && d <= C.travelRange[1]) { good.push(q); continue; }
       if (d >= C.travelRange[0] && d < farD) { far = q; farD = d; }
     }
@@ -435,7 +435,7 @@ export class Item {
       if (this.travelling) {
         this.travelAge += dt;
         const tx = this.travelDest.x - p.x, ty = this.travelDest.y - p.y;
-        if (Math.hypot(tx, ty) < Math.max(25, this.halfFoot) + 20 || this.travelAge > C.travelGiveUp) {
+        if (hypot2(tx, ty) < Math.max(25, this.halfFoot) + 20 || this.travelAge > C.travelGiveUp) {
           this.travelling = false;           // arrived: this is its new home
           this.walkHome.x = p.x; this.walkHome.y = p.y;
         } else {
@@ -444,7 +444,7 @@ export class Item {
         }
       } else {
         const hx = this.walkHome.x - p.x, hy = this.walkHome.y - p.y;
-        if (Math.hypot(hx, hy) > C.wanderRadius) this.targetHeading = this.heading + deltaAngle(this.heading, Math.atan2(hy, hx));
+        if (hypot2(hx, hy) > C.wanderRadius) this.targetHeading = this.heading + deltaAngle(this.heading, Math.atan2(hy, hx));
       }
     }
     this.moveBlend = fInterp(this.moveBlend, this.paused ? 0 : 1, dt, this.paused ? 3.5 : 1.8);
@@ -452,7 +452,7 @@ export class Item {
     const fx = Math.cos(this.heading), fy = Math.sin(this.heading);
     for (const o of w.obstacles) {
       const dx = p.x - o.x, dy = p.y - o.y;
-      if (Math.hypot(dx, dy) < o.r + this.halfFoot + C.steerAhead && fx * dx + fy * dy < 0) {
+      if (hypot2(dx, dy) < o.r + this.halfFoot + C.steerAhead && fx * dx + fy * dy < 0) {
         let tx = -dy, ty = dx;
         if (tx * fx + ty * fy < 0) { tx = -tx; ty = -ty; }
         this.targetHeading = Math.atan2(ty, tx);
@@ -488,7 +488,7 @@ export class Item {
     for (let k = 0; k < 6; k++) {
       const h = k === 0 ? this.targetHeading : this.heading + rand(-1.2, 1.2);
       const x = p.x + Math.cos(h) * look, y = p.y + Math.sin(h) * look;
-      if (k > 0 && this.walkPlanned && Math.hypot(x - this.walkHome.x, y - this.walkHome.y) > C.wanderRadius) continue;
+      if (k > 0 && this.walkPlanned && hypot2(x - this.walkHome.x, y - this.walkHome.y) > C.wanderRadius) continue;
       WAYS[n] = h; WAY_PTS[n].x = x; WAY_PTS[n].y = y; n++;
     }
     this.targetHeading = WAYS[this.world.space.pickRoomiest(WAY_PTS, this.halfFoot, this, n)];
@@ -511,11 +511,11 @@ export class Item {
   knock(dx, dy, speed, up) {
     if (!this.landed || this.removing) return;
     if (this.hold) { this.startJiggle(-C.maxSquash * 0.3); this.startWobble(C.landingWobble * 0.6); return; }
-    if (this.travelling && Math.hypot(this.travelDest.x - this.pos.x, this.travelDest.y - this.pos.y) < 150 + this.halfFoot) {
+    if (this.travelling && hypot2(this.travelDest.x - this.pos.x, this.travelDest.y - this.pos.y) < 150 + this.halfFoot) {
       this.travelling = false;
       this.walkHome.x = this.pos.x; this.walkHome.y = this.pos.y;
     }
-    const d = Math.hypot(dx, dy) || 1;
+    const d = hypot2(dx, dy) || 1;
     this.state = S.Bouncing;
     this.contactLeft = 0;
     this.vz = up;

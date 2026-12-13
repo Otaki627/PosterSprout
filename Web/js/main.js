@@ -35,7 +35,7 @@ import { CONFIG as C } from './config.js';
 import { Item, toGL, vanishScale } from './item.js';
 import { FloorOriginal, tickOriginals, poseOriginals, shakeNear } from './originals.js';
 import { Space } from './space.js';
-import { rand, randInt, clamp, newUid } from './util.js';
+import { rand, randInt, clamp, newUid, hypot2 } from './util.js';
 import { createPost, markPureWhite } from './post.js';
 import { setupGrass } from './grass.js';
 import { ShapeShifter, SHIFT } from './shapeshift.js';
@@ -52,7 +52,8 @@ const D2R = Math.PI / 180;
 // ------------------------------------------------------------------ renderer, scene, light
 // Anti-aliasing comes from the post's own MSAA scene target; tone mapping and sRGB are done by the post too
 // (js/post.js), so the renderer itself does neither.
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+// depth: false: the canvas only gets the post's full-screen triangle; the 3D's depth lives in the post's own target.
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: false, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.info.autoReset = false;     // the post renders several passes a frame: reset once per frame (debug stats)
@@ -68,7 +69,9 @@ C.maxActiveItems = T.maxActive;
 if (typeof T.shiftReserve === 'number') C.shiftReserve = T.shiftReserve;
 let prScale = 1;                    // the FPS governor's share of the pixel ratio (1 = the tier's own)
 function pixelRatioNow() {
-  const base = Math.min(window.devicePixelRatio || 1, T.pixelRatioMax);
+  let base = Math.min(window.devicePixelRatio || 1, T.pixelRatioMax);
+  // Big and 4K screens: at most T.maxPixels drawn points (the 3D gets a little softer there; the text stays sharp).
+  if (T.maxPixels > 0) base = Math.min(base, Math.sqrt(T.maxPixels / Math.max(1, window.innerWidth * window.innerHeight)));
   return Math.max(Math.min(base, LAYOUT.fpsGovernor.minPixelRatio), base * prScale);
 }
 renderer.setPixelRatio(pixelRatioNow());
@@ -96,6 +99,10 @@ sun.shadow.mapSize.set(T.shadowMapSize, T.shadowMapSize);
 sun.shadow.bias = LAYOUT.shadow.bias;
 sun.shadow.normalBias = LAYOUT.shadow.normalBias;
 sun.shadow.intensity = LAYOUT.shadow.intensity;
+// Phones: the shadow map is redrawn every few frames only (LAYOUT.touch.shadowEvery; a lag of 1/60 s is not visible).
+const shadowEvery = tier.touch ? Math.max(1, LAYOUT.touch.shadowEvery | 0 || 1) : 1;
+if (shadowEvery > 1) renderer.shadowMap.autoUpdate = false;
+let shadowTick = 0;
 function castShadows(obj) { obj.traverse((m) => { if (m.isMesh) m.castShadow = true; }); }
 
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
@@ -105,7 +112,56 @@ const composer = new Composer(camera);
 
 // The look after the 3D render: fog, back blur (not on phones / low tier), colour grade, tone map, white backdrop.
 // No scene.fog: the post does the fog from the depth buffer. Shadows are drawn in its scene pass.
-const post = createPost(renderer, scene, camera, { blur: !!T.blur, samples: T.msaa });
+// Computers with a fine screen (drawing at pixel ratio >= LAYOUT.desktop.msaaOffAtPixelRatio): no MSAA, the steps are
+// too small to see there. Decided once at the start (the post's sample count is fixed when its targets are made).
+const msaaOffAt = !tier.touch && LAYOUT.desktop?.msaaOffAtPixelRatio;
+const post = createPost(renderer, scene, camera, {
+  blur: !!T.blur, samples: msaaOffAt && renderer.getPixelRatio() >= msaaOffAt ? 0 : T.msaa,
+});
+
+// Glass-rim cards (style.css html.cards-glass; the default, ?cards=plain switches it off): how much of the glass this device draws (js/layout-config.js glass).
+//   full = glass rim (refraction) + the usual card's blur in the middle, off = the usual card (phones, low tier).
+const GL = LAYOUT.glass || {};
+const glassCards = document.documentElement.classList.contains('cards-glass');
+if (glassCards) {
+  const lv = tier.touch ? (GL.touch || 'off') : ((GL.levels && GL.levels[tier.name]) || 'off');
+  const plain = GL.refract === false || matchMedia('(prefers-reduced-transparency: reduce)').matches;
+  document.documentElement.dataset.glass = plain ? 'off' : lv;
+}
+const glassLevel = () => document.documentElement.dataset.glass;
+const glassCardEls = glassCards ? [...document.querySelectorAll('#content > .card')] : [];
+let glassCss = null, glassCssKey = '';   // the cards' corner radius and the rim band (style.css --glass-band), CSS px
+// Each frame: the cards on screen as drawing-buffer rectangles (y up) for js/post.js, so the refraction follows
+// scrolling and the moving 3D.
+function updateGlass() {
+  if (!glassCards) return;
+  const lv = glassLevel();
+  if (lv !== 'full') { post.setGlass(null); return; }
+  const cr = canvas.getBoundingClientRect();
+  if (cr.width < 1 || cr.height < 1 || !glassCardEls.length) return;
+  const buf = renderer.getDrawingBufferSize(glassBuf);
+  const sx = buf.x / cr.width, sy = buf.y / cr.height;
+  const key = `${lastW}x${lastH}`;
+  if (!glassCss || key !== glassCssKey) {
+    const cs = getComputedStyle(glassCardEls[0]);
+    glassCss = { radius: parseFloat(cs.borderTopLeftRadius) || 0, band: parseFloat(cs.getPropertyValue('--glass-band')) || 16 };
+    glassCssKey = key;
+  }
+  const rects = [];
+  for (const el of glassCardEls) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom <= cr.top || r.top >= cr.bottom || r.width < 1) continue;
+    rects.push([(r.left - cr.left) * sx, (cr.bottom - r.bottom) * sy, (r.right - cr.left) * sx, (cr.bottom - r.top) * sy]);
+    if (rects.length === 4) break;
+  }
+  post.setGlass(rects, {
+    band: glassCss.band * sx, radius: glassCss.radius * sx,
+    strength: GL.strength ?? 1, falloff: GL.falloff ?? 1.5,
+    compress: Math.max(1, GL.reach > 0 ? GL.reach / Math.max(0.5, glassCss.band) : (GL.compress ?? 3)), flip: GL.flip ?? 1,
+    split: (GL.split ?? 2) * sx, blur: (GL.centerBlur ?? 0) * sx, blurFrom: GL.blurFrom ?? 0.35,
+  });
+}
+const glassBuf = new THREE.Vector2();
 
 // ------------------------------------------------------------------ the world everything lives in
 const world = {
@@ -140,19 +196,22 @@ const world = {
   onItem(fn) { world.itemHooks.push(fn); return fn; },
   resizeHooks: [],
   onResize(fn) { world.resizeHooks.push(fn); return fn; },
-  render(dt) { post.render(dt); },
+  render(dt) { if (!imagesBack) { updateGlass(); post.render(dt); } },   // (imagesBack: after a lost WebGL context)
   resize: null,
   shiftNames: [],
   // The models the shape-shifters show right now (before they exist: their starting meshes).
   modelsOnScreen() {
     if (!shiftersBuilt) return world.shiftNames;
+    // (The lists used again here and below are written over in place and cut to size at the end: emptying one first
+    // makes the browser allocate its storage again.)
     const a = shiftShown;
-    a.length = 0;
-    for (const s of poppingShifters) a.push(s.currentModelName);   // web: popping after a tap, still shown
+    let n = 0;
+    for (const s of poppingShifters) a[n++] = s.currentModelName;   // web: popping after a tap, still shown
     for (const s of world.shifters) {
-      a.push(s.currentModelName);
-      if (s.pendingModel) a.push(s.pendingModel.name);   // the model it is about to turn into counts as shown
+      a[n++] = s.currentModelName;
+      if (s.pendingModel) a[n++] = s.pendingModel.name;   // the model it is about to turn into counts as shown
     }
+    a.length = n;
     return a;
   },
 
@@ -191,7 +250,7 @@ const world = {
   // PushOutOfObstacles (cpp:862-876): out of the globe's circle by its foot radius.
   pushOut(p, halfFoot) {
     for (const o of world.obstacles) {
-      const dx = p.x - o.x, dy = p.y - o.y, safe = o.r + halfFoot, d = Math.hypot(dx, dy);
+      const dx = p.x - o.x, dy = p.y - o.y, safe = o.r + halfFoot, d = hypot2(dx, dy);
       if (d < safe) {
         if (d > 1) { p.x = o.x + dx / d * safe; p.y = o.y + dy / d * safe; } else { p.x = o.x + safe; p.y = o.y; }
       }
@@ -298,13 +357,15 @@ const space = world.space;
 
 // ------------------------------------------------------------------ loading
 const draco = new DRACOLoader().setDecoderPath(C.dracoPath);
+draco.preload();                       // fetch the decoder now, alongside scene.glb (not after it)
 const loader = new GLTFLoader().setDRACOLoader(draco);
 const ASSETS = C.assets;
 // The 3D shapes and their colour images: the fine set (assets_web/fine, before the 2026-12-12 slimming) on strong
 // computers (tiers.*.fineAssets), the light set everywhere else. The JSON files are shared by both.
 // If the fine set is missing on the server (only part of the site uploaded), load() falls back to the light set.
-let MESHES = T.fineAssets ? `${ASSETS}/fine` : ASSETS;
-let models = [];                // { name, extent, origin, scale, allow..., template, loading, failed, lastUsed }
+// Phones and tablets (2026-12-13): the phone set (assets_web/phone: a quarter of the triangles, same names and images).
+let MESHES = T.fineAssets ? `${ASSETS}/fine` : (tier.touch && LAYOUT.touch.phoneAssets ? `${ASSETS}/phone` : ASSETS);
+let models = [];                // { name, extent, origin, scale, allow..., template, images, loading, failed, lastUsed }
 const modelByName = new Map();
 let floaters = [];              // the poster's floating objects, waiting for the start: { entry, node, ... }
 let staticNames = [];           // meshes that stay in the scene for good (grass, globe, backdrops)
@@ -318,18 +379,63 @@ async function fetchJSON(url) {
   return r.json();
 }
 
+// ------------------------------------------------------------------ loading in small pieces
+// What is prepared while loading (the scene, each model that arrives later: images and shapes sent to the GPU,
+// shaders) is done in pieces with a pause between them, so the page never stops answering scroll and taps and the
+// cover's globe keeps turning. `await breathe()` goes between two pieces: it pauses only when the pieces since the
+// last pause took PIECE_MS together, so the whole load takes hardly longer. Behind the cover a pause is one turn of
+// the browser's task queue; after the start it lasts until the next frame (FRAME_MS of this work a frame at most,
+// plus the piece that runs over). A hidden tab does not pause (nobody sees it, and its timers are slowed down).
+const PIECE_MS = 8, FRAME_MS = 3;
+let pieceAt = performance.now();             // when the pieces running now began
+const taskTurn = typeof scheduler !== 'undefined' && scheduler.yield ? () => scheduler.yield() : (() => {
+  const ch = new MessageChannel(), waiting = [];
+  ch.port1.onmessage = () => waiting.shift()();
+  return () => new Promise((r) => { waiting.push(r); ch.port2.postMessage(0); });
+})();
+const turnWaiters = [];                      // after the start: pieces waiting for the next frame
+let turnTimer = 0, turnFresh = false;        // turnFresh: a frame has begun and none of its time is used yet
+// From frame(), or from the timer when the next frame is long in coming (slow frames: the models must not wait
+// for them).
+function giveTurn() {
+  turnFresh = true;
+  if (!turnWaiters.length) return;
+  clearTimeout(turnTimer);
+  turnTimer = 0;
+  for (const go of turnWaiters.splice(0)) go();
+}
+function nextTurn() {
+  if (!started) return taskTurn().then(() => { pieceAt = performance.now(); });
+  return new Promise((r) => {
+    turnWaiters.push(r);
+    if (!turnTimer) turnTimer = setTimeout(giveTurn, 34);
+  });
+}
+async function breathe() {
+  // (A loop: several loads share one frame's time; the ones that find it used up wait for the next frame.)
+  for (;;) {
+    // The first piece after a frame starts the count (the frame's own work is not counted in).
+    if (turnFresh) { turnFresh = false; pieceAt = performance.now(); }
+    if (document.hidden || performance.now() - pieceAt < (started ? FRAME_MS : PIECE_MS)) return;
+    await nextTurn();
+  }
+}
+
 async function load() {
   const [info, orig, gltf] = await Promise.all([
     fetchJSON(`${ASSETS}/export_info.json`),
     fetchJSON(`${ASSETS}/originals.json`),
     loader.loadAsync(`${MESHES}/scene.glb`).catch((err) => {
       if (MESHES === ASSETS) throw err;
-      console.warn('fine scene failed, using the light set', err);
+      console.warn(`${MESHES} scene failed, using the light set`, err);
       MESHES = ASSETS;
       return loader.loadAsync(`${MESHES}/scene.glb`);
     }),
   ]);
   const root = gltf.scene;
+  await breathe();              // (the loader has just run for a while; from here on, a pause between the steps)
+  // Its images, before anything here moves or drops a node (freed after the first frame: freeSceneImages()).
+  sceneImages = { url: `${MESHES}/scene.glb`, list: texturesIn(root) };
   // Lights come from our own setup; the exported ones use Unreal's physical units.
   const drop = [];
   root.traverse((o) => { if (o.isLight) drop.push(o); });
@@ -343,6 +449,7 @@ async function load() {
   });
   scene.add(root);
   root.updateMatrixWorld(true);
+  await breathe();
   // The white backdrop stays exactly #ffffff through the post (fog, grade and tone map leave it alone).
   const backdrop = root.getObjectByName('Plane2');
   if (backdrop) markPureWhite(backdrop);
@@ -359,6 +466,7 @@ async function load() {
     }
   });
 
+  await breathe();
   // Camera: the poster's fixed camera.
   const cam = gltf.cameras[0];
   if (cam) {
@@ -378,7 +486,7 @@ async function load() {
   models = info.models.map((m) => ({
     name: m.name, scale: m.scale, extent: m.bounds_extent, origin: m.bounds_origin,
     allowBounce: m.allow_bounce, allowWalk: m.allow_walk, allowFlutter: m.allow_flutter,
-    template: null, loading: null, failed: false, lastUsed: 0,
+    template: null, images: null, loading: null, failed: false, lastUsed: 0,
   }));
   for (const m of models) modelByName.set(m.name, m);
 
@@ -433,6 +541,7 @@ async function load() {
         break;
     }
   }
+  await breathe();
   world.shapeShiftSpots.sort((p, q) => p.order - q.order);
   world.shiftNames = world.shapeShiftSpots.map((s) => s.name);
 
@@ -468,6 +577,7 @@ async function load() {
     world.defaultSpots.push({ x: spot.x, y: spot.y });
   }
   for (const o of world.originals) o.updatePose(0);
+  await breathe();
 
   // Shape-shifters (変身): one per spot. UE sorts them by actor name for the staggered first change
   // (interval x (k+1) / N = 1.67, 3.33, 5 s). They only turn into models the loader already has.
@@ -475,9 +585,11 @@ async function load() {
   const interval = Math.max(0.5, SHIFT.interval);
   bySpotName.forEach((spot, k) => makeShifter(spot, interval * (k + 1) / bySpotName.length));
   shiftersBuilt = true;
+  await breathe();
 
   // Grass sway (after every other material change: it chains onto the materials it clones).
   world.grass = setupGrass(root, {});
+  await breathe();
 
   // Framing points for the composition (js/layout.js): the walk area's corners on the floor, the globe's box and
   // the box of every object standing there (originals, shape-shift spots), all corners.
@@ -498,7 +610,7 @@ async function load() {
       out.push(new THREE.Vector3(i & 1 ? fb.max.x : fb.min.x, i & 2 ? fb.max.y : fb.min.y, i & 4 ? fb.max.z : fb.min.z));
     }
   };
-  for (const o of world.originals) addBox(o.node, frame.originals);
+  for (const o of world.originals) { addBox(o.node, frame.originals); await breathe(); }
   for (const sh of world.shifters) addBox(sh.root, frame.originals);
   // The edge guard also keeps the originals' wander reach on screen: each box grown sideways (UE X/Y = GL x/z) by
   // how far it may walk from home (CONFIG.originalWanderRadius x LAYOUT.originalsReach).
@@ -512,9 +624,13 @@ async function load() {
       for (let i = 0; i < 8; i++) {
         frame.reach.push(new THREE.Vector3(i & 1 ? fb.max.x : fb.min.x, i & 2 ? fb.max.y : fb.min.y, i & 4 ? fb.max.z : fb.min.z));
       }
+      await breathe();
     }
   }
   if (world.globe.pivot) { addBox(world.globe.pivot, frame.globe); addBox(world.globe.pivot, shadowFit); }
+  await breathe();
+  frame.picture = picturePoints(root);   // web: where the picture really is (the road's drawn parts), for the cards
+  await breathe();
   composer.setFramePoints(frame);
   // The sun's shadow camera hugs the walk area and the globe (fixed: neither moves).
   fitSunShadow(sun, shadowFit);
@@ -527,8 +643,9 @@ const shiftTargets = new Set(SHIFT.targetNames);
 const shiftList = [];
 function shiftChoices() {
   const onScreen = gatherOnScreen();
-  shiftList.length = 0;
-  for (const m of models) if (m.template && !m.failed && shiftTargets.has(m.name) && !onScreen.has(m.name)) shiftList.push(m);
+  let n = 0;
+  for (const m of models) if (m.template && !m.failed && shiftTargets.has(m.name) && !onScreen.has(m.name)) shiftList[n++] = m;
+  shiftList.length = n;
   return shiftList;
 }
 
@@ -546,12 +663,260 @@ function makeShifter(spot, phaseOffset) {
   return sh;
 }
 
+// Web (2026-12-13): points where the picture is actually drawn, for putting the first card right under it: the
+// rainbow road's opaque parts (a 48 x 48 sample of its texture's alpha, mapped onto its plane through the UVs) and the
+// globe. The poster's objects stand on the road, so the road and the globe give the picture's lowest point.
+function picturePoints(root) {
+  const out = [];
+  const N = 48;
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material || o.material.name !== 'Bitworld3_Mat_Inst' || !o.material.map) return;
+    const img = o.material.map.image;
+    let data = null;
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = N; cv.height = N;
+      const g = cv.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, N, N);
+      data = g.getImageData(0, 0, N, N).data;
+    } catch (e) { data = null; }
+    const geo = o.geometry, pos = geo.attributes.position, uv = geo.attributes.uv;
+    if (!pos || !uv) return;
+    const idx = geo.index ? geo.index.array : [...Array(pos.count).keys()];
+    o.updateWorldMatrix(true, false);
+    const cutoff = (o.material.alphaTest || 0.33) * 255;
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        if (data && data[(j * N + i) * 4 + 3] < cutoff) continue;
+        const u = (i + 0.5) / N, v = (j + 0.5) / N;   // glTF UVs: (0, 0) = the image's top left (flipY false)
+        for (let t = 0; t < idx.length; t += 3) {
+          const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+          const ax = uv.getX(a), ay = uv.getY(a), bx = uv.getX(b), by = uv.getY(b), cx = uv.getX(c), cy = uv.getY(c);
+          const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+          if (Math.abs(d) < 1e-12) continue;
+          const wa = ((by - cy) * (u - cx) + (cx - bx) * (v - cy)) / d;
+          const wb = ((cy - ay) * (u - cx) + (ax - cx) * (v - cy)) / d;
+          const wc = 1 - wa - wb;
+          if (wa < -1e-6 || wb < -1e-6 || wc < -1e-6) continue;
+          const p = new THREE.Vector3(
+            pos.getX(a) * wa + pos.getX(b) * wb + pos.getX(c) * wc,
+            pos.getY(a) * wa + pos.getY(b) * wb + pos.getY(c) * wc,
+            pos.getZ(a) * wa + pos.getZ(b) * wb + pos.getZ(c) * wc,
+          ).applyMatrix4(o.matrixWorld);
+          out.push(p);
+          break;
+        }
+      }
+    }
+  });
+  if (world.globe.pivot) {
+    const gb = new THREE.Box3().setFromObject(world.globe.pivot, true);
+    if (!gb.isEmpty()) for (let i = 0; i < 8; i++) {
+      out.push(new THREE.Vector3(i & 1 ? gb.max.x : gb.min.x, i & 2 ? gb.max.y : gb.min.y, i & 4 ? gb.max.z : gb.min.z));
+    }
+  }
+  return out;
+}
+
+// Behind the cover, the scene goes to the GPU in pieces (not all in its first frame, which froze the page for a
+// moment): the shaders compile aside (post.warm), then its images go a few at a time, then its shapes a few objects
+// at a time (post.drawHidden() draws only the objects switched on, into one hidden pixel: three.js sends what they
+// need and uses each shader for the first time). Nothing is moved or shown by this; the first whole frame
+// (world.render(0) after it) draws everything as before, and has little left to send.
+// The GPU takes in what is sent (images above all) more slowly than the page can send it, and the page is held, for
+// all that is waiting there, the next time three.js asks the GPU something (it does at a shader's first use): that
+// was the freeze. So after each piece gl.getError() asks at once: the page is held for that piece only.
+// The models that arrive meanwhile send nothing until the shaders have compiled (shadersIn): sending an image while
+// they compile can hold the page until they are done.
+let shadersDone = null;
+const shadersIn = new Promise((r) => { shadersDone = r; });
+async function prepareScene() {
+  await post.warm();
+  shadersDone();
+  const gl = renderer.getContext();
+  const meshes = [], images = new Set();
+  scene.traverseVisible((o) => {
+    if (!o.isMesh) return;
+    meshes.push(o);
+    for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!mat) continue;
+      for (const k in mat) { const v = mat[k]; if (v && v.isTexture) images.add(v); }
+    }
+  });
+  // The images, the biggest first (measured in Chrome: the GPU takes them in faster in this order, 0.08 s less for
+  // the scene, than in the scene's own order), as many a piece as take about 4 ms (measured as it goes; asking
+  // after every small image costs more than it saves).
+  const sizeOf = (t) => (t.image && t.image.width ? t.image.width * t.image.height : 0);
+  const list = [...images].sort((p, q) => sizeOf(q) - sizeOf(p));
+  for (let i = 0, n = 1; i < list.length;) {
+    await breathe();
+    const t0 = performance.now(), end = Math.min(list.length, i + n);
+    while (i < end) renderer.initTexture(list[i++]);
+    gl.getError();
+    n = clamp(Math.round(n * 4 / Math.max(0.25, performance.now() - t0)), 1, 16);
+  }
+  // The shapes, in pieces of about 4 ms too. An object is switched off through its layers (its children are still
+  // looked at), and only inside a piece: between the pieces all are as they were.
+  const masks = meshes.map((o) => o.layers.mask);
+  const shadowAuto = renderer.shadowMap.autoUpdate;
+  for (let i = 0, n = 4; i < meshes.length;) {
+    await breathe();
+    const t0 = performance.now(), end = Math.min(meshes.length, i + n);
+    try {
+      renderer.shadowMap.autoUpdate = false;     // (the shadow map is drawn by the first whole frame)
+      for (let j = 0; j < meshes.length; j++) if (j < i || j >= end) meshes[j].layers.mask = 0;
+      post.drawHidden();
+      gl.getError();
+    } finally {
+      for (let j = 0; j < meshes.length; j++) meshes[j].layers.mask = masks[j];
+      renderer.shadowMap.autoUpdate = shadowAuto;
+    }
+    i = end;
+    n = clamp(Math.round(n * 4 / Math.max(0.25, performance.now() - t0)), 1, 16);
+  }
+}
+
+// ------------------------------------------------------------------ decoded images: freed once they are on the GPU
+// The loader decodes every image of a file into an ImageBitmap, which three.js needs only to send it to the GPU
+// (width x height x 4 bytes each). That copy is closed once every texture showing it is there. Nothing sends a
+// texture a second time: none is changed after its first upload, material clones share the GPU copy, and an unloaded
+// model is loaded anew from its file. The one exception is a lost WebGL context (restoreImages() below).
+const freedImages = new WeakMap();            // texture.source whose ImageBitmap is closed -> its bytes
+const imageStats = { freed: 0, bytes: 0 };    // closed right now, for checking (window.__posterRain.images)
+let sceneImages = null;                       // { url, list }: scene.glb's textures in the loader's order
+// Phones and tablets keep the copies: a page left in the background there often loses its WebGL context, and with
+// the copies the picture is back in the next frame with no file read again (they cost 24 MB for the phone scene).
+const keepImages = tier.touch;
+
+// Every texture under root, in the loader's order (the same for every load of the same file).
+function texturesIn(root) {
+  const set = new Set();
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!mat) continue;
+      for (const k in mat) { const v = mat[k]; if (v && v.isTexture) set.add(v); }
+    }
+  });
+  return [...set];
+}
+
+// True when three.js has sent this texture's image to the GPU (three r170's own notes; if another three.js keeps
+// them differently this is false and nothing is freed).
+function onGpu(t) {
+  const p = renderer.properties.get(t);
+  return !!p.__webglTexture && p.__version === t.version && renderer.properties.get(t.source).__version === t.source.version;
+}
+
+// Closes the decoded copies of these textures (null entries are skipped). Only an ImageBitmap, and only when every
+// texture here that shares it is on the GPU.
+function freeImages(textures) {
+  if (keepImages || typeof ImageBitmap === 'undefined' || renderer.getContext().isContextLost()) return;
+  const waiting = new Set();                  // images some texture has not sent yet
+  for (const t of textures) if (t && !onGpu(t)) waiting.add(t.source);
+  for (const t of textures) {
+    if (!t) continue;
+    const s = t.source, img = s.data;
+    if (waiting.has(s) || freedImages.has(s) || !(img instanceof ImageBitmap)) continue;
+    const bytes = img.width * img.height * 4;
+    imageStats.freed++; imageStats.bytes += bytes;
+    img.close();
+    freedImages.set(s, bytes);
+  }
+}
+
+// The scene's images, after its first frame has sent them. What is not on the GPU by then (left-out objects, old
+// browsers' <img>) keeps its copy as before and is let go of here.
+function freeSceneImages() {
+  if (!sceneImages) return;
+  freeImages(sceneImages.list);
+  sceneImages.list = sceneImages.list.map((t) => (t && freedImages.has(t.source) ? t : null));
+}
+
+// A lost WebGL context comes back empty, and three.js then sends every image again: the closed ones are decoded once
+// more from their files first (started the moment the context is lost). Nothing is drawn until they are back
+// (world.render), and after the next frame they are closed again (frame()).
+// The files are read from the browser's own store (no network, however old its copy is). One that cannot be read
+// (the store no longer has it and the network is down) is tried again every few seconds, and the picture waits for
+// it: an image that is not back would be drawn black, and stay black.
+let imagesBack = null;                        // while set: closed images are being decoded again
+let imagesRefree = false;
+async function reloadImages(url, list, fromStore) {
+  if (!list.some((t) => t && freedImages.has(t.source))) return;
+  const stop = new AbortController();
+  let timer = 0;
+  // A request that hangs counts as failed: 20 s with nothing arriving (a slow one that keeps arriving goes on).
+  const arriving = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), 20000); };
+  let gltf;
+  try {
+    arriving();
+    const res = await fetch(url, { cache: fromStore ? 'force-cache' : 'default', signal: stop.signal });
+    if (!res.ok) throw new Error(`${url}: ${res.status}`);
+    const parts = [];
+    for (const reader = res.body.getReader(); ;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      arriving();
+    }
+    gltf = await loader.parseAsync(await new Blob(parts).arrayBuffer(), THREE.LoaderUtils.extractUrlBase(url));
+  } finally { clearTimeout(timer); }
+  const fresh = texturesIn(gltf.scene);
+  // (A file that has changed on the server meanwhile: no later try would help, its images stay dark.)
+  if (fresh.length !== list.length) { console.warn('images after a lost context: not the file it was', url); return; }
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i] && list[i].source;
+    if (!s || !freedImages.has(s)) continue;
+    s.data = fresh[i].source.data;
+    imageStats.freed--; imageStats.bytes -= freedImages.get(s);
+    freedImages.delete(s);
+  }
+}
+function restoreImages() {
+  const jobs = [];                            // the scene first, then the models, a few files at a time
+  if (sceneImages) jobs.push([sceneImages.url, sceneImages.list]);
+  for (const m of models) if (m.images) jobs.push([`${MESHES}/models/${m.name}.glb`, m.images]);
+  const work = async () => {
+    for (let j = jobs.shift(); j; j = jobs.shift()) {
+      // Until it is read: from the store first, then by turns the usual way (which may ask the server) and the store.
+      for (let tries = 0; ; tries++) {
+        try { await reloadImages(j[0], j[1], tries % 2 === 0); break; } catch (err) {
+          if (!tries) console.warn('images after a lost context, trying again', j[0], err);
+          await new Promise((r) => { setTimeout(r, 3000); });
+        }
+      }
+    }
+  };
+  return Promise.all(Array.from({ length: Math.max(1, C.maxLoads) }, work));
+}
+canvas.addEventListener('webglcontextlost', () => {
+  const p = imagesBack = restoreImages().then(() => { if (imagesBack === p) imagesBack = null; });
+});
+canvas.addEventListener('webglcontextrestored', () => { Promise.resolve(imagesBack).then(() => { imagesRefree = true; }); });
+
 // ------------------------------------------------------------------ models: a small ready pool, loaded on demand
 function loadModel(m) {
   if (m.template || m.loading || m.failed) return m.loading;
   loadingCount++;
   m.loading = loader.loadAsync(`${MESHES}/models/${m.name}.glb`)
-    .then((g) => { m.template = g.scene; castShadows(m.template); })   // its clones (rain, shape-shifts) cast too
+    .then(async (g) => {
+      const template = g.scene;
+      castShadows(template);                       // its clones (rain, shape-shifts) cast too
+      // Send its images to the GPU now, not in the frame it first appears (a small hitch then): one at a time, with
+      // a pause when due (breathe: after the start, a few ms of this a frame). Its shaders too (nearly always ones
+      // the scene has already; a new kind compiles aside). The model counts as loaded only when all is there.
+      const images = texturesIn(template);
+      await shadersIn;                             // (see prepareScene)
+      for (const t of images) {
+        await breathe();
+        renderer.initTexture(t);
+      }
+      await breathe();
+      if (!renderer.getContext().isContextLost()) await post.warm(template).catch(() => {});
+      m.template = template;
+      m.images = images;
+      freeImages(m.images);                        // the decoded copies can go
+    })
     .catch((err) => { m.failed = true; console.warn('model failed', m.name, err); })
     .finally(() => { loadingCount--; m.loading = null; ensurePool(); });
   return m.loading;
@@ -560,6 +925,8 @@ function loadModel(m) {
 // Free the GPU memory of a model nobody shows.
 function unloadModel(m) {
   if (!m.template) return;
+  // A crumb burst in flight may still show its image, and a freed image cannot be sent to the GPU again: next time.
+  if (m.images) for (const b of world.crumbs) if (m.images.includes(b.mat.map) || m.images.includes(b.mat.emissiveMap)) return;
   m.template.traverse((o) => {
     if (!o.isMesh) return;
     if (o.geometry) o.geometry.dispose();
@@ -571,11 +938,19 @@ function unloadModel(m) {
     }
   });
   m.template = null;
+  // (The checking numbers count what is closed right now: this model's images are gone.)
+  if (m.images) for (const t of m.images) {
+    if (!freedImages.has(t.source)) continue;
+    imageStats.freed--; imageStats.bytes -= freedImages.get(t.source);
+    freedImages.delete(t.source);
+  }
+  m.images = null;
 }
 
 // Keeps about CONFIG.poolSize models loaded that could fall right now, plus CONFIG.shiftReserve shape-shift targets
 // (so the shifters always have something to turn into, as in UE where all 45 are there); frees the oldest unused
 // extras.
+const idleModels = [];
 function ensurePool() {
   if (!models.length) return;
   const onScreen = gatherOnScreen();
@@ -606,13 +981,15 @@ function ensurePool() {
     }
   }
   // Too many loaded but unused: free the ones used longest ago (never the shape-shift reserve).
-  const idle = [];
+  const idle = idleModels;                // (one list, used again: this runs twice a second)
+  let nIdle = 0;
   let keepShift = C.shiftReserve;
   for (const m of models) {
     if (!m.template || onScreen.has(m.name)) continue;
     if (shiftTargets.has(m.name) && keepShift > 0) { keepShift--; continue; }
-    idle.push(m);
+    idle[nIdle++] = m;
   }
+  idle.length = nIdle;
   if (idle.length > C.poolSize + C.poolSpare) {
     idle.sort((p, q) => p.lastUsed - q.lastUsed);
     for (let i = 0; i < idle.length - (C.poolSize + C.poolSpare); i++) if (idle[i].lastUsed > 0) unloadModel(idle[i]);
@@ -688,8 +1065,11 @@ function topOfView(x, y) {
 // `ignore` (optional): a floor occupant (and its reserved landings) that does not count, e.g. the victim about to
 // be replaced there. The rings only take places where rain may land (inView); `needView` checks the wanted point
 // itself too (scroll rain; a tap's own point is where the finger is).
+// The point returned is one reused object (a search tries up to a few thousand places): copy it, do not keep it.
+const _spot = { x: 0, y: 0 };
 function freeSpotNear(want, r, ignore = null, rings = 14, needView = false) {
-  const q = { x: want.x, y: want.y };
+  const wx = want.x, wy = want.y, q = _spot, p = _spot;
+  q.x = wx; q.y = wy;
   world.clampToFloor(q, r);
   world.pushOut(q, r);
   if ((!needView || inView(q.x, q.y)) && space.isFreeFor(q.x, q.y, r, null, ignore)) return q;
@@ -697,7 +1077,7 @@ function freeSpotNear(want, r, ignore = null, rings = 14, needView = false) {
     const d = ring * 20, steps = 8 + ring * 2, a0 = rand(0, 2 * Math.PI);
     for (let k = 0; k < steps; k++) {
       const a = a0 + k / steps * 2 * Math.PI;
-      const p = { x: want.x + Math.cos(a) * d, y: want.y + Math.sin(a) * d };
+      p.x = wx + Math.cos(a) * d; p.y = wy + Math.sin(a) * d;
       world.clampToFloor(p, r);
       world.pushOut(p, r);
       if (!inView(p.x, p.y)) continue;
@@ -734,7 +1114,7 @@ const purgeOne = (victim, item) => {
 };
 const purgeSpot = (spot, actor) => { if (actor.kind === 'orig' ? actor.gone : actor.disposed) world.spots.delete(actor); };
 function purgeClaims() {
-  world.awaited.clear();
+  if (world.awaited.size) world.awaited.clear();   // (clear() allocates even on an empty set; this runs every frame)
   world.claims.forEach(purgeOne);
   world.spots.forEach(purgeSpot);
   // Web: a tap refill that took over a popped faller's claim keeps its victim reserved until it falls.
@@ -771,14 +1151,20 @@ function canBeVictim(v, claimed) {
 
 // The poster place farthest from everything standing there now (the refill path of PickAimSpot).
 // onScreenOnly: only places where rain may land (null when there is none); else any place when none is.
+const occupied = [];            // where things stand, as x, y pairs (one list, written over on every call)
+let nOccupied = 0;
+const addOccupied = (s, a) => {
+  if (actorDead(a)) return;
+  const o = occupied;
+  if (a.kind === 'orig') { o[nOccupied++] = a.fx; o[nOccupied++] = a.fy; }
+  else if (a.landed) { o[nOccupied++] = a.pos.x; o[nOccupied++] = a.pos.y; }
+  else { o[nOccupied++] = s.x; o[nOccupied++] = s.y; }
+};
 function emptiestSpot(onScreenOnly = false) {
-  const occ = [];
-  world.spots.forEach((s, a) => {
-    if (actorDead(a)) return;
-    if (a.kind === 'orig') occ.push(a.fx, a.fy);
-    else if (a.landed) occ.push(a.pos.x, a.pos.y);
-    else occ.push(s.x, s.y);
-  });
+  const occ = occupied;
+  nOccupied = 0;
+  world.spots.forEach(addOccupied);
+  occ.length = nOccupied;
   // Web: only places on screen (any place when none is).
   let best = null, bestD = -1;
   for (let pass = 0; pass < (onScreenOnly ? 1 : 2) && !best; pass++) {
@@ -811,7 +1197,7 @@ function pickAim(kind, point, r) {
     let bestD = Infinity;
     const consider = (v) => {
       if (!canBeVictim(v, claimed)) return;
-      const d = Math.hypot(v.fx - point.x, v.fy - point.y);
+      const d = hypot2(v.fx - point.x, v.fy - point.y);
       if (d < bestD) { bestD = d; victim = v; }
     };
     world.originalQueue.forEach(consider);
@@ -1253,11 +1639,12 @@ function shiftOneNow() {
   if (idle.length) idle[randInt(idle.length)].shiftNow();
 }
 
-function floorPointAt(clientX, clientY) {
-  const r = canvas.getBoundingClientRect();
-  const v = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+// (r: the canvas's box on screen, when the caller has it already: a tap in the sky asks for up to 25 points.)
+const _floorHit = new THREE.Vector3();
+function floorPointAt(clientX, clientY, r = canvas.getBoundingClientRect()) {
+  const v = _tapNdc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
   raycaster.setFromCamera(v, camera);
-  const hit = new THREE.Vector3();
+  const hit = _floorHit;
   if (!raycaster.ray.intersectPlane(floorPlane, hit)) return null;
   return { x: hit.x * 100, y: hit.z * 100 };
 }
@@ -1267,11 +1654,11 @@ window.addEventListener('pointerdown', (e) => {
   down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
 }, { passive: true });
 window.addEventListener('pointermove', (e) => {
-  if (down && down.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) down.moved = true;
+  if (down && down.id === e.pointerId && hypot2(e.clientX - down.x, e.clientY - down.y) > 12) down.moved = true;
 }, { passive: true });
 window.addEventListener('pointerup', (e) => {
   if (!down || down.id !== e.pointerId) return;
-  const moved = down.moved || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12;
+  const moved = down.moved || hypot2(e.clientX - down.x, e.clientY - down.y) > 12;
   const held = performance.now() - down.t;
   down = null;
   if (moved) return;                   // that was a swipe (scrolling), not a tap
@@ -1301,7 +1688,7 @@ function tapFloorPoint(clientX, clientY) {
   const r = canvas.getBoundingClientRect(), bottom = r.top + r.height;
   const N = 24;
   for (let k = 1; k <= N; k++) {
-    const q = floorPointAt(clientX, clientY + (bottom - clientY) * k / N);
+    const q = floorPointAt(clientX, clientY + (bottom - clientY) * k / N, r);
     if (q && world.insideFloor(q.x, q.y, 20)) return q;
   }
   if (p) world.clampToFloor(p, 20);   // beside the floor (left or right of it): its nearest edge
@@ -1429,6 +1816,31 @@ function resize(force = false) {
   composer.resized(w, h, { bottomInset, textEdge, textBottom, textLayout: text });
   for (const fn of world.resizeHooks) fn(w, h);
 }
+// Web (user, 2026-12-13): the first card starts right under the picture, whatever the screen size. The hero's height
+// (style.css: min(its usual 92svh / 100svh, var(--hero-fit))) is set so the card's top sits at the picture's lowest
+// point (Composer.sceneBottom(), the composition being eased to) plus the gap (layout-config.js cardGap). It never
+// moves the card further down than before, and the title block's own height is always kept (min-height).
+const heroEl = document.querySelector('.hero');
+const firstCard = document.querySelector('#content > .card');
+function fitHeroToPicture() {
+  if (!heroEl || !firstCard) return;
+  const pic = composer.sceneBottom();
+  if (pic == null) return;
+  const h = lastH || window.innerHeight, w = lastW || window.innerWidth;
+  const G = LAYOUT.cardGap || { vh: 0.08, vw: 0.045 };
+  const gap = Math.min(h * G.vh, w * G.vw);
+  const heroTop = heroEl.getBoundingClientRect().top + window.scrollY;
+  const cardMargin = parseFloat(getComputedStyle(firstCard).marginTop) || 0;
+  const fit = Math.max(0, Math.round(pic * h + gap - heroTop - cardMargin));
+  const val = `${fit}px`;
+  if (htmlEl.style.getPropertyValue('--hero-fit') === val) return;
+  // The page below moves (style.css eases min-height over HERO_EASE_MS): the browser's scroll anchoring may shift
+  // scrollY meanwhile, which is not the user scrolling (no rain, no globe spin).
+  layoutChangedAt = performance.now() + HERO_EASE_MS;
+  htmlEl.style.setProperty('--hero-fit', val);
+}
+const HERO_EASE_MS = 500;       // style.css .hero transition (0.5s)
+composer.onLayout = fitHeroToPicture;
 world.resize = () => resize(true);
 if (typeof ResizeObserver === 'function') new ResizeObserver(() => resize()).observe(canvas);
 window.addEventListener('resize', () => resize());                                     // (older browsers; cheap)
@@ -1472,6 +1884,12 @@ const governor = new FpsGovernor(() => {
     undoLast = () => { post.config.backBlur = true; };
     return 'blur off';
   }
+  // glass cards: back to the usual cards (CSS blur instead of the shader rim and blur)
+  if (glassCards && glassLevel() === 'full') {
+    htmlEl.dataset.glass = 'off';
+    undoLast = () => { htmlEl.dataset.glass = 'full'; };
+    return 'glass off';
+  }
   undoLast = null;
   return null;
 }, LAYOUT.fpsGovernor, () => {
@@ -1482,9 +1900,53 @@ const governor = new FpsGovernor(() => {
 
 // ------------------------------------------------------------------ loop
 let last = performance.now(), fpsAcc = 0, fpsN = 0, fps = 0, poolClock = 0;
+// Phones: at most LAYOUT.touch.maxFps frames a second (90/120 Hz screens draw every 2nd or 3rd refresh instead of
+// each one; 60 Hz screens are unchanged). drawClock keeps the average rate right on 90 Hz too.
+const frameMs = tier.touch && LAYOUT.touch.maxFps > 0 ? 1000 / LAYOUT.touch.maxFps : 0;
+// Under a cap the governor's "too slow" line sits below the cap (30 fps cap: 24), or it would always read "slow".
+if (frameMs) governor.minFps = Math.min(LAYOUT.fpsGovernor.minFps, (1000 / frameMs) * 0.8);
+// Phones, untouched for a while (reading the cards, or just watching): LAYOUT.touch.idleFps (30). Any touch, scroll or
+// key brings the full rate back at once. The governor does not judge those slow frames (it would read them as weak).
+// Computers (LAYOUT.desktop): the same when the mouse and keys rest; moving the mouse wakes it too.
+const IDLE = tier.touch ? LAYOUT.touch : (LAYOUT.desktop || {});
+const idleMs = IDLE.idleFps > 0 ? 1000 / IDLE.idleFps : 0;
+const idleAfterMs = (IDLE.idleAfterSeconds ?? 10) * 1000;
+let drawClock = 0, lastInputAt = performance.now(), wasIdle = false;
+// Computers with a 120-144 Hz screen (LAYOUT.desktop.highRefreshHalf): every 2nd refresh (60-72 fps) unless the page
+// was scrolled or the mouse moved in the last 0.5 s (then the glass rims keep up with the cards). The refresh is
+// measured from the first 30 frames; 60 Hz screens are never capped.
+const halfOn = !tier.touch && !!LAYOUT.desktop?.highRefreshHalf;
+let halfMs = 0, lastRaf = 0, lastMoveAt = -1e9;
+const rafDeltas = [];
+const woke = () => { lastInputAt = performance.now(); };
+const moved = () => { lastInputAt = lastMoveAt = performance.now(); };
+if (idleMs || halfOn) {
+  for (const ev of ['pointerdown', 'touchstart', 'touchmove', 'keydown']) window.addEventListener(ev, woke, { passive: true });
+  for (const ev of ['scroll', 'wheel']) window.addEventListener(ev, moved, { passive: true });
+  if (!tier.touch) window.addEventListener('pointermove', moved, { passive: true });
+}
 function frame(now) {
   // The next frame is booked first, so one error in a frame is logged and the scene keeps moving.
   requestAnimationFrame(frame);
+  giveTurn();                   // loading work waiting for a frame runs right after this one (breathe)
+  if (halfOn && rafDeltas.length < 30) {
+    if (lastRaf && !document.hidden) rafDeltas.push(now - lastRaf);
+    if (rafDeltas.length === 30) {
+      const med = rafDeltas.slice().sort((a, b) => a - b)[15];
+      if (med > 3 && med < 10) halfMs = 2 * med;          // above 100 Hz: half
+    }
+  }
+  lastRaf = now;
+  const idle = idleMs > 0 && now - lastInputAt > idleAfterMs;
+  const half = halfMs > 0 && now - lastMoveAt > 500;
+  const capMs = idle ? Math.max(idleMs, halfMs) : half ? halfMs : frameMs;
+  if (capMs) {
+    const since = now - drawClock;
+    if (since < capMs - 2) return;
+    // Step the clock by whole frames (never ahead of now), so the average rate stays at the cap on any screen.
+    drawClock = since < capMs * 2 ? Math.min(now, drawClock + capMs) : now;
+  }
+  if (idle !== wasIdle) { wasIdle = idle; governor.reset(1); }
   const realDt = Math.max(0, (now - last) / 1000);
   const dt = Math.min(C.maxFrame, realDt);
   last = now;
@@ -1496,7 +1958,7 @@ function frame(now) {
   // camera). The fog and the focus move back with the camera, so the scene keeps the poster's look.
   composer.tick(dt);
   post.config.cameraPullBack = composer.pullBack;
-  governor.tick(realDt);
+  if (!idle) governor.tick(realDt);
 
   // Who stands where this frame; claims and the early pops of victims.
   purgeClaims();
@@ -1564,7 +2026,20 @@ function frame(now) {
   if (poolClock > 0.5) { poolClock = 0; ensurePool(); }
 
   for (const fn of world.tickers) fn(dt, itemDt, world);
+  if (shadowEvery > 1) {
+    // A map that was freed (governor: smaller map) or never drawn must be drawn now, or the shadows break.
+    renderer.shadowMap.needsUpdate = !sun.shadow.map || (shadowTick++ % shadowEvery === 0);
+  }
   world.render(dt);
+  if (imagesRefree && !imagesBack) {     // a lost WebGL context is back and this frame has sent the images again
+    imagesRefree = false;
+    freeSceneImages();
+    for (const m of models) {
+      if (!m.images || keepImages) continue;
+      for (const t of m.images) renderer.initTexture(t);   // as loadModel does
+      freeImages(m.images);
+    }
+  }
 
   if (DEBUG) {
     fpsAcc += dt; fpsN++;
@@ -1593,11 +2068,30 @@ if (DEBUG) debugBox.hidden = false;
 resize(true);
 // The page's web fonts can arrive after the first layout and change the title block's height: measure again then.
 document.fonts?.ready.then(() => resize(true));
-load().then(() => {
+load().then(async () => {
   world.resize();
   composer.layoutNow(true);     // the first composition, without easing
-  document.getElementById('loading').classList.add('done');
+  // Behind the cover: compile the shaders (in parallel where the GPU can), send the scene to the GPU in pieces
+  // (prepareScene) and draw one frame (the shadow map is made there), so the first visible frames do not stall.
+  // render(0) moves nothing (it only draws).
+  try {
+    updateGlass();              // the glass on or off first: the last pass is compiled for the one in use
+    await prepareScene();
+    // (Phones draw the shadow map only every few frames, shadowEvery: this frame is one of them, so the map is made
+    // here and not in the first frame the visitor sees; that frame draws it again, as before.)
+    if (shadowEvery > 1) renderer.shadowMap.needsUpdate = true;
+    world.render(0);
+  } catch (e) { console.warn('warm-up', e); }
+  shadersDone();                // (in any case: the models that have arrived go on with their own images)
+  await breathe();
+  freeSceneImages();            // the scene's images are on the GPU now: their decoded copies can go
+  await breathe();              // (the last pause: from the cover's lifting to the first frame nothing may come between)
+  const cover = document.getElementById('loading');
+  cover.classList.add('done');
+  // Once faded, stop the cover's spinning globe (its animation kept running under opacity 0).
+  setTimeout(() => cover.classList.add('gone'), 700);
   startDrop();                  // as the loading cover fades, the poster's floating objects drop at once
+  turnFresh = true;             // (models still loading may use the time before the first frame: breathe)
   globePx = 0;                  // scrolling done while loading does not fling the globe
   requestAnimationFrame((t) => { last = t; frame(t); });
 }).catch((err) => {
@@ -1612,4 +2106,5 @@ window.__posterRain = {
   spawn: (kind = 'scroll', point = null) => spawn(kind, point),
   tapAt: (clientX, clientY) => tapThing(clientX, clientY),
   enforceGroundLimit, gatherOnScreen,
+  get images() { return imageStats; },
 };

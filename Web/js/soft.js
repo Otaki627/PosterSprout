@@ -54,7 +54,7 @@
 // shifters. The tremble timers take plain VIDEO dt.
 // ===========================================================================================================
 import { CONFIG } from './config.js';
-import { rand, clamp } from './util.js';
+import { rand, clamp, hypot2 } from './util.js';
 
 const TWO_PI = Math.PI * 2;
 
@@ -249,7 +249,7 @@ export class SoftWobble {
       this.brV += N * p.wobbleAmp * g * this.wb * 0.6;
       this.rippleLean(N * p.wobbleAmp * g);
     }
-    const len = Math.hypot(dirX, dirY);
+    const len = hypot2(dirX, dirY);
     if (len > 1e-6 && amount > 0) {
       const k = -(amount / 800) * p.inertia * g * this.radius * this.ws / len;
       this.swVX += dirX * k;
@@ -283,7 +283,7 @@ export class SoftWobble {
     const Dt = dt > 0.1 ? 0.1 : dt;
     if (!(Dt > 0)) return;
     const p = this.p;
-    const speed = Math.hypot(this.vx, this.vy);
+    const speed = hypot2(this.vx, this.vy);
     if (this.resting) {
       // A sleeping body wakes when it starts to move (UE: |Vel| > 5).
       if (speed <= 5) { this.pvx = this.vx; this.pvy = this.vy; this.hasPrev = true; return; }
@@ -332,7 +332,7 @@ export class SoftWobble {
     // Sleep when it has stopped (UE rest rule: Energy < 0.003 and still).
     const R = Math.max(1, this.radius);
     const energy = Math.abs(sq - eq) + Math.abs(sqV) / this.wq + Math.abs(br) + Math.abs(brV) / this.wb
-      + (Math.hypot(swX, swY) + Math.hypot(swVX, swVY) / this.ws) / R;
+      + (hypot2(swX, swY) + hypot2(swVX, swVY) / this.ws) / R;
     if (energy < 0.003 && speed < 2) {
       this.restTimer += Dt;
       if (this.restTimer > SOFT.restSeconds) {
@@ -418,7 +418,7 @@ export function shifterTrembleKick(dtVideo) {
 
 /** Landing shake strength at a 2D distance (UE ShakeNear): 1 at the landing point, 0 at 300 cm. */
 export function landingShakeStrength(dx, dy, radius = SOFT.landingShakeRadius) {
-  const d = Math.hypot(dx, dy);
+  const d = hypot2(dx, dy);
   return d < radius ? 1 - d / radius : 0;
 }
 

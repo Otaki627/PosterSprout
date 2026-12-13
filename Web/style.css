@@ -32,7 +32,7 @@
   --c6: var(--gray);
   --ink: var(--gray);   /* 文字 */
   --ink-soft: var(--gray);
-  --card: rgba(255, 255, 255, 0.78);
+  --card: rgba(255, 255, 255, 0.6);   /* カードの白の濃さ（2026-12-13 ユーザーの決定: 60%） */
   --rainbow: linear-gradient(90deg, var(--gray), var(--gray));
   --font-ja: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
   --font-en: "Archivo Black", "Arial Black", "Helvetica Neue", Arial, sans-serif;
@@ -148,6 +148,7 @@ html, body {
 .hero {
   min-height: 92vh;
   min-height: 92svh;            /* the smallest viewport: the hint stays visible above a phone's URL bar */
+  transition: min-height 0.5s ease;   /* js/main.js HERO_EASE_MS */
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -248,8 +249,8 @@ html, body {
   position: relative;
   overflow: hidden;
   background: var(--card);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(5px) saturate(1.05);
+  -webkit-backdrop-filter: blur(5px) saturate(1.05);
   font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.08rem);
   font-size: max(0.84rem, 3.5cqi);   /* カードの中の大きさは すべてこの文字の大きさ（em）が基準 */
   border-radius: 0.5em;
@@ -437,6 +438,63 @@ html[data-text="side"] .card {
 }
 html[data-text="side"] .spacer { height: 60vh; }
 
+/* 最初のカードは 3D の絵の下端のすぐ下から（--hero-fit は js/main.js が絵の位置から計算。今までより下には行かない）。
+   var() の入った値は古いブラウザでも「有効」と読まれて上の 92vh を上書きしてしまうので、svh があるかどうかで分けています。 */
+@supports (height: 1svh) {
+  .hero { min-height: min(92svh, var(--hero-fit, 92svh)); }
+  html[data-text="side"] .hero { min-height: min(100svh, var(--hero-fit, 100svh)); }
+}
+@supports (not (height: 1svh)) and (height: min(1px, 2px)) {
+  .hero { min-height: min(92vh, var(--hero-fit, 92vh)); }
+  html[data-text="side"] .hero { min-height: min(100vh, var(--hero-fit, 100vh)); }
+}
+@media (prefers-reduced-motion: reduce) { .hero { transition: none; } }
+
+/* カードの文字のまわりの白いふち（白が 60% でも 後ろの作品に負けずに読めるように） */
+.card :is(p, dd, dt, li, h2, h3, span, a) { text-shadow: 0 0 5px #fff, 0 0 2px #fff; }
+.card .badge { text-shadow: none; }
+
+/* ---- カードの ふちだけ iPhone のガラス（Liquid Glass）のようにする（パソコンでの標準。?cards=plain で なし） ----
+   中央は いつもの版と同じ（白 60% ＋ 軽いぼかし）。外周の細い帯だけを「レンズのように丸い 厚いガラス」として描きます
+   （2026-12-13 ユーザーの決定）。カードの配置・大きさ・文字・操作は いつもの版と同じです。
+   外周の屈折と虹色は 描いた線ではなく、後ろの 3D そのものを js/post.js（3D の最後の工程）で曲げて作ります:
+   外周の帯（--glass-band）に 後ろの絵を 押しつぶして（反転して）映し、赤・緑・青を 少しずらして読むので、
+   後ろに 形や明暗の差がある所にだけ 色がにじみます（真っ白な所では ほぼ見えません）。
+   中央のぼかしも js/post.js が描くので（外周は ぼかさない）、ここでは CSS の backdrop-filter を使いません。
+   js/main.js が html[data-glass] を付けます（js/layout-config.js glass.levels）:
+     full … パソコン（高・中）: ふちのガラス
+     off  … スマホ・タブレット、低い性能、重いと判定されたとき、「透明度を下げる」設定: いつもの版のまま
+   ↓ --glass-* で調整できます。屈折の強さ・圧縮・反転・色ずれ・中央のぼかしは js/layout-config.js の glass です。 */
+html.cards-glass {
+  --glass-white: 0.6;          /* 中央の白さ（0〜1）。いつもの版と同じ。アドレスに ?white=70 を付けると 70% */
+  --glass-rim-white: 0.2;      /* 外周の帯の白さ（中央より薄くして、屈折が見えるように） */
+  --glass-band: 8px;           /* 屈折する 外周の帯の幅。js/post.js も この値を読みます（16 → 8 → 4 → 2.67 → 4 → 10px と試し、2026-12-13 ユーザーの決定で 8px。帯に押しこむ範囲は 48px のまま = 6 倍の圧縮） */
+  --glass-highlight: 0.8;      /* 最外周の 細い反射光の 不透明度（0〜1） */
+  --glass-highlight-width: 0.75px; /* 最外周の 細い反射光の 幅（0.5〜1px） */
+  --glass-hairline: 0.08;      /* 反射光の内側の 細い影（白い背景でも ガラスのふちが分かるように）（0〜1） */
+}
+html.cards-glass[data-glass="full"] .card {
+  isolation: isolate;          /* 中央の白（::before）を 文字の下に置くため */
+  background-color: rgba(255, 255, 255, var(--glass-rim-white));
+  backdrop-filter: none;       /* 中央のぼかしは js/post.js（外周は ぼかさない） */
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    inset 0 0 0 var(--glass-highlight-width) rgba(255, 255, 255, var(--glass-highlight)),
+    inset 0 0 0 calc(var(--glass-highlight-width) + 0.75px) rgba(40, 40, 90, var(--glass-hairline)),
+    0 6px 30px rgba(60, 50, 120, 0.1);
+}
+/* 中央の白: 外周の帯の内側に ふんわり重ねて、中央が全体で --glass-white になるように */
+html.cards-glass[data-glass="full"] .card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--glass-band) * 0.55);
+  border-radius: calc(var(--glass-band) * 0.5);
+  background: rgba(255, 255, 255, calc(1 - (1 - var(--glass-white)) / (1 - var(--glass-rim-white))));
+  filter: blur(calc(var(--glass-band) * 0.3));
+  pointer-events: none;
+}
+
 /* ---- loading cover ---- */
 /* 読み込み中: 文字はすぐ出す（このおおいは 文字の後ろ、3D の前）。3D の準備ができたら おおいが消えて 3D がふわっと出る。
    右下で小さな地球が回る */
@@ -455,6 +513,7 @@ html[data-text="side"] .spacer { height: 60vh; }
   font-size: clamp(0.85rem, 0.8rem + 0.2vw, 1rem);
 }
 #loading.done { opacity: 0; pointer-events: none; }
+#loading.gone { display: none; }   /* 消えた後は ページから外す（地球も回し続けない。軽さのため） */
 /* 回る地球: 32 コマを横一列につないだ画像を、1 コマずつずらして見せる */
 .globe-spin {
   --g: clamp(3.2rem, 8vmin, 5rem);   /* 地球の大きさ（右下に小さく） */
@@ -490,4 +549,13 @@ html[data-text="side"] .spacer { height: 60vh; }
 
 @media (prefers-reduced-motion: reduce) {
   .globe-spin { animation-duration: 8s; }
+}
+
+/* ---- スマホ・タブレット: すりガラスのぼかしを やめて、白を濃く（軽さのため。2026-12-13 ユーザーの決定） ----
+   動く 3D の上のぼかしは 毎コマ かけ直しになり、スマホでは 重さと発熱のもとになります。
+   ぼかしの代わりに 白を 60% → 75% に濃くして、文字の読みやすさを保ちます。パソコンは 変わりません */
+@media (pointer: coarse) {
+  :root { --card: rgba(255, 255, 255, 0.75); }
+  .card, .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .topbar { background: rgba(255, 255, 255, 0.92); }
 }
