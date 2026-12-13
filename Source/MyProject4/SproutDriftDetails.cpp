@@ -285,6 +285,14 @@ public:
 		TArray<TWeakObjectPtr<UObject>> Objects;
 		Layout.GetObjectsBeingCustomized(Objects);
 		if (Objects.IsEmpty()) return;
+		if (Objects[0]->IsA<ASproutRollDirector>() && Objects.ContainsByPredicate([](const TWeakObjectPtr<UObject>& Object)
+		{
+			const ASproutRollDirector* Director = Cast<ASproutRollDirector>(Object.Get());
+			return !Director || !Director->IsFlybyLevel();
+		}))
+		{
+			Layout.HideCategory(TEXT("SPROUT v5|エンディングの落下物"));
+		}
 		if (Objects.ContainsByPredicate([](const TWeakObjectPtr<UObject>& Object) { return !IsDriftActor(Object); }))
 		{
 			if (Objects[0]->IsA<ASproutRollDirector>())

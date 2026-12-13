@@ -3,6 +3,7 @@
 #include "SproutRoll.h"
 
 #include "CanvasTypes.h"
+#include "AudioDevice.h"
 #include "CineCameraActor.h"
 #include "CineCameraComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -16,7 +17,9 @@
 #include "Engine/Texture2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
+#include "Sound/SoundAttenuation.h"
 #include "Kismet/KismetRenderingLibrary.h"
+#include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "NiagaraComponent.h"
@@ -138,12 +141,22 @@ ASproutRollDirector::ASproutRollDirector()
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> CardMaterial(
 		TEXT("/Game/Sprout/V5/Drift/M_SproutTransitionCard.M_SproutTransitionCard"));
 	TransitionCardMaterial = CardMaterial.Object;
+	EndingFallMotion.SinkSpeed = {65.f, 105.f};
+	EndingFallMotion.Lateral = {25.f, 100.f};
+	EndingFallMotion.TurnRate = {8.f, 24.f};
 }
 
 void ASproutRollDirector::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
 	bPlanBuilt = false;
+}
+
+bool ASproutRollDirector::IsFlybyLevel() const
+{
+	const UWorld* World = GetWorld();
+	return World && UWorld::RemovePIEPrefix(World->GetOutermost()->GetName())
+		== TEXT("/Game/Sprout/V5/Drift/L_Sprout_v5_Drift_Flyby");
 }
 
 void ASproutRollDirector::BeginPlay()
@@ -322,6 +335,7 @@ void ASproutRollDirector::BuildPlan()
 	DriftFeatureIndex = INDEX_NONE;
 	LastTrailS = -1.f;
 	FRandomStream Rng(RandomSeed);
+	FRandomStream GrassSizeRng(RandomSeed ^ 0x47524153);
 
 	const FVector2D PcDir = SRM::YawDir(PosterCamRotation.Yaw);
 	const FVector2D PcLoc(PosterCamLocation.X, PosterCamLocation.Y);
@@ -451,6 +465,8 @@ void ASproutRollDirector::BuildPlan()
 			const bool bFeature = Feature && DriftFeatureIndex == INDEX_NONE && S >= FeatureDistance;
 			const bool bGrass = bFeature ? SproutRollIsGrassy(Feature->Mesh)
 				: Grass.Num() > 0 && (Other.Num() == 0 || Rng.FRand() < GrassShare);
+			const float SizeVariation = bGrass && bDriftMotion ? GrassSizeVariation.Sample(GrassSizeRng, 0.01f) : 1.f;
+			const float K = SproutScale * (bGrass ? GrassScale * SizeVariation : 1.f);
 			const TArray<int32>& Pool = bGrass ? Grass : Other;
 			const float Side = Rng.FRand() < 0.5f ? -1.f : 1.f;
 			const float Out = FMath::Pow(Rng.FRand(), 1.4f) * SproutSpread;
@@ -467,7 +483,6 @@ void ASproutRollDirector::BuildPlan()
 			{
 				FSproutRollPiece Q;
 				SproutRollInitPiece(Q, bFeature ? *Feature : PosterItems[Pool[Rng.RandHelper(Pool.Num())]]);
-				const float K = SproutScale * (bGrass ? GrassScale : 1.f);
 				Q.BaseScale *= K;
 				Q.Height *= K;
 				Q.Size *= K;
@@ -750,7 +765,9 @@ void ASproutRollDirector::BuildPlan()
 		{
 			FSproutRollPiece Probe;
 			SproutRollInitPiece(Probe, PosterItems[I]);
-			FillEdge = FMath::Max(FillEdge, BandHalf + 20.f + 0.35f * FMath::Min(2.f * SproutScale * Probe.Size, FMath::Max(SproutScale * Probe.Size, FillMaxSize)));
+			const float MaxVariation = bDriftMotion && SproutRollIsGrassy(Probe.Mesh)
+				? FMath::Max3(0.01f, GrassSizeVariation.Min, GrassSizeVariation.Max) : 1.f;
+			FillEdge = FMath::Max(FillEdge, BandHalf + 20.f + 0.35f * FMath::Min(2.f * SproutScale * Probe.Size * MaxVariation, FMath::Max(SproutScale * Probe.Size, FillMaxSize)));
 		}
 		int32 Added = 0;
 		for (float Tc = FMath::Max(RollStart + 0.8f, FillStart + 0.3f); Tc < WhiteFadeStart - 0.8f && Added < FillMax && Pool.Num() > 0; Tc += 0.4f)
@@ -850,7 +867,10 @@ void ASproutRollDirector::BuildPlan()
 					const float Dist = FVector::Dist(G, L);
 					if (Dist < 300.f) continue;
 					// farther = bigger (so they still read), but never a giant: at most FillMaxSize cm
-					const float Grow = FMath::Min(SproutScale * FMath::Clamp(Dist / 750.f, 1.f, 2.f), FMath::Max(SproutScale, FillMaxSize / FMath::Max(1.f, P.Size)));
+					const float Variation = bDriftMotion && SproutRollIsGrassy(P.Mesh)
+						? GrassSizeVariation.Sample(GrassSizeRng, 0.01f) : 1.f;
+					const float Grow = FMath::Min(SproutScale * FMath::Clamp(Dist / 750.f, 1.f, 2.f) * Variation,
+						FMath::Max(SproutScale, FillMaxSize / FMath::Max(1.f, P.Size)));
 					P.BaseScale *= Grow;
 					P.Height *= Grow;
 					P.Size *= Grow;
@@ -943,6 +963,14 @@ void ASproutRollDirector::BuildPlan()
 		P.Birth = PosterCutTime;
 		Pieces.Add(P);
 	}
+	bUseFlybyEndingFall = bDriftMotion && IsFlybyLevel();
+	// Continue from the original Flyby's stream at the start of its Sky plan.
+	FRandomStream EndingRng(-1939559300);
+	FRandomStream EndingDelayRng(FName(TEXT("FlybyEndingFallDelay")));
+	FRandomStream& SkyRng = bUseFlybyEndingFall ? EndingRng : Rng;
+	const FSproutLiquidMotion& SkyMotion = bUseFlybyEndingFall ? EndingFallMotion : DriftRain;
+	const float SkyWindow = FMath::Max(0.f, TotalDuration - PosterCutTime);
+	const float MaxFallDelay = FMath::Clamp(EndingFallStartSpread, 0.f, FMath::Max(0.f, SkyWindow - 0.1f));
 	for (const FSproutRollItem& It : SkyItems)
 	{
 		if (!It.Mesh) continue;
@@ -950,20 +978,27 @@ void ASproutRollDirector::BuildPlan()
 		SproutRollInitPiece(P, It);
 		P.Role = ESproutRollRole::Sky;
 		P.Birth = PosterCutTime;
-		P.Phase = Rng.FRand();
-		P.FallSpeed = SkyFallSpeed * Rng.FRandRange(0.8f, 1.25f);
-		P.SpinAxis = SRM::RandUnit(Rng);
-		P.SpinDeg = Rng.FRandRange(8.f, 20.f);      // degrees per second, unwinding to its poster pose at the end
-		P.SwayAmp = FVector2D(Rng.FRandRange(4.f, 12.f), Rng.FRandRange(4.f, 12.f));
+		P.Phase = SkyRng.FRand();
+		if (bUseFlybyEndingFall)
+		{
+			P.Depth = EndingFallHeight.Sample(SkyRng);
+			P.FallDelay = EndingDelayRng.FRandRange(0.f, MaxFallDelay);
+		}
+		else
+		{
+			P.FallSpeed = SkyFallSpeed * SkyRng.FRandRange(0.8f, 1.25f);
+			P.Depth = P.FallSpeed * SkyWindow;
+		}
+		P.SpinAxis = SRM::RandUnit(SkyRng);
+		P.SpinDeg = SkyRng.FRandRange(8.f, 20.f);      // degrees per second, unwinding to its poster pose at the end
+		P.SwayAmp = FVector2D(SkyRng.FRandRange(4.f, 12.f), SkyRng.FRandRange(4.f, 12.f));
 		if (bDriftMotion)
 		{
-			const float Window = FMath::Max(0.f, TotalDuration - PosterCutTime);
-			const float Depth = P.FallSpeed * Window;
-			const float Speed = FMath::Lerp(FMath::Min(DriftRain.SinkSpeed.Min, DriftRain.SinkSpeed.Max),
-				FMath::Max(DriftRain.SinkSpeed.Min, DriftRain.SinkSpeed.Max), P.Phase);
-			P.Land = FMath::Min(TotalDuration, P.Birth + Depth / FMath::Max(1.f, Speed));
-			P.SwayAmp.X = DriftRain.Lateral.Sample(Rng);
-			P.SpinDeg = DriftRain.TurnRate.Sample(Rng);
+			const float Speed = FMath::Lerp(FMath::Min(SkyMotion.SinkSpeed.Min, SkyMotion.SinkSpeed.Max),
+				FMath::Max(SkyMotion.SinkSpeed.Min, SkyMotion.SinkSpeed.Max), P.Phase);
+			P.Land = FMath::Min(TotalDuration, P.Birth + P.FallDelay + P.Depth / FMath::Max(1.f, Speed));
+			P.SwayAmp.X = SkyMotion.Lateral.Sample(SkyRng);
+			P.SpinDeg = SkyMotion.TurnRate.Sample(SkyRng);
 		}
 		Pieces.Add(P);
 	}
@@ -1170,18 +1205,20 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 		if (!bMain) return false;
 		if (bDriftMotion)
 		{
-			const float Duration = P.Land - P.Birth;
-			if (Tau >= Duration)
+			const float Duration = P.Land - P.Birth - P.FallDelay;
+			if (Duration <= 0.f || T >= P.Land)
 			{
 				Out = FTransform(P.BaseRot, P.Foot, P.BaseScale);
 				return true;
 			}
-			const float Envelope = FSproutSwimSample::LandingEnvelope(Tau / Duration);
-			const FSproutSwimSample Swim = FSproutLiquidMotion::SampleSwim(Tau, Duration, P.Phase,
-				P.SwayAmp.X, SwimPulsePeriod, SwimPulseStrength);
-			const float Height = P.FallSpeed * (TotalDuration - P.Birth) * (1.f - Swim.LandingProgress());
+			const float Elapsed = FMath::Max(0.f, Tau - P.FallDelay);
+			const float Envelope = FSproutSwimSample::LandingEnvelope(Elapsed / Duration);
+			const FSproutSwimSample Swim = FSproutLiquidMotion::SampleSwim(Elapsed, Duration, P.Phase, P.SwayAmp.X,
+				bUseFlybyEndingFall ? EndingFallPulsePeriod : SwimPulsePeriod,
+				bUseFlybyEndingFall ? EndingFallPulseStrength : SwimPulseStrength);
+			const float Height = P.Depth * (1.f - Swim.LandingProgress());
 			const FQuat Rock(Swim.RockAxis, FMath::DegreesToRadians(Swim.RockDegrees * Envelope));
-			const FQuat Spin(P.SpinAxis, FMath::DegreesToRadians(P.SpinDeg * Tau * Envelope));
+			const FQuat Spin(P.SpinAxis, FMath::DegreesToRadians(P.SpinDeg * Elapsed * Envelope));
 			const FVector Center = P.Foot + P.BaseRot.RotateVector(P.BaseScale * P.LocalCenter)
 				+ FVector(0.f, 0.f, Height) + Swim.Sideways * Envelope;
 			Out = SRM::ComposeAt(P.LocalCenter, Center, Rock * Spin * P.BaseRot, P.BaseScale);
@@ -1379,8 +1416,40 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 
 void ASproutRollDirector::Evaluate(float T)
 {
+	const bool bPlanWasBuilt = bPlanBuilt;
 	if (!bPlanBuilt) BuildPlan();
 	T = FMath::Clamp(T, 0.f, TotalDuration);
+	if (bPlanWasBuilt && LastEvaluated >= 0.f && T > LastEvaluated && T - LastEvaluated <= 0.2f)
+	{
+		for (int32 Index = 0; Index < Pieces.Num(); ++Index)
+		{
+			const FSproutRollPiece& P = Pieces[Index];
+			if (P.Role != ESproutRollRole::Sprout || !SproutRollIsGrassy(P.Mesh)
+				|| P.Birth <= LastEvaluated || P.Birth > T) continue;
+			const bool bStem = P.Mesh->GetName().Contains(TEXT("Stem"));
+			const FSproutGrowthSound& Settings = bStem ? StemGrowthSound : GrassGrowthSound;
+			if (!Settings.Sound || Settings.Volume <= 0.f) continue;
+			FRandomStream SoundRng(RandomSeed ^ (Index * 196314165));
+			if (SoundRng.FRand() >= FMath::Clamp(Settings.PlaybackProbability, 0.f, 1.f)) continue;
+			const float Pitch = FMath::Max(0.01f, SoundRng.FRandRange(
+				FMath::Min(Settings.PitchRange.X, Settings.PitchRange.Y),
+				FMath::Max(Settings.PitchRange.X, Settings.PitchRange.Y)));
+			USoundAttenuation* Attenuation = Settings.Attenuation;
+			if (Attenuation && GetWorld()->GetAudioDeviceRaw() && GetWorld()->GetAudioDeviceRaw()->IsNonRealtime())
+			{
+				TObjectPtr<USoundAttenuation>& RenderAttenuation = bStem ? StemRenderAttenuation : GrassRenderAttenuation;
+				if (!RenderAttenuation)
+				{
+					RenderAttenuation = NewObject<USoundAttenuation>(this);
+					RenderAttenuation->Attenuation = Attenuation->Attenuation;
+					RenderAttenuation->Attenuation.bSpatialize = false;
+				}
+				Attenuation = RenderAttenuation;
+			}
+			UGameplayStatics::PlaySoundAtLocation(this, Settings.Sound, P.Foot,
+				Settings.Volume, Pitch, 0.f, Attenuation);
+		}
+	}
 	LastEvaluated = T;
 	for (const FSproutRollPiece& P : Pieces)
 	{

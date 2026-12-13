@@ -32,6 +32,8 @@ class UTextRenderComponent;
 class UTexture2D;
 class UTextureRenderTarget2D;
 class UFont;
+class USoundBase;
+class USoundAttenuation;
 class ACineCameraActor;
 class UCineCameraComponent;
 class UNiagaraSystem;
@@ -98,6 +100,27 @@ struct FSproutTransitionCard
 	float FadeOut = 0.5f;
 };
 
+USTRUCT(BlueprintType)
+struct FSproutGrowthSound
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="サウンド"))
+	TObjectPtr<USoundBase> Sound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="音量", ClampMin="0"))
+	float Volume = 1.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="ピッチ範囲"))
+	FVector2D PitchRange = FVector2D(0.9f, 1.1f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="発音確率", ClampMin="0", ClampMax="1"))
+	float PlaybackProbability = 1.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="距離減衰"))
+	TObjectPtr<USoundAttenuation> Attenuation;
+};
+
 enum class ESproutRollRole : uint8
 {
 	Earth,        // the rolling soft Earth (cuts 1-2)
@@ -130,7 +153,8 @@ struct FSproutRollPiece
 	FVector SpinAxis = FVector::UpVector;
 	float SpinDeg = 0.f;
 	FVector TiltAxis = FVector::ForwardVector;
-	float Depth = 0.f;                             // Near: distance in front of the lens
+	float Depth = 0.f;                             // Near: distance from lens. Sky: height above landing pose.
+	float FallDelay = 0.f;                         // Sky: time held at the starting height.
 	float Lateral = 0.f;                           // Near: sideways from the frame centre
 	float Burst = 1e9f;                            // Rain: pops (and is gone) at this time, just after landing
 	FLinearColor Color = FLinearColor::White;      // Rain: main colour, for the pop's little balls
@@ -190,6 +214,23 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift|泳ぐ物体", meta=(DisplayName="泳ぎの強さ", ClampMin="0", ClampMax="1"))
     float SwimPulseStrength = 0.75f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|エンディングの落下物", meta=(DisplayName="下降速度・横揺れ・回転"))
+	FSproutLiquidMotion EndingFallMotion;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|エンディングの落下物", meta=(DisplayName="出現高度（cm）", ToolTip="着地位置からの高さ"))
+	FSproutLiquidRange EndingFallHeight = {231.9435f, 362.4117f};
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|エンディングの落下物", meta=(DisplayName="落下開始時刻のばらつき（秒）", ClampMin="0", ToolTip="ポスター画面の開始から落下を待つ最大秒数。映像の尺内で着地します。"))
+	float EndingFallStartSpread = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|エンディングの落下物", meta=(DisplayName="脈動周期（秒）", ClampMin="0.3"))
+	float EndingFallPulsePeriod = 1.2f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|エンディングの落下物", meta=(DisplayName="脈動の強さ", ClampMin="0", ClampMax="1"))
+	float EndingFallPulseStrength = 0.999101f;
+
+	bool IsFlybyLevel() const;
 
 	// ---------------------------------------------------------------- 1. 時間
 	/** シーケンスが毎フレーム入れる「今は何秒目か」 */
@@ -341,9 +382,24 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物", meta = (DisplayName = "草や茎の大きさの追加倍率"))
 	float GrassScale = 2.0f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|4. 這い出す物", meta=(DisplayName="草のサイズのばらつき（倍率）", EditCondition="bDriftMotion", EditConditionHides))
+	FSproutLiquidRange GrassSizeVariation = {0.8f, 1.2f};
+
 	/** 草・蔦の物が選ばれる割合（0〜1） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物", meta = (DisplayName = "草や茎が選ばれる割合"))
 	float GrassShare = 0.55f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|4. 這い出す物", meta=(DisplayName="草の成長音"))
+	FSproutGrowthSound GrassGrowthSound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|4. 這い出す物", meta=(DisplayName="茎の成長音"))
+	FSproutGrowthSound StemGrowthSound;
+
+	UPROPERTY(Transient)
+	TObjectPtr<USoundAttenuation> GrassRenderAttenuation;
+
+	UPROPERTY(Transient)
+	TObjectPtr<USoundAttenuation> StemRenderAttenuation;
 
 	/** 生える間隔の倍率：転がり始め（まばら）→ 終わり（密）。段々と増えていく */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|4. 這い出す物", meta = (DisplayName = "生える間隔の倍率（X: 序盤、Y: 終盤）"))
@@ -687,6 +743,7 @@ private:
 	int32 EarthIndex = INDEX_NONE;
 	int32 DriftFeatureIndex = INDEX_NONE;
 	bool bPlanBuilt = false;
+	bool bUseFlybyEndingFall = false;
 	float LastEvaluated = -1.f;
 	float LastTrailS = -1.f;
 	int32 FillCount = 0;
