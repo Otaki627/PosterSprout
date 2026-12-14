@@ -971,9 +971,11 @@ void ASproutRollDirector::BuildPlan()
 	const FSproutLiquidMotion& SkyMotion = bUseFlybyEndingFall ? EndingFallMotion : DriftRain;
 	const float SkyWindow = FMath::Max(0.f, TotalDuration - PosterCutTime);
 	const float MaxFallDelay = FMath::Clamp(EndingFallStartSpread, 0.f, FMath::Max(0.f, SkyWindow - 0.1f));
+	int32 SkyNumber = -1;
 	for (const FSproutRollItem& It : SkyItems)
 	{
 		if (!It.Mesh) continue;
+		++SkyNumber;
 		FSproutRollPiece P;
 		SproutRollInitPiece(P, It);
 		P.Role = ESproutRollRole::Sky;
@@ -987,6 +989,8 @@ void ASproutRollDirector::BuildPlan()
 		else
 		{
 			P.FallSpeed = SkyFallSpeed * SkyRng.FRandRange(0.8f, 1.25f);
+			if (const float* Start = EndingSkyHeights.Find(SkyNumber))
+				P.FallSpeed = FMath::Max(P.FallSpeed, *Start / FMath::Max(0.1f, SkyWindow));   // starts above the frame, comes in from the top
 			P.Depth = P.FallSpeed * SkyWindow;
 		}
 		P.SpinAxis = SRM::RandUnit(SkyRng);
@@ -1003,8 +1007,70 @@ void ASproutRollDirector::BuildPlan()
 		Pieces.Add(P);
 	}
 
+	// extra grass in front of the Earth: added last, with its own random stream, so nothing else in the plan moves
+	if (FrontGrass.Num() > 0)
+	{
+		TArray<int32> GrassPool, ObjectPool;
+		for (int32 I = 0; I < PosterItems.Num(); ++I)
+		{
+			const FSproutRollItem& It = PosterItems[I];
+			if (!It.Mesh || SproutRollIsVine(It.Mesh) || PaleMeshes.Contains(It.Mesh)) continue;
+			if (bDriftMotion && DriftSproutMeshes.Num() > 0 && !DriftSproutMeshes.Contains(It.Mesh)) continue;
+			FSproutRollPiece Probe;
+			SproutRollInitPiece(Probe, It);
+			if (Probe.Size > 150.f) continue;
+			(SproutRollIsGrassy(It.Mesh) ? GrassPool : ObjectPool).Add(I);
+		}
+		FRandomStream FG(FName(TEXT("FlybyFrontGrass")));
+		for (const FVector4& G4 : FrontGrass)
+		{
+			const bool bObject = G4.W < 0.0 && ObjectPool.Num() > 0;
+			const TArray<int32>& Pool = bObject ? ObjectPool : GrassPool;
+			if (Pool.Num() == 0) continue;
+			FSproutRollPiece P;
+			SproutRollInitPiece(P, PosterItems[Pool[FG.RandHelper(Pool.Num())]]);
+			const float K = SproutScale * (bObject ? 1.f : GrassScale) * FMath::Max(0.05f, FMath::Abs(float(G4.W)));
+			P.BaseScale *= K;
+			P.Height *= K;
+			P.Size *= K;
+			P.Role = ESproutRollRole::Sprout;
+			P.Phase = FG.FRand();
+			P.Foot = FVector(float(G4.X), float(G4.Y), GroundZ + FMath::Clamp(P.Foot.Z - GroundZ, -40.f, 10.f));
+			P.BaseRot = FQuat(FVector::UpVector, FG.FRandRange(0.f, 2.f * PI)) * P.BaseRot;
+			const float Az = FG.FRandRange(0.f, 2.f * PI);
+			P.TiltAxis = FVector(FMath::Cos(Az), FMath::Sin(Az), 0.f);
+			P.Birth = float(G4.Z);
+			Pieces.Add(P);
+		}
+	}
+
+	for (const TPair<int32, FVector>& N : RainNudges)
+		if (Pieces.IsValidIndex(N.Key) && Pieces[N.Key].Role == ESproutRollRole::Rain) Pieces[N.Key].Foot += N.Value;
+
 	CreateComponents();
 	bPlanBuilt = true;
+}
+
+int32 ASproutRollDirector::GetPieceCount()
+{
+	if (!bPlanBuilt) BuildPlan();
+	return Pieces.Num();
+}
+
+bool ASproutRollDirector::GetPieceInfoAt(int32 Index, float Seconds, FVector& OutCenter, float& OutSize, int32& OutRole, FString& OutMesh)
+{
+	if (!bPlanBuilt) BuildPlan();
+	if (!Pieces.IsValidIndex(Index)) return false;
+	const FSproutRollPiece& P = Pieces[Index];
+	OutSize = P.Size;
+	OutRole = int32(P.Role);
+	OutMesh = P.Mesh ? P.Mesh->GetName() : FString();
+	FTransform X;
+	float JT, JA, BO;
+	if (!PiecePose(P, Seconds, X, JT, JA, BO)) return false;
+	OutCenter = X.TransformPosition(P.LocalCenter);
+	OutSize = P.Size * X.GetScale3D().GetMax() / FMath::Max(1e-3f, P.BaseScale.GetMax());
+	return true;
 }
 
 void ASproutRollDirector::ClearComponents()
@@ -1247,6 +1313,37 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 		float Yaw;
 		FQuat Rot;
 		PathAt(RollDistance(T), XY, Yaw, Rot);
+		if (EarthRubberPop > 0.f)
+		{
+			// compressed rubber: appears flattened, springs open (tall and puffed) with a small hop, lands with a wobble
+			const float Pop = EarthRubberPop;
+			const float Tp = (T - P.Birth) * FMath::Max(0.25f, EarthRubberSpeed);   // the whole pop plays faster or slower
+			const float Hold = 0.14f, Air = FMath::Max(0.2f, EarthRubberAirSeconds);
+			float Gr = 1.f, Q = 0.f, Lift = 0.f;
+			if (Tp < Hold)
+			{
+				Gr = SRM::EaseOutCubic(Tp / Hold);
+				Q = -0.55f * Pop;
+			}
+			else if (Tp < Hold + Air)
+			{
+				const float S = Tp - Hold, X = S / Air;
+				Lift = 4.f * EarthRubberHop * EarthRadius * X * (1.f - X);
+				const float Release = SRM::EaseOutCubic(S / 0.12f);
+				Q = FMath::Lerp(-0.55f * Pop, 0.32f * Pop, Release) * (1.f - SRM::Smooth(0.3f, 0.8f, X)) + 0.08f * Pop * SRM::Smooth(0.7f, 1.f, X);
+				Gr = 1.f + 0.12f * Pop * FMath::Sin(PI * FMath::Min(1.f, S / 0.3f));
+			}
+			else
+			{
+				const float S = Tp - Hold - Air;
+				Q = -0.3f * Pop * FMath::Exp(-4.f * S) * FMath::Cos(2.f * PI * 2.2f * S);
+			}
+			const FVector Sc = SRM::Squash(Gr, Q);
+			// keep the bottom on the floor while it is squashed or stretched
+			const FVector C = EarthCenterAt(T, true) + FVector(0.f, 0.f, Lift - 0.96f * EarthRadius * (1.f - Sc.Z));
+			Out = SRM::ComposeAt(P.LocalCenter, C, Rot, P.BaseScale * Sc);
+			return true;
+		}
 		Out = SRM::ComposeAt(P.LocalCenter, EarthCenterAt(T, true), Rot, P.BaseScale * G);
 		return true;
 	}

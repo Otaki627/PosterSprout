@@ -1,5 +1,15 @@
 # PosterSprout / Poster Rain
 
+> **🎬 Flyby 修正版（v3）：ロゴ版と文字版**  
+> [`Renders/SPROUT_v5_Flyby_v3_logo.mp4`](Renders/SPROUT_v5_Flyby_v3_logo.mp4)（紋章＋大学名）／[`Renders/SPROUT_v5_Flyby_v3_text.mp4`](Renders/SPROUT_v5_Flyby_v3_text.mp4)（「世界が芽吹く。」「遊びがはじまる！」）。30 秒・900 コマ・540×960・30 fps。2 本の違いは 21.5〜23.7 秒のカードだけです。
+>
+> **Unreal で編集するとき（本編と最後のポスター構図が 1 本のタイムラインに入っています）**
+> - `Content/Sprout/V5/Drift/L_Sprout_v5_Drift_Flyby_v2_Full` を開き、`LS_Sprout_v5_Drift_Flyby_v2_Full` を開きます。0〜23.7 秒が本編（ショット `LS_Sprout_v5_Drift_Flyby_v2`）、23.7〜30 秒が最後のポスター構図（ショット `LS_Sprout_v5_Drift_Flyby_v2_End`）です。ショットをダブルクリックすると中を編集できます。
+> - 2 つの場面はサブレベル（`L_Sprout_v5_Drift_Flyby_v2` と `L_Sprout_v5_Drift_Flyby_v2_End`）で、タイムラインの「レベルの表示」トラックが 23.7 秒で切り替えます。
+> - カードの絵は、本編の監督役（SPROUT_v5_Director）の「カード画像」で `T_FlybyLogoCard`（ロゴ）か `T_FlybyTextCard`（文字）を選びます。
+> - 地球の弾け方は「2. 地球」の「ゴムのように弾けて出る強さ／弾けて跳ぶ高さ／跳んでいる秒数／弾ける速さ」、地球の手前の生えかけの草は Drift の「地球の手前に足す草」で変えられます。
+> - 書き出しは Movie Render Queue で `MRQ_Sprout_v5_Flyby_v2_Full`（540×960、奥のぼけ入り）を選びます。
+
 > **🎬 共有：SPROUT 最後のポスター構図の動画**  
 > [`Renders/SPROUT_v5_draft10_poster_ending.mp4`](Renders/SPROUT_v5_draft10_poster_ending.mp4)  
 > draft 10（[`Renders/SPROUT_v5_draft10_30s.mp4`](Renders/SPROUT_v5_draft10_30s.mp4)）の 23.7〜30 秒（白からポスター構図に切り替わる所から最後まで）だけを切り出したものです。コマは draft 10 と同じ（6.3 秒・189 コマ・540×960・30 fps）。draft 10 の 0:23.7 に合わせると音がそのまま合います。

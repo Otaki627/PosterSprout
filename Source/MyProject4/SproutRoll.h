@@ -197,6 +197,18 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="ゴロンの強弱", EditCondition="bDriftMotion", EditConditionHides, ClampMin="0", ClampMax="0.85"))
 	float DriftRollAccent = 0.6f;
 
+	// Flyby v2: piece index -> how far its landing spot is moved (cm), so nothing falls right in front of the lens.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="カメラ手前の落下物を奥へずらす量（番号→cm）", EditCondition="bDriftMotion", EditConditionHides))
+	TMap<int32, FVector> RainNudges;
+
+	// Flyby v2: extra grass that is still coming up in front of the Earth (X, Y = where, Z = when it starts in seconds, W = size).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="地球の手前に足す草（X・Y・生え始め秒・大きさ／大きさがマイナスなら草以外の物も）", EditCondition="bDriftMotion", EditConditionHides))
+	TArray<FVector4> FrontGrass;
+
+	// The poster ending: where each falling object starts (k-th sky object -> height above its poster place, cm), so it comes in from above the frame.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|6. 最後の構図", meta=(DisplayName="降ってくる物の出発の高さ（番号→cm）"))
+	TMap<int32, float> EndingSkyHeights;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="SPROUT v5|Drift", meta=(DisplayName="本編の落下物", EditCondition="bDriftMotion", EditConditionHides))
 	FSproutLiquidMotion DriftRain;
 
@@ -267,6 +279,19 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|2. 地球", meta = (DisplayName = "地球が現れる時刻（秒）"))
 	float EarthPopTime = 0.25f;
+
+	// Flyby v2 (2026-12-14): the Earth appears squashed like compressed rubber, springs open with a small hop and lands. 0 = off.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|2. 地球", meta = (DisplayName = "ゴムのように弾けて出る強さ（0で使わない）", ClampMin = "0", ClampMax = "1.5"))
+	float EarthRubberPop = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|2. 地球", meta = (DisplayName = "弾けて跳ぶ高さ（地球の半径に対する比）", ClampMin = "0", ClampMax = "2"))
+	float EarthRubberHop = 0.55f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|2. 地球", meta = (DisplayName = "跳んでいる秒数", ClampMin = "0.2", ClampMax = "2"))
+	float EarthRubberAirSeconds = 0.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|2. 地球", meta = (DisplayName = "弾ける速さ（倍）", ClampMin = "0.25", ClampMax = "4"))
+	float EarthRubberSpeed = 1.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|2. 地球", meta = (DisplayName = "転がり始める時刻（秒）"))
 	float RollStart = 0.95f;
@@ -645,6 +670,13 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "SPROUT v5")
 	TMap<FString, float> GetKeyEventTimes();
+
+	// Flyby v2: lets a script find falling objects that pass right in front of the camera.
+	UFUNCTION(BlueprintCallable, Category = "SPROUT v5")
+	int32 GetPieceCount();
+
+	UFUNCTION(BlueprintCallable, Category = "SPROUT v5")
+	bool GetPieceInfoAt(int32 Index, float Seconds, FVector& OutCenter, float& OutSize, int32& OutRole, FString& OutMesh);
 
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "SPROUT v5")
 	FString DumpPlan();
