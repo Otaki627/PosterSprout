@@ -4124,13 +4124,15 @@ void APosterRainManager::TickDriftPosterDrops(float Now)
 		AActor* Actor = Drop.Actor.Get();
 		UStaticMeshComponent* Comp = Drop.Mesh.Get();
 		if (Drop.bFinished || !Actor || !Comp) continue;
-		const float U = FMath::Clamp((Now - Drop.Time) / Drop.Duration, 0.f, 1.f);
-		const FVector Slide = FSproutLiquidMotion::Offset(Drop.Width, U, Drop.Phase);
-		const FVector Axis(FMath::Cos(Drop.Phase), FMath::Sin(Drop.Phase), 0.f);
-		const float Rock = FMath::Sin(PI * U) * Drop.TurnRate * Drop.Duration / PI;
-		const FQuat Rotation = FQuat(Axis, FMath::DegreesToRadians(Rock)) * Drop.Start.GetRotation();
-		FVector Position = Drop.Start.GetLocation() + Slide;
-		Position.Z -= Drop.Depth * (U + U * U * (1.f - U));
+		const float Elapsed = FMath::Clamp(Now - Drop.Time, 0.f, Drop.Duration);
+		const float U = Elapsed / Drop.Duration;
+		const FSproutSwimSample Swim = FSproutLiquidMotion::SampleSwim(Elapsed, Drop.Duration, Drop.Phase,
+			Drop.Width, DriftPosterPulsePeriod, DriftPosterPulseStrength);
+		const float Envelope = FSproutSwimSample::LandingEnvelope(U);
+		const float Rock = (Swim.RockDegrees + Drop.TurnRate * Elapsed) * Envelope;
+		const FQuat Rotation = FQuat(Swim.RockAxis, FMath::DegreesToRadians(Rock)) * Drop.Start.GetRotation();
+		FVector Position = Drop.Start.GetLocation() + Swim.Sideways * Envelope;
+		Position.Z -= Drop.Depth * Swim.LandingProgress();
 		Actor->SetActorLocationAndRotation(Position, Rotation);
 		Comp->UpdateBounds();
 		const double Bottom = Comp->Bounds.Origin.Z - Comp->Bounds.BoxExtent.Z;
@@ -4158,7 +4160,7 @@ bool APosterRainManager::DropFloatingOriginal(AActor* Actor, UStaticMeshComponen
 		Drop.Duration = FMath::Max(0.4f, Drop.Depth / DriftPosterMotion.SinkSpeed.Sample(JiggleRandom, 1.f));
 		Drop.Width = DriftPosterMotion.Lateral.Sample(JiggleRandom);
 		Drop.TurnRate = DriftPosterMotion.TurnRate.Sample(JiggleRandom);
-		Drop.Phase = JiggleRandom.FRandRange(0.f, 2.f * PI);
+		Drop.Phase = JiggleRandom.FRand();
 		return true;
 	}
 	// Same model entry as the rain uses (motions allowed, gait...), at the placed object's own size.

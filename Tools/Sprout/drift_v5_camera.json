@@ -25,7 +25,7 @@
     }
   ],
   "flyby": {
-    "seconds": 13.4,
+    "seconds": 13.399999618530273,
     "duration": 7.0,
     "lateral_cm": 80.0,
     "lower_cm": 330.0,

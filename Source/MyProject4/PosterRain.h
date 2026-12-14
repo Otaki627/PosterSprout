@@ -1365,6 +1365,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drift", meta=(DisplayName="ポスターの落下物", EditCondition="bDriftPosterDrops", EditConditionHides))
 	FSproutLiquidMotion DriftPosterMotion;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drift", meta=(DisplayName="落下の脈動周期（秒）", ClampMin="0.3", EditCondition="bDriftPosterDrops", EditConditionHides))
+	float DriftPosterPulsePeriod = 1.2f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drift", meta=(DisplayName="落下の脈動の強さ", ClampMin="0", ClampMax="1", EditCondition="bDriftPosterDrops", EditConditionHides))
+	float DriftPosterPulseStrength = 0.75f;
+
 	/** 落ちる物にかかる空気の抵抗（1/秒）。0 = なし（今まで通り）。大きいほどふわっと、加速しすぎずに落ちて跳ねも小さくなる。SPROUT v5 の最後の場面で使う */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Floor", meta=(ClampMin="0"))
 	float AirDrag = 0.f;

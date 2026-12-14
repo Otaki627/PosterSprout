@@ -2,19 +2,29 @@
 // Names here are kept apart from the other Sprout files (unity builds put them in one translation unit).
 #include "SproutRoll.h"
 
+#include "CanvasTypes.h"
+#include "AudioDevice.h"
 #include "CineCameraActor.h"
 #include "CineCameraComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "Engine/Font.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
+#include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
+#include "Sound/SoundAttenuation.h"
+#include "Kismet/KismetRenderingLibrary.h"
+#include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
+#include "UObject/ConstructorHelpers.h"
 
 namespace SproutRollMath
 {
@@ -128,12 +138,25 @@ ASproutRollDirector::ASproutRollDirector()
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;
 	Root->SetMobility(EComponentMobility::Movable);
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> CardMaterial(
+		TEXT("/Game/Sprout/V5/Drift/M_SproutTransitionCard.M_SproutTransitionCard"));
+	TransitionCardMaterial = CardMaterial.Object;
+	EndingFallMotion.SinkSpeed = {65.f, 105.f};
+	EndingFallMotion.Lateral = {25.f, 100.f};
+	EndingFallMotion.TurnRate = {8.f, 24.f};
 }
 
 void ASproutRollDirector::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
 	bPlanBuilt = false;
+}
+
+bool ASproutRollDirector::IsFlybyLevel() const
+{
+	const UWorld* World = GetWorld();
+	return World && UWorld::RemovePIEPrefix(World->GetOutermost()->GetName())
+		== TEXT("/Game/Sprout/V5/Drift/L_Sprout_v5_Drift_Flyby");
 }
 
 void ASproutRollDirector::BeginPlay()
@@ -312,6 +335,7 @@ void ASproutRollDirector::BuildPlan()
 	DriftFeatureIndex = INDEX_NONE;
 	LastTrailS = -1.f;
 	FRandomStream Rng(RandomSeed);
+	FRandomStream GrassSizeRng(RandomSeed ^ 0x47524153);
 
 	const FVector2D PcDir = SRM::YawDir(PosterCamRotation.Yaw);
 	const FVector2D PcLoc(PosterCamLocation.X, PosterCamLocation.Y);
@@ -441,6 +465,8 @@ void ASproutRollDirector::BuildPlan()
 			const bool bFeature = Feature && DriftFeatureIndex == INDEX_NONE && S >= FeatureDistance;
 			const bool bGrass = bFeature ? SproutRollIsGrassy(Feature->Mesh)
 				: Grass.Num() > 0 && (Other.Num() == 0 || Rng.FRand() < GrassShare);
+			const float SizeVariation = bGrass && bDriftMotion ? GrassSizeVariation.Sample(GrassSizeRng, 0.01f) : 1.f;
+			const float K = SproutScale * (bGrass ? GrassScale * SizeVariation : 1.f);
 			const TArray<int32>& Pool = bGrass ? Grass : Other;
 			const float Side = Rng.FRand() < 0.5f ? -1.f : 1.f;
 			const float Out = FMath::Pow(Rng.FRand(), 1.4f) * SproutSpread;
@@ -457,7 +483,6 @@ void ASproutRollDirector::BuildPlan()
 			{
 				FSproutRollPiece Q;
 				SproutRollInitPiece(Q, bFeature ? *Feature : PosterItems[Pool[Rng.RandHelper(Pool.Num())]]);
-				const float K = SproutScale * (bGrass ? GrassScale : 1.f);
 				Q.BaseScale *= K;
 				Q.Height *= K;
 				Q.Size *= K;
@@ -498,7 +523,9 @@ void ASproutRollDirector::BuildPlan()
 			}
 			// sparse at first, denser and denser as it rolls on
 			const float Ramp = FMath::Lerp(SproutSpacingRamp.X, SproutSpacingRamp.Y, SRM::Smooth(0.f, 1.f, S / FMath::Max(1.f, SEnd)));
-			S += SproutSpacing * FMath::Max(0.1f, Ramp) * Rng.FRandRange(0.55f, 1.45f);
+			const float NextS = S + SproutSpacing * FMath::Max(0.1f, Ramp) * Rng.FRandRange(0.55f, 1.45f);
+            S = Feature && DriftFeatureIndex == INDEX_NONE && S < FeatureDistance && NextS >= FeatureDistance
+                ? FeatureDistance : NextS;
 		}
 	}
 
@@ -510,18 +537,88 @@ void ASproutRollDirector::BuildPlan()
 		const float R0 = FMath::Max(Cut2Time, RainStart);
 		const float L1 = WhiteFadeStart - 0.2f;
 		const float SStop = RollDistance(WhiteFadeStart);
-		for (int32 I = 0; I < RainCount; ++I)
+		FVector2D SwimMin = EarthStart;
+        FVector2D SwimMax = EarthStart;
+
+        if (bDriftMotion)
+        {
+            for (int32 K = 0; K <= 64; ++K)
+            {
+                FVector2D Pt;
+                float Yaw;
+                FQuat Rot;
+
+                PathAt(SStop * (float(K) / 64.f), Pt, Yaw, Rot);
+
+                SwimMin.X = FMath::Min(SwimMin.X, Pt.X);
+                SwimMin.Y = FMath::Min(SwimMin.Y, Pt.Y);
+                SwimMax.X = FMath::Max(SwimMax.X, Pt.X);
+                SwimMax.Y = FMath::Max(SwimMax.Y, Pt.Y);
+            }
+
+            const FVector2D Padding(
+                FMath::Abs(SwimSpreadPadding.X),
+                FMath::Abs(SwimSpreadPadding.Y)
+            );
+
+            SwimMin -= Padding;
+            SwimMax += Padding;
+        }
+
+        for (int32 I = 0; I < RainCount; ++I)
 		{
 			FSproutRollPiece P;
 			const bool bFarOne = (I % 3) == 2;                  // every third one far off, and bigger
 			const float Target = bFarOne ? Rng.FRandRange(80.f, 150.f) : Rng.FRandRange(42.f, 95.f);
-			// births spread out after RainStart (so the rain builds up instead of all appearing at once)
-			const float Born = FMath::Lerp(R0, L1 - 3.5f, (I + Rng.FRand()) / FMath::Max(1, RainCount));
-			P.Land = FMath::Min(Born + Rng.FRandRange(3.5f, 6.f), L1);
-			const float SLand = RollDistance(P.Land);
+			            const float U = (I + Rng.FRand()) / FMath::Max(1, RainCount);
+
+            float Born = FMath::Lerp(R0, L1 - 3.5f, U);
+            P.Land = FMath::Min(Born + Rng.FRandRange(3.5f, 6.f), L1);
+
+            float SwimSpeed = 0.f;
+
+            if (bDriftMotion)
+            {
+                const float SpawnEnd = L1 - 0.4f;
+                if (R0 >= SpawnEnd) break;
+
+                Born = FMath::Lerp(
+                    R0, SpawnEnd,
+                    FMath::Pow(U, 1.f / FMath::Max(1.f, SwimDensity))
+                );
+
+                SwimSpeed = DriftRain.SinkSpeed.Sample(Rng, 1.f);
+
+                const float Height = FMath::Max(
+                    50.f,
+                    Rng.FRandRange(
+                        FMath::Min(SwimHeightRange.X, SwimHeightRange.Y),
+                        FMath::Max(SwimHeightRange.X, SwimHeightRange.Y)
+                    )
+                );
+
+                P.Land = Born + Height / SwimSpeed;
+            }
+
+            const float SLand = RollDistance(
+                bDriftMotion
+                    ? FMath::Min(Born + 1.6f, WhiteFadeStart)
+                    : P.Land
+            );
 			// The best of 40 tries: the spot with the most room (from the camera, the Earth's later path, the sprouts and
 			// the rain already placed); a spot with room everywhere is taken at once.
 			FVector2D XY = EarthStart;
+
+            if (bDriftMotion)
+            {
+                XY = FVector2D(
+                    FMath::Lerp(SwimMin.X, SwimMax.X, double(Rng.FRand())),
+                    FMath::Lerp(SwimMin.Y, SwimMax.Y, double(Rng.FRand()))
+                );
+            }
+            else
+            {
+
 			float BestRoom = -1e9f;
 			for (int32 Try = 0; Try < 40 && BestRoom < 0.f; ++Try)
 			{
@@ -552,7 +649,9 @@ void ASproutRollDirector::BuildPlan()
 				}
 				if (Room > BestRoom) { BestRoom = Room; XY = Cand; }
 			}
-			// a mesh not already near this spot
+			
+}
+// a mesh not already near this spot
 			{
 				int32 Pick = SkyPool[I % SkyPool.Num()];
 				float BestNear = -1.f;
@@ -578,11 +677,12 @@ void ASproutRollDirector::BuildPlan()
 			P.SpinDeg = Rng.FRandRange(90.f, 260.f);
 			if (bDriftMotion)
 			{
-				P.FallSpeed = DriftRain.SinkSpeed.Sample(Rng, 1.f);
+				P.FallSpeed = SwimSpeed;
 				P.SwayAmp.X = DriftRain.Lateral.Sample(Rng);
 				P.SpinDeg = DriftRain.TurnRate.Sample(Rng) * (P.Land - P.Birth);
 			}
 			P.Burst = P.Land + RainPopDelay * Rng.FRandRange(0.8f, 1.3f);
+            if (bDriftMotion) P.Burst = P.Land;
 			if (const FLinearColor* Col = MainColors.Find(P.Mesh)) P.Color = *Col;
 			Pieces.Add(P);
 		}
@@ -665,7 +765,9 @@ void ASproutRollDirector::BuildPlan()
 		{
 			FSproutRollPiece Probe;
 			SproutRollInitPiece(Probe, PosterItems[I]);
-			FillEdge = FMath::Max(FillEdge, BandHalf + 20.f + 0.35f * FMath::Min(2.f * SproutScale * Probe.Size, FMath::Max(SproutScale * Probe.Size, FillMaxSize)));
+			const float MaxVariation = bDriftMotion && SproutRollIsGrassy(Probe.Mesh)
+				? FMath::Max3(0.01f, GrassSizeVariation.Min, GrassSizeVariation.Max) : 1.f;
+			FillEdge = FMath::Max(FillEdge, BandHalf + 20.f + 0.35f * FMath::Min(2.f * SproutScale * Probe.Size * MaxVariation, FMath::Max(SproutScale * Probe.Size, FillMaxSize)));
 		}
 		int32 Added = 0;
 		for (float Tc = FMath::Max(RollStart + 0.8f, FillStart + 0.3f); Tc < WhiteFadeStart - 0.8f && Added < FillMax && Pool.Num() > 0; Tc += 0.4f)
@@ -696,7 +798,19 @@ void ASproutRollDirector::BuildPlan()
 			{
 				if (O.Role == ESproutRollRole::Sprout && O.Birth + 0.4f < Tc) Mark(O.Foot + FVector(0.f, 0.f, 0.5f * O.Height), 0.6f * O.Size);
 				else if (O.Role == ESproutRollRole::Rain && O.Birth < Tc && Tc < O.Burst + 0.3f)
-					Mark(O.Foot + FVector(0.f, 0.f, 0.5f * O.Height + RainHeight(O.FallSpeed, FMath::Max(0.f, O.Land - Tc))), 0.6f * O.Size);
+                {
+                    if (bDriftMotion)
+                    {
+                        FTransform Pose;
+                        float JT, JA, Bloom;
+                        if (PiecePose(O, Tc, Pose, JT, JA, Bloom))
+                            Mark(Pose.TransformPosition(O.LocalCenter), 0.6f * O.Size);
+                    }
+                    else
+                    {
+                        Mark(O.Foot + FVector(0.f, 0.f, 0.5f * O.Height + RainHeight(O.FallSpeed, FMath::Max(0.f, O.Land - Tc))), 0.6f * O.Size);
+                    }
+                }
 			}
 			int32 HereAdded = 0;
 			for (int32 Cy = GY - 1; Cy >= 1 && HereAdded < 3 && Added < FillMax; --Cy)       // from the bottom; never the top row
@@ -753,7 +867,10 @@ void ASproutRollDirector::BuildPlan()
 					const float Dist = FVector::Dist(G, L);
 					if (Dist < 300.f) continue;
 					// farther = bigger (so they still read), but never a giant: at most FillMaxSize cm
-					const float Grow = FMath::Min(SproutScale * FMath::Clamp(Dist / 750.f, 1.f, 2.f), FMath::Max(SproutScale, FillMaxSize / FMath::Max(1.f, P.Size)));
+					const float Variation = bDriftMotion && SproutRollIsGrassy(P.Mesh)
+						? GrassSizeVariation.Sample(GrassSizeRng, 0.01f) : 1.f;
+					const float Grow = FMath::Min(SproutScale * FMath::Clamp(Dist / 750.f, 1.f, 2.f) * Variation,
+						FMath::Max(SproutScale, FillMaxSize / FMath::Max(1.f, P.Size)));
 					P.BaseScale *= Grow;
 					P.Height *= Grow;
 					P.Size *= Grow;
@@ -846,6 +963,14 @@ void ASproutRollDirector::BuildPlan()
 		P.Birth = PosterCutTime;
 		Pieces.Add(P);
 	}
+	bUseFlybyEndingFall = bDriftMotion && IsFlybyLevel();
+	// Continue from the original Flyby's stream at the start of its Sky plan.
+	FRandomStream EndingRng(-1939559300);
+	FRandomStream EndingDelayRng(FName(TEXT("FlybyEndingFallDelay")));
+	FRandomStream& SkyRng = bUseFlybyEndingFall ? EndingRng : Rng;
+	const FSproutLiquidMotion& SkyMotion = bUseFlybyEndingFall ? EndingFallMotion : DriftRain;
+	const float SkyWindow = FMath::Max(0.f, TotalDuration - PosterCutTime);
+	const float MaxFallDelay = FMath::Clamp(EndingFallStartSpread, 0.f, FMath::Max(0.f, SkyWindow - 0.1f));
 	for (const FSproutRollItem& It : SkyItems)
 	{
 		if (!It.Mesh) continue;
@@ -853,11 +978,28 @@ void ASproutRollDirector::BuildPlan()
 		SproutRollInitPiece(P, It);
 		P.Role = ESproutRollRole::Sky;
 		P.Birth = PosterCutTime;
-		P.Phase = Rng.FRand();
-		P.FallSpeed = SkyFallSpeed * Rng.FRandRange(0.8f, 1.25f);
-		P.SpinAxis = SRM::RandUnit(Rng);
-		P.SpinDeg = Rng.FRandRange(8.f, 20.f);      // degrees per second, unwinding to its poster pose at the end
-		P.SwayAmp = FVector2D(Rng.FRandRange(4.f, 12.f), Rng.FRandRange(4.f, 12.f));
+		P.Phase = SkyRng.FRand();
+		if (bUseFlybyEndingFall)
+		{
+			P.Depth = EndingFallHeight.Sample(SkyRng);
+			P.FallDelay = EndingDelayRng.FRandRange(0.f, MaxFallDelay);
+		}
+		else
+		{
+			P.FallSpeed = SkyFallSpeed * SkyRng.FRandRange(0.8f, 1.25f);
+			P.Depth = P.FallSpeed * SkyWindow;
+		}
+		P.SpinAxis = SRM::RandUnit(SkyRng);
+		P.SpinDeg = SkyRng.FRandRange(8.f, 20.f);      // degrees per second, unwinding to its poster pose at the end
+		P.SwayAmp = FVector2D(SkyRng.FRandRange(4.f, 12.f), SkyRng.FRandRange(4.f, 12.f));
+		if (bDriftMotion)
+		{
+			const float Speed = FMath::Lerp(FMath::Min(SkyMotion.SinkSpeed.Min, SkyMotion.SinkSpeed.Max),
+				FMath::Max(SkyMotion.SinkSpeed.Min, SkyMotion.SinkSpeed.Max), P.Phase);
+			P.Land = FMath::Min(TotalDuration, P.Birth + P.FallDelay + P.Depth / FMath::Max(1.f, Speed));
+			P.SwayAmp.X = SkyMotion.Lateral.Sample(SkyRng);
+			P.SpinDeg = SkyMotion.TurnRate.Sample(SkyRng);
+		}
 		Pieces.Add(P);
 	}
 
@@ -883,6 +1025,12 @@ void ASproutRollDirector::ClearComponents()
 	Kill(LogoPlaneComp); LogoPlaneComp = nullptr;
 	Kill(TitlePlaneComp); TitlePlaneComp = nullptr;
 	if (OverlayCamera && ColorUnifyMID) OverlayCamera->GetCineCameraComponent()->PostProcessSettings.RemoveBlendable(ColorUnifyMID.Get());
+	if (UCineCameraComponent* PreviousCamera = Cast<UCineCameraComponent>(OverlayParent))
+	{
+		if (TransitionCardMID) PreviousCamera->PostProcessSettings.RemoveBlendable(TransitionCardMID.Get());
+	}
+	TransitionCardMID = nullptr;
+	TransitionCardText = nullptr;
 	EarthMID = WhiteMID = LogoMID = LogoImageMID = TitleMID = ColorUnifyMID = nullptr;
 	OverlayParent = nullptr;
 }
@@ -897,7 +1045,7 @@ void ASproutRollDirector::CreateComponents()
 		UStaticMeshComponent* C = SproutRollMakeMesh(this, Root, P.Mesh, P.Materials);
 		P.Comp = PieceComps.Add(C);
 		P.Fx = INDEX_NONE;
-		if (SporeSystem && P.Role == ESproutRollRole::Rain && P.Burst < WhiteFadeEnd)
+		if (!bDriftMotion && SporeSystem && P.Role == ESproutRollRole::Rain && P.Burst < WhiteFadeEnd)
 		{
 			UNiagaraComponent* N = NewObject<UNiagaraComponent>(this, NAME_None, RF_Transient);
 			N->SetupAttachment(Root);
@@ -1008,9 +1156,14 @@ void ASproutRollDirector::CreateComponents()
 		UMaterialInstanceDynamic* M = nullptr;
 		WhiteComp = MakeOverlay(M, nullptr, 0); WhiteMID = M;
 		WipeComp = MakeOverlay(M, nullptr, 0); WipeMID = M;
-		if (LogoTexture) { LogoPlaneComp = MakeOverlay(M, LogoTexture, 10); LogoImageMID = M; }
+		if (!UsesTransitionCard() && LogoTexture)
+		{
+			LogoPlaneComp = MakeOverlay(M, LogoTexture, 10);
+			LogoImageMID = M;
+		}
 		if (TitleTexture) { TitlePlaneComp = MakeOverlay(M, TitleTexture, 10); TitleMID = M; }
 	}
+	if (UsesTransitionCard()) return;
 	LogoTextComp = NewObject<UTextRenderComponent>(this, NAME_None, RF_Transient);
 	LogoTextComp->SetupAttachment(Root);
 	LogoTextComp->SetMobility(EComponentMobility::Movable);
@@ -1050,6 +1203,27 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 	case ESproutRollRole::Sky:
 	{
 		if (!bMain) return false;
+		if (bDriftMotion)
+		{
+			const float Duration = P.Land - P.Birth - P.FallDelay;
+			if (Duration <= 0.f || T >= P.Land)
+			{
+				Out = FTransform(P.BaseRot, P.Foot, P.BaseScale);
+				return true;
+			}
+			const float Elapsed = FMath::Max(0.f, Tau - P.FallDelay);
+			const float Envelope = FSproutSwimSample::LandingEnvelope(Elapsed / Duration);
+			const FSproutSwimSample Swim = FSproutLiquidMotion::SampleSwim(Elapsed, Duration, P.Phase, P.SwayAmp.X,
+				bUseFlybyEndingFall ? EndingFallPulsePeriod : SwimPulsePeriod,
+				bUseFlybyEndingFall ? EndingFallPulseStrength : SwimPulseStrength);
+			const float Height = P.Depth * (1.f - Swim.LandingProgress());
+			const FQuat Rock(Swim.RockAxis, FMath::DegreesToRadians(Swim.RockDegrees * Envelope));
+			const FQuat Spin(P.SpinAxis, FMath::DegreesToRadians(P.SpinDeg * Elapsed * Envelope));
+			const FVector Center = P.Foot + P.BaseRot.RotateVector(P.BaseScale * P.LocalCenter)
+				+ FVector(0.f, 0.f, Height) + Swim.Sideways * Envelope;
+			Out = SRM::ComposeAt(P.LocalCenter, Center, Rock * Spin * P.BaseRot, P.BaseScale);
+			return true;
+		}
 		const float Left = FMath::Max(0.f, TotalDuration - T);       // reaches its poster place at the very end
 		const FVector Sway(P.SwayAmp.X * FMath::Sin(2.f * PI * (0.17f * T + P.Phase)), P.SwayAmp.Y * FMath::Sin(2.f * PI * (0.13f * T + 0.4f + P.Phase)), 0.f);
 		const FQuat Rot = FQuat(P.SpinAxis, FMath::DegreesToRadians(P.SpinDeg * Left)) * P.BaseRot;
@@ -1107,8 +1281,54 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 	}
 
 	case ESproutRollRole::Rain:
-	{
-		if (bMain) return false;
+    {
+        if (bMain) return false;
+
+        if (bDriftMotion)
+        {
+            const float Duration = FMath::Max(0.1f, P.Land - P.Birth);
+
+            if (Tau >= Duration) return false;
+
+            const float U = FMath::Clamp(Tau / Duration, 0.f, 1.f);
+            const FSproutSwimSample Swim = FSproutLiquidMotion::SampleSwim(Tau, Duration, P.Phase,
+                P.SwayAmp.X, SwimPulsePeriod, SwimPulseStrength);
+            const float Height = P.FallSpeed * Duration * (1.f - Swim.Progress);
+
+            const float Appear = SRM::Smooth(0.f, 0.4f, Tau);
+            const float Disappear = SRM::Smooth(
+                0.f, FMath::Min(0.8f, Duration * 0.3f),
+                Duration - Tau
+            );
+
+            const float G = Appear * Disappear;
+            if (G < 1e-3f) return false;
+
+            const float Stretch = 0.24f * Swim.Strength * FMath::Cos(Swim.Theta);
+            const FQuat Rock(Swim.RockAxis, FMath::DegreesToRadians(Swim.RockDegrees));
+
+            const FQuat Spin(
+                P.SpinAxis,
+                FMath::DegreesToRadians(P.SpinDeg * U)
+            );
+
+            const FVector Center =
+                P.Foot +
+                FVector(0.f, 0.f, P.Height * 0.5f + Height) +
+                Swim.Sideways;
+
+            Out = SRM::ComposeAt(
+                P.LocalCenter,
+                Center,
+                Rock * Spin * P.BaseRot,
+                P.BaseScale * SRM::Squash(G, Stretch)
+            );
+
+            OutJellyTime = Tau;
+            OutJellyAmp = 0.08f;
+
+            return true;
+        }
 		const float G = 1.08f * SRM::EaseOutCubic(Tau / 0.45f) - 0.08f * SRM::Smooth(0.45f, 0.8f, Tau);
 		if (G < 1e-3f) return false;
 		const FVector HalfUp = P.BaseRot.RotateVector(P.BaseScale * (P.LocalCenter - P.LocalBottom));
@@ -1174,7 +1394,12 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 		FQuat Q;
 		CameraPose(T, L, Q, F);
 		const UCineCameraComponent* Cam = OverlayCamera ? OverlayCamera->GetCineCameraComponent() : nullptr;
-		const float SensorH = Cam ? Cam->Filmback.SensorHeight : 42.67f, SensorW = Cam ? Cam->Filmback.SensorWidth : 24.f;
+		if (bDriftMotion && Cam)
+        {
+            L = Cam->GetComponentLocation();
+            Q = Cam->GetComponentQuat();
+        }
+        const float SensorH = Cam ? Cam->Filmback.SensorHeight : 42.67f, SensorW = Cam ? Cam->Filmback.SensorWidth : 24.f;
 		const float HalfV = CrossDistance * 0.5f * SensorH / 30.f, HalfH = CrossDistance * 0.5f * SensorW / 30.f;
 		const float Edge = HalfV + 0.6f * P.Size;
 		const float Y = FMath::Lerp(Edge, -Edge, FMath::Pow(U, 1.12f));
@@ -1191,8 +1416,40 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 
 void ASproutRollDirector::Evaluate(float T)
 {
+	const bool bPlanWasBuilt = bPlanBuilt;
 	if (!bPlanBuilt) BuildPlan();
 	T = FMath::Clamp(T, 0.f, TotalDuration);
+	if (bPlanWasBuilt && LastEvaluated >= 0.f && T > LastEvaluated && T - LastEvaluated <= 0.2f)
+	{
+		for (int32 Index = 0; Index < Pieces.Num(); ++Index)
+		{
+			const FSproutRollPiece& P = Pieces[Index];
+			if (P.Role != ESproutRollRole::Sprout || !SproutRollIsGrassy(P.Mesh)
+				|| P.Birth <= LastEvaluated || P.Birth > T) continue;
+			const bool bStem = P.Mesh->GetName().Contains(TEXT("Stem"));
+			const FSproutGrowthSound& Settings = bStem ? StemGrowthSound : GrassGrowthSound;
+			if (!Settings.Sound || Settings.Volume <= 0.f) continue;
+			FRandomStream SoundRng(RandomSeed ^ (Index * 196314165));
+			if (SoundRng.FRand() >= FMath::Clamp(Settings.PlaybackProbability, 0.f, 1.f)) continue;
+			const float Pitch = FMath::Max(0.01f, SoundRng.FRandRange(
+				FMath::Min(Settings.PitchRange.X, Settings.PitchRange.Y),
+				FMath::Max(Settings.PitchRange.X, Settings.PitchRange.Y)));
+			USoundAttenuation* Attenuation = Settings.Attenuation;
+			if (Attenuation && GetWorld()->GetAudioDeviceRaw() && GetWorld()->GetAudioDeviceRaw()->IsNonRealtime())
+			{
+				TObjectPtr<USoundAttenuation>& RenderAttenuation = bStem ? StemRenderAttenuation : GrassRenderAttenuation;
+				if (!RenderAttenuation)
+				{
+					RenderAttenuation = NewObject<USoundAttenuation>(this);
+					RenderAttenuation->Attenuation = Attenuation->Attenuation;
+					RenderAttenuation->Attenuation.bSpatialize = false;
+				}
+				Attenuation = RenderAttenuation;
+			}
+			UGameplayStatics::PlaySoundAtLocation(this, Settings.Sound, P.Foot,
+				Settings.Volume, Pitch, 0.f, Attenuation);
+		}
+	}
 	LastEvaluated = T;
 	for (const FSproutRollPiece& P : Pieces)
 	{
@@ -1207,7 +1464,20 @@ void ASproutRollDirector::Evaluate(float T)
 			if (!C->IsVisible()) C->SetVisibility(true);
 			continue;
 		}
-		C->SetWorldTransform(X);
+		if (bDriftMotion && P.Role == ESproutRollRole::Cross && OverlayCamera)
+        {
+            if (UCineCameraComponent* Cam = OverlayCamera->GetCineCameraComponent())
+            {
+                if (C->GetAttachParent() != Cam)
+                {
+                    C->AttachToComponent(
+                        Cam,
+                        FAttachmentTransformRules::KeepWorldTransform
+                    );
+                }
+            }
+        }
+C->SetWorldTransform(X);
 		if (!C->IsVisible()) C->SetVisibility(true);
 		for (int32 M : P.Mids)
 		{
@@ -1412,16 +1682,111 @@ bool ASproutRollDirector::GetDriftFeatureAt(float Seconds, FVector& OutCenter)
 
 // ====================================================================== overlay
 
+bool ASproutRollDirector::UsesTransitionCard() const
+{
+	const UWorld* World = GetWorld();
+	return TransitionCard.bEnabled && World && World->GetOutermost()->GetName().StartsWith(TEXT("/Game/Sprout/V5/Drift/"));
+}
+
+void ASproutRollDirector::CreateTransitionCardText()
+{
+	UFont* Font = TransitionCard.Font ? TransitionCard.Font.Get() : GEngine->GetLargeFont();
+	if (!Font) return;
+
+	TArray<FString> Lines;
+	TransitionCard.Text.ToString().ParseIntoArrayLines(Lines, false);
+	TArray<float> LineWidths;
+	const float LineHeight = FMath::Max(1.f, Font->GetMaxCharHeight());
+	float Width = 1.f;
+	for (const FString& Line : Lines)
+	{
+		FTextSizingParameters Size(Font, 1.f, 1.f);
+		UCanvas::CanvasStringSize(Size, Line);
+		LineWidths.Add(Size.DrawXL);
+		Width = FMath::Max(Width, Size.DrawXL);
+	}
+	const float Height = FMath::Max(1.f, LineHeight * Lines.Num());
+	const float Scale = FMath::Min(2.f, 2040.f / FMath::Max(Width, Height));
+	const int32 TargetWidth = FMath::CeilToInt(Width * Scale) + 8;
+	const int32 TargetHeight = FMath::CeilToInt(Height * Scale) + 8;
+	TransitionCardText = UKismetRenderingLibrary::CreateRenderTarget2D(this, TargetWidth, TargetHeight,
+		RTF_RGBA8, FLinearColor::Black);
+	if (!TransitionCardText) return;
+	TransitionCardText->AddressX = TA_Clamp;
+	TransitionCardText->AddressY = TA_Clamp;
+	UKismetRenderingLibrary::ClearRenderTarget2D(this, TransitionCardText, FLinearColor::Black);
+
+	UCanvas* Canvas = nullptr;
+	FVector2D CanvasSize;
+	FDrawToRenderTargetContext Context;
+	UKismetRenderingLibrary::BeginDrawCanvasToRenderTarget(this, TransitionCardText, Canvas, CanvasSize, Context);
+	if (Canvas)
+	{
+		for (int32 Index = 0; Index < Lines.Num(); ++Index)
+		{
+			const FVector2D Position(4.f + 0.5f * (Width - LineWidths[Index]) * Scale, 4.f + Index * LineHeight * Scale);
+			Canvas->K2_DrawText(Font, Lines[Index], Position, FVector2D(Scale), FLinearColor::White,
+				0.f, FLinearColor::Transparent, FVector2D::ZeroVector);
+		}
+	}
+	UKismetRenderingLibrary::EndDrawCanvasToRenderTarget(this, Context);
+}
+
+void ASproutRollDirector::EvaluateTransitionCard(UCineCameraComponent* Cam, float T)
+{
+	const float End = TransitionCard.Start + TransitionCard.Duration;
+	FPostProcessSettings& PP = Cam->PostProcessSettings;
+	if (!UsesTransitionCard() || !TransitionCardMaterial || T < TransitionCard.Start || T >= End)
+	{
+		if (TransitionCardMID) PP.RemoveBlendable(TransitionCardMID.Get());
+		return;
+	}
+	if (!TransitionCardMID)
+	{
+		TransitionCardMID = UMaterialInstanceDynamic::Create(TransitionCardMaterial, this);
+		UTexture* Artwork = TransitionCard.Image.Get();
+		float Aspect = 1.f;
+		if (!Artwork && !TransitionCard.Text.IsEmpty())
+		{
+			CreateTransitionCardText();
+			Artwork = TransitionCardText.Get();
+			if (TransitionCardText) Aspect = float(TransitionCardText->SizeX) / FMath::Max(1, TransitionCardText->SizeY);
+		}
+		else
+		{
+			UTexture2D* Image = TransitionCard.Image ? TransitionCard.Image.Get() : LogoTexture.Get();
+			Artwork = Image;
+			if (Image) Aspect = float(Image->GetSizeX()) / FMath::Max(1, Image->GetSizeY());
+		}
+		if (Artwork) TransitionCardMID->SetTextureParameterValue(TEXT("Artwork"), Artwork);
+		TransitionCardMID->SetScalarParameterValue(TEXT("HasArtwork"), Artwork ? 1.f : 0.f);
+		TransitionCardMID->SetScalarParameterValue(TEXT("IsTextMask"), TransitionCardText ? 1.f : 0.f);
+		TransitionCardMID->SetScalarParameterValue(TEXT("ArtworkAspect"), Aspect);
+		TransitionCardMID->SetVectorParameterValue(TEXT("Placement"), FLinearColor(TransitionCard.X, TransitionCard.Y, TransitionCard.Width));
+		TransitionCardMID->SetVectorParameterValue(TEXT("Background"), TransitionCard.Background);
+		TransitionCardMID->SetVectorParameterValue(TEXT("TextColor"), TransitionCard.TextColor);
+	}
+	const float In = TransitionCard.FadeIn > 0.f ? SRM::Smooth(TransitionCard.Start, TransitionCard.Start + TransitionCard.FadeIn, T) : 1.f;
+	const float Out = TransitionCard.FadeOut > 0.f ? 1.f - SRM::Smooth(End - TransitionCard.FadeOut, End, T) : 1.f;
+	TransitionCardMID->SetScalarParameterValue(TEXT("CardOpacity"), In * Out);
+	PP.AddBlendable(TransitionCardMID.Get(), 1.f);
+}
+
 void ASproutRollDirector::EvaluateOverlay(float T)
 {
 	UCineCameraComponent* Cam = OverlayCamera ? OverlayCamera->GetCineCameraComponent() : nullptr;
 	if (!Cam) return;
 	if (OverlayParent != Cam)
 	{
+		if (UCineCameraComponent* PreviousCamera = Cast<UCineCameraComponent>(OverlayParent))
+		{
+			if (TransitionCardMID) PreviousCamera->PostProcessSettings.RemoveBlendable(TransitionCardMID.Get());
+		}
 		for (USceneComponent* C : { (USceneComponent*)WhiteComp.Get(), (USceneComponent*)WipeComp.Get(), (USceneComponent*)LogoTextComp.Get(), (USceneComponent*)LogoPlaneComp.Get(), (USceneComponent*)TitlePlaneComp.Get() })
 			if (C) C->AttachToComponent(Cam, FAttachmentTransformRules::KeepRelativeTransform);
 		OverlayParent = Cam;
 	}
+	EvaluateTransitionCard(Cam, T);
 	float LensFocal = 30.f, LensOffset = 0.f;
 	GetLensAt(T, LensFocal, LensOffset);          // the keyed lens, not the camera's (it can be a frame behind at a switch)
 	const float Focal = FMath::Max(1.f, LensFocal);
@@ -1495,12 +1860,10 @@ void ASproutRollDirector::EvaluateOverlay(float T)
 
 	// The logo (5): pops at the centre on the white and is gone (under full white) before the poster.
 	{
-		// no movement: it comes out of the white and melts back into it before the poster
-		const float Since = T - LogoStartTime;
 		const float Width = LogoWidth;
 		const float Opacity = SRM::Smooth(LogoStartTime, LogoStartTime + FMath::Max(0.01f, LogoFadeIn), T)
 			* (1.f - SRM::Smooth(PosterCutTime - FMath::Max(0.01f, LogoFadeOut), PosterCutTime, T));
-		const bool bOn = Since >= 0.f && T < PosterCutTime && Width > 1e-3f;
+		const bool bOn = T >= LogoStartTime && T < PosterCutTime && Width > 1e-3f;
 		const bool bImage = LogoPlaneComp != nullptr && LogoTexture != nullptr;
 		if (LogoPlaneComp)
 		{
@@ -1525,7 +1888,6 @@ void ASproutRollDirector::EvaluateOverlay(float T)
 				float FW, FH, Mid;
 				FrameAt(D, FW, FH, Mid);
 				LogoTextComp->SetText(FText::FromString(LogoText));
-				LogoTextComp->SetWorldSize(10.f);
 				const FVector Local = LogoTextComp->GetTextLocalSize();
 				const float Scale = (Width * FW) / FMath::Max(1e-3f, FMath::Max(Local.Y, Local.X));
 				LogoTextComp->SetRelativeLocationAndRotation(FVector(D, 0.f, Mid + (0.5f - 0.45f) * FH), Facing);
@@ -1612,7 +1974,7 @@ TMap<FString, float> ASproutRollDirector::GetKeyEventTimes()
 	Out.Add(TEXT("Follow"), FollowStart);
 	Out.Add(TEXT("Cross"), CrossTime);
 	Out.Add(TEXT("White"), WhiteFadeStart);
-	Out.Add(TEXT("Logo"), LogoStartTime);
+	Out.Add(TEXT("Logo"), UsesTransitionCard() ? TransitionCard.Start : LogoStartTime);
 	Out.Add(TEXT("Main visual"), WhiteOutStart);
 	return Out;
 }

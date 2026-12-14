@@ -26,3 +26,5 @@ if menus:
     )
     menu.add_menu_entry("PosterSprout", drift_entry)
     menus.refresh_all_widgets()
+
+import sprout_flyby_point; sprout_flyby_point.register_menu()
