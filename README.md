@@ -3,6 +3,10 @@
 > **🎬 共有：SPROUT 最後のポスター構図の動画**  
 > [`Renders/SPROUT_v5_draft10_poster_ending.mp4`](Renders/SPROUT_v5_draft10_poster_ending.mp4)  
 > draft 10（[`Renders/SPROUT_v5_draft10_30s.mp4`](Renders/SPROUT_v5_draft10_30s.mp4)）の 23.7〜30 秒（白からポスター構図に切り替わる所から最後まで）だけを切り出したものです。コマは draft 10 と同じ（6.3 秒・189 コマ・540×960・30 fps）。draft 10 の 0:23.7 に合わせると音がそのまま合います。
+>
+> **編集用データ**
+> - 動画編集ソフト（Premiere・After Effects など）用の 1 コマずつの画像：[`Renders/SPROUT_v5_draft10_poster_ending_frames/`](Renders/SPROUT_v5_draft10_poster_ending_frames)（`poster_ending.0000.jpeg`〜`0188.jpeg`、30 fps。`0000` が draft 10 の 711 コマ目＝23.7 秒）
+> - Unreal の元データ：レベル `Content/Sprout/V5/L_Sprout_v5_End`、シーケンス `Content/Sprout/V5/LS_Sprout_v5_End`（ポスター構図で物が降る場面。白が明けてロゴ・タイトルが出るまで入っています）。`L_Sprout_v5_End` を開いてから `LS_Sprout_v5_End` を開くと編集できます。書き出しは Movie Render Queue で `MRQ_Sprout_v5_End_Draft`（確認用 540×960）か `MRQ_Sprout_v5_End_Frames`（本番用）を選びます。作り直す時のスクリプトは `Tools/Sprout/setup_sprout_v5_end.py` です（`L_Sprout_v5` の設定を読むので、先に `setup_sprout_v5.py` が要ります）。
 
 ポスターの床にクレイ風のオブジェクトが降ってきて歩き回る作品です。
 動画（Unreal Engine 5.6）と Web 版（three.js）の両方のデータが、このリポジトリにまとまっています。
