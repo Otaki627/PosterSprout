@@ -128,6 +128,7 @@ ASproutRollDirector::ASproutRollDirector()
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;
 	Root->SetMobility(EComponentMobility::Movable);
+	SetupCameraDefaults();
 }
 
 void ASproutRollDirector::OnConstruction(const FTransform& Transform)
@@ -141,6 +142,7 @@ void ASproutRollDirector::BeginPlay()
 	Super::BeginPlay();
 	bPlanBuilt = false;
 	Evaluate(EffectiveTime());
+	CamPreviewBind();
 }
 
 void ASproutRollDirector::Destroyed()
@@ -156,7 +158,10 @@ void ASproutRollDirector::PostEditChangeProperty(FPropertyChangedEvent& Event)
 	const FName Name = Event.GetPropertyName();
 	static const TSet<FName> TimeOnly = {
 		GET_MEMBER_NAME_CHECKED(ASproutRollDirector, TimelineSeconds), GET_MEMBER_NAME_CHECKED(ASproutRollDirector, PreviewTime),
-		GET_MEMBER_NAME_CHECKED(ASproutRollDirector, bUsePreviewTime) };
+		GET_MEMBER_NAME_CHECKED(ASproutRollDirector, bUsePreviewTime),
+		// the camera work never changes the plan (it is laid out for the original camera)
+		GET_MEMBER_NAME_CHECKED(ASproutRollDirector, CameraPresetKey), GET_MEMBER_NAME_CHECKED(ASproutRollDirector, CameraMode),
+		GET_MEMBER_NAME_CHECKED(ASproutRollDirector, CameraSequence) };
 	if (!TimeOnly.Contains(Name)) bPlanBuilt = false;
 	LastEvaluated = -1.f;
 	Evaluate(EffectiveTime());
@@ -179,8 +184,9 @@ float ASproutRollDirector::EffectiveTime() const
 void ASproutRollDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	CamPreviewTick(DeltaSeconds);       // only after a preview key was pressed while playing
 	const float T = EffectiveTime();
-	if (!bPlanBuilt || !FMath::IsNearlyEqual(T, LastEvaluated, 1e-5f)) Evaluate(T);
+	if (!bPlanBuilt || !FMath::IsNearlyEqual(T, LastEvaluated, 1e-5f) || CameraPresetKey != LastEvalPresetKey || BuiltSignature != PlanSignature()) Evaluate(T);
 }
 
 void ASproutRollDirector::RebuildPlan()
@@ -196,8 +202,87 @@ void ASproutRollDirector::EvaluateAt(float Seconds)
 
 // ====================================================================== the Earth's roll
 
+namespace SproutPace
+{
+	constexpr float Rate = 240.f;          // table samples per second
+	/** the speed the points ask for at T (smootherstep between points: no jolt at a point) */
+	static float SpeedAt(const TArray<FVector2D>& K, float T)
+	{
+		if (K.Num() == 0 || T <= K[0].X) return 0.f;
+		for (int32 I = 1; I < K.Num(); ++I)
+		{
+			if (T < K[I].X)
+			{
+				const float U = (T - K[I - 1].X) / FMath::Max(1e-3f, K[I].X - K[I - 1].X);
+				const float W = U * U * U * (U * (U * 6.f - 15.f) + 10.f);
+				return FMath::Max(0.f, FMath::Lerp(K[I - 1].Y, K[I].Y, W));
+			}
+		}
+		return FMath::Max(0.f, K.Last().Y);
+	}
+	static TArray<FVector2D> Sorted(const TArray<FVector2D>& In)
+	{
+		TArray<FVector2D> K = In;
+		K.Sort([](const FVector2D& L, const FVector2D& R) { return L.X < R.X; });
+		return K;
+	}
+}
+
+int32 ASproutRollDirector::EarthPaceIndex() const
+{
+	const int32 Id = CamPresetId();
+	// only with the Arc camera (and 14 Reference, always steady unless keyed): every other camera keeps the usual roll
+	const bool bRef = Id == 14 || (Id >= 40 && Id <= 42) || Id == 15 || (Id >= 50 && Id <= 52);
+	if (!bRef && !(Id == 13 || (Id >= 30 && Id <= 33))) return -1;
+	const bool bVaried = EarthPaceKey > -0.5f ? EarthPaceKey >= 0.5f : (!bRef && ArcEarthPace == ESproutEarthPace::Varied);
+	const TArray<FVector2D>& K = bVaried ? EarthPaceVaried : EarthPaceSteady;
+	if (K.Num() < 2) return -1;
+	return &K == &EarthPaceVaried ? 1 : 0;
+}
+
+float ASproutRollDirector::RollStartInUse() const
+{
+	const int32 Pace = EarthPaceIndex();
+	if (Pace < 0) return RollStart;
+	const TArray<FVector2D> K = SproutPace::Sorted(Pace ? EarthPaceVaried : EarthPaceSteady);
+	return FMath::Max(0.f, K[0].X);
+}
+
+float ASproutRollDirector::ArcDriftRefSpeed() const
+{
+	if (EarthPaceIndex() < 0) return RollSpeed;
+	const float T0 = 3.f, T1 = FMath::Max(T0 + 1.f, WhiteFadeStart);
+	return FMath::Clamp((RollDistance(T1) - RollDistance(T0)) / (T1 - T0), 60.f, 500.f);
+}
+
 float ASproutRollDirector::RollDistance(float T) const
 {
+	const int32 Pace = EarthPaceIndex();
+	if (Pace >= 0)
+	{
+		// an Arc pace: the speed points summed up once into a table (Simpson on each step), then read from it
+		TArray<float>& Tab = PaceDist[Pace];
+		const TArray<FVector2D> K = Tab.Num() ? TArray<FVector2D>() : SproutPace::Sorted(Pace ? EarthPaceVaried : EarthPaceSteady);
+		if (Tab.Num() == 0)
+		{
+			const int32 N = FMath::CeilToInt((TotalDuration + 45.f) * SproutPace::Rate) + 1;
+			Tab.SetNumUninitialized(N);
+			Tab[0] = 0.f;
+			const float H = 1.f / SproutPace::Rate;
+			for (int32 I = 1; I < N; ++I)
+			{
+				const float A = (I - 1) * H;
+				Tab[I] = Tab[I - 1] + H / 6.f * (SproutPace::SpeedAt(K, A) + 4.f * SproutPace::SpeedAt(K, A + 0.5f * H) + SproutPace::SpeedAt(K, A + H));
+			}
+			// (the last step's speed, to carry on past the table)
+			Tab.Add(SproutPace::SpeedAt(K, (N - 1) * H));
+		}
+		const int32 N = Tab.Num() - 1;
+		const float X = FMath::Max(0.f, T) * SproutPace::Rate;
+		if (X >= N - 1) return Tab[N - 1] + Tab[N] * (X - (N - 1)) / SproutPace::Rate;
+		const int32 I = FMath::FloorToInt(X);
+		return FMath::Lerp(Tab[I], Tab[I + 1], X - I);
+	}
 	const float Tau = T - RollStart;
 	if (Tau <= 0.f) return 0.f;
 	const float A = 0.7f;                                  // gets going over about a second
@@ -206,8 +291,10 @@ float ASproutRollDirector::RollDistance(float T) const
 
 float ASproutRollDirector::TimeAtDistance(float S) const
 {
-	if (S <= 0.f) return RollStart;
-	float Lo = RollStart, Hi = TotalDuration + 30.f;
+	const float R0 = RollStartInUse();
+	if (S <= 0.f) return R0;
+	// (the usual roll keeps its old bounds exactly: the same steps, the same last bit)
+	float Lo = R0, Hi = TotalDuration + (EarthPaceIndex() < 0 ? 30.f : 40.f);
 	for (int32 K = 0; K < 40; ++K)
 	{
 		const float M = 0.5f * (Lo + Hi);
@@ -244,7 +331,8 @@ float ASproutRollDirector::HopHeight(float T, float* OutVz, float* OutSinceImpac
 		}
 		break;
 	}
-	if (LastLand < -1e8f) { LastLand = EarthPopTime; LastStrength = 0.6f; }    // the pop itself wobbles it
+	// the pop itself wobbles it (14 Reference: a stronger "pon")
+	if (LastLand < -1e8f) { LastLand = EarthPopTime; LastStrength = 0.6f * (IsRefCam() ? 1.f + 0.5f * FMath::Max(0.f, RefPopStrength) : 1.f); }
 	if (OutVz) *OutVz = Vz;
 	if (OutSinceImpact) *OutSinceImpact = T - LastLand;
 	if (OutStrength) *OutStrength = LastStrength;
@@ -270,7 +358,7 @@ void ASproutRollDirector::EarthSoft(float T, FVector& OutPivot, FVector& OutScal
 	// lands: flattens against the floor and wobbles back; in the air: stretched along its fall
 	const float Q = SoftSquash * Str * FMath::Exp(-5.f * Since) * FMath::Cos(2.f * PI * 3.f * FMath::Max(0.f, Since));
 	const float Stretch = SoftStretch * FMath::Abs(Vz) / FMath::Max(1.f, VMax);
-	const float Rolling = T > RollStart ? 0.025f * FMath::Exp(-H / 6.f) : 0.f;       // a soft ball sags a little as it rolls
+	const float Rolling = T > RollStartInUse() ? 0.025f * FMath::Exp(-H / 6.f) : 0.f;       // a soft ball sags a little as it rolls
 	const float Sz = FMath::Clamp(1.f - Q + Stretch - Rolling, 0.55f, 1.5f);
 	const float Sxy = 1.f / FMath::Sqrt(Sz);
 	OutScale = FVector(Sxy, Sxy, Sz);
@@ -284,6 +372,12 @@ void ASproutRollDirector::EarthSoft(float T, FVector& OutPivot, FVector& OutScal
 
 void ASproutRollDirector::BuildPlan()
 {
+	TGuardValue<bool> PlanCamera(bPlanningCamera, true);      // laid out for the original camera, whatever camera is in use
+	BuiltSignature = PlanSignature();                          // (FeatherFlutter's rain is laid out for the camera in use)
+	ArcSideCache.Reset();
+	ArcExitCache.Reset();
+	PaceDist[0].Reset();
+	PaceDist[1].Reset();
 	ClearComponents();
 	Pieces.Reset();
 	PathXY.Reset();
@@ -410,6 +504,10 @@ void ASproutRollDirector::BuildPlan()
 			(SproutRollIsGrassy(It.Mesh) ? Grass : Other).Add(I);
 		}
 		const float SEnd = RollDistance(WhiteFadeStart - 1.2f);
+		// 14 Reference (2026-12-13): smaller and more of them, only within a band's width of the band (denser near it),
+		// and they come up as the Earth draws level with them
+		const bool bRef = IsRefCam();
+		const float RefReach = RefSproutReach > 0.f ? RefSproutReach : 2.f * BandHalf;
 		float S = 70.f;
 		while (S < SEnd && (Grass.Num() + Other.Num()) > 0)
 		{
@@ -424,23 +522,45 @@ void ASproutRollDirector::BuildPlan()
 			PathAt(S, C, Yaw, R);
 			// a mesh that is not already standing near here
 			FSproutRollPiece P;
-			float Lat = 0.f, BestNear = -1.f;
+			float Lat = 0.f, BestNear = bRef ? -1e9f : -1.f, BestCrowd = 0.f;
 			FVector2D XY = C;
 			for (int32 Try = 0; Try < 12 && BestNear < 700.f; ++Try)
 			{
 				FSproutRollPiece Q;
 				SproutRollInitPiece(Q, PosterItems[Pool[Rng.RandHelper(Pool.Num())]]);
-				const float K = SproutScale * (bGrass ? GrassScale : 1.f);
+				const float K = SproutScale * (bGrass ? GrassScale : 1.f) * (bRef ? FMath::Max(0.05f, RefSproutSize) : 1.f);
 				Q.BaseScale *= K;
 				Q.Height *= K;
 				Q.Size *= K;
 				// vines (long grass strips, leafy stems) creep along the band's edge
 				const bool bV = bGrass && SproutRollIsVine(Q.Mesh);
-				const float L = Side * (BandHalf + 10.f + 0.3f * Q.Size + (bV ? 0.15f * Out : Out));
+				float L = Side * (BandHalf + 10.f + 0.3f * Q.Size + (bV ? 0.15f * Out : Out));
+				float Crowd = 0.f;
+				if (bRef)
+				{
+					// its own distance out each try (more often near the band); the foot stays within the reach
+					const float O = FMath::Pow(Rng.FRand(), FMath::Max(0.2f, RefSproutCrowd)) * FMath::Max(0.f, RefReach - 6.f - 0.3f * Q.Size);
+					L = Side * (BandHalf + 6.f + 0.3f * Q.Size + (bV ? 0.3f * O : O));
+				}
 				const FVector2D Cand = C + Normal(Yaw) * L;
-				const float Near = SameNear(Q.Mesh, Cand);
-				if (Near > BestNear) { BestNear = Near; P = Q; Lat = L; XY = Cand; bVine = bV; }
+				float Near = SameNear(Q.Mesh, Cand);
+				if (bRef)
+				{
+					// small and many: keep them from growing into each other (the room counts for more than the same-mesh rule)
+					float Room = 1e9f;
+					for (int32 K2 = Pieces.Num() - 1; K2 >= 0 && K2 >= Pieces.Num() - 60; --K2)
+					{
+						const FSproutRollPiece& O2 = Pieces[K2];
+						if (O2.Role != ESproutRollRole::Sprout) continue;
+						Room = FMath::Min(Room, FVector2D::Distance(FVector2D(O2.Foot.X, O2.Foot.Y), Cand) - 0.4f * (O2.Size + Q.Size));
+					}
+					Crowd = FMath::Min(Room, 0.f);
+					Near = FMath::Min(Near, 700.f) + 20.f * Crowd;
+				}
+				if (Near > BestNear) { BestNear = Near; P = Q; Lat = L; XY = Cand; bVine = bV; BestCrowd = Crowd; }
 			}
+			// (14 Reference: no room here at all - this spot stays empty rather than growing into its neighbours)
+			const bool bSkip = bRef && (!P.Mesh || BestCrowd < -20.f);
 			P.Role = ESproutRollRole::Sprout;
 			P.Phase = Rng.FRand();
 			P.Foot = FVector(XY.X, XY.Y, GroundZ + FMath::Clamp(P.Foot.Z - GroundZ, -40.f, 10.f));
@@ -460,13 +580,23 @@ void ASproutRollDirector::BuildPlan()
 			P.Birth = TimeAtDistance(S + 0.9f * EarthRadius) + SproutDelay * Rng.FRandRange(0.6f, 1.6f) + (FMath::Abs(Lat) - BandHalf) / 450.f;
 			// on the camera's side (once the camera is out in front), they may come up before the Earth gets there
 			// (only where the rolling ball cannot touch them: its side reach is the radius, a little more when it squashes)
-			if (S > RollDistance(FollowStart) && FVector2D::DotProduct(Normal(Yaw), -SRM::YawDir(LightYaw)) * Lat > 0.f && Rng.FRand() < 0.75f
+			if (!bRef && S > RollDistance(FollowStart) && FVector2D::DotProduct(Normal(Yaw), -SRM::YawDir(LightYaw)) * Lat > 0.f && Rng.FRand() < 0.75f
 				&& FMath::Abs(Lat) - 0.5f * P.Size > 1.15f * EarthRadius)
 				P.Birth = FMath::Max(FollowStart, TimeAtDistance(S) - Rng.FRandRange(0.8f, 2.6f));
-			if (P.Birth < WhiteFadeStart - 0.4f) Pieces.Add(P);
+			if (bRef)
+			{
+				// level with the Earth: as soon as the ball's side has cleared the spot (its nearest part, at full height
+				// with the pop), so it pops up right beside the rolling Earth and never inside it
+				const float Rb = EarthRadius + 8.f;
+				const float Lc = FMath::Max(0.f, FMath::Abs(Lat) - 0.35f * P.Size);
+				const float Hc = P.Height * (1.f + 0.3f * FMath::Max(0.f, RefPopStrength));
+				const float D2 = Rb * Rb - Lc * Lc - FMath::Square(FMath::Max(0.f, Rb - Hc));
+				P.Birth = TimeAtDistance(S + (D2 > 0.f ? FMath::Sqrt(D2) : 0.f)) + FMath::Max(0.f, RefSproutLag) + Rng.FRandRange(0.f, 0.12f);
+			}
+			if (!bSkip && P.Birth < WhiteFadeStart - 0.4f) Pieces.Add(P);
 			// sparse at first, denser and denser as it rolls on
 			const float Ramp = FMath::Lerp(SproutSpacingRamp.X, SproutSpacingRamp.Y, SRM::Smooth(0.f, 1.f, S / FMath::Max(1.f, SEnd)));
-			S += SproutSpacing * FMath::Max(0.1f, Ramp) * Rng.FRandRange(0.55f, 1.45f);
+			S += SproutSpacing * (bRef ? FMath::Max(0.05f, RefSproutSpacing) : 1.f) * FMath::Max(0.1f, Ramp) * Rng.FRandRange(0.55f, 1.45f);
 		}
 	}
 
@@ -478,7 +608,13 @@ void ASproutRollDirector::BuildPlan()
 		const float R0 = FMath::Max(Cut2Time, RainStart);
 		const float L1 = WhiteFadeStart - 0.2f;
 		const float SStop = RollDistance(WhiteFadeStart);
-		for (int32 I = 0; I < RainCount; ++I)
+		// FeatherFlutter (2026-12-13): its own rain, from the start, laid out round the camera in use (and no pieces held
+		// in front of the lens); the original rain below is then skipped
+		const bool bFlutterRain = EffectiveFallMode() == ESproutRollFallMode::FeatherFlutter;
+		// (no rain at all: neither rain; the one that falls past the lens into the white stays)
+		const bool bNoRain = EffectiveFallMode() == ESproutRollFallMode::None;
+		if (bFlutterRain) BuildFlutterRain(SkyPool);
+		for (int32 I = 0; I < ((bFlutterRain || bNoRain) ? 0 : RainCount); ++I)
 		{
 			FSproutRollPiece P;
 			const bool bFarOne = (I % 3) == 2;                  // every third one far off, and bigger
@@ -504,7 +640,7 @@ void ASproutRollDirector::BuildPlan()
 				{
 					FVector CL, CF;
 					FQuat CQ;
-					CameraPose(Tc, CL, CQ, CF);
+					CameraPoseOriginal(Tc, CL, CQ, CF);
 					Room = FMath::Min(Room, FVector2D::Distance(FVector2D(CL.X, CL.Y), Cand) - 380.f);
 				}
 				for (float S = SLand - 150.f; S < SStop; S += 20.f)
@@ -572,7 +708,9 @@ void ASproutRollDirector::BuildPlan()
 		Pieces.Add(X);
 
 		// a few drift down close in front of the lens, out of focus, off to the sides of the Earth
-		for (int32 I = 0; I < NearCount; ++I)
+		// (14 Reference moves in to the Earth then: the ones in front of the lens would pass through it)
+		const bool bRefNoNear = IsRefCam() && RefCloseUpLead > 0.f;
+		for (int32 I = 0; I < ((bFlutterRain || bNoRain || bRefNoNear) ? 0 : NearCount); ++I)
 		{
 			const float T0 = FMath::Max(Cut2Time + 0.6f, RainStart) + 2.3f, T1 = FMath::Max(T0 + 1.f, CrossTime - 1.2f);     // whole pass after RainStart
 			const float Mid = FMath::Lerp(T0, T1, (I + Rng.FRandRange(0.2f, 0.8f)) / FMath::Max(1, NearCount));
@@ -629,11 +767,11 @@ void ASproutRollDirector::BuildPlan()
 			FillEdge = FMath::Max(FillEdge, BandHalf + 20.f + 0.35f * FMath::Min(2.f * SproutScale * Probe.Size, FMath::Max(SproutScale * Probe.Size, FillMaxSize)));
 		}
 		int32 Added = 0;
-		for (float Tc = FMath::Max(RollStart + 0.8f, FillStart + 0.3f); Tc < WhiteFadeStart - 0.8f && Added < FillMax && Pool.Num() > 0; Tc += 0.4f)
+		for (float Tc = FMath::Max(RollStartInUse() + 0.8f, FillStart + 0.3f); Tc < WhiteFadeStart - 0.8f && Added < FillMax && Pool.Num() > 0; Tc += 0.4f)
 		{
 			FVector L, F;
 			FQuat Q;
-			CameraPose(Tc, L, Q, F);
+			CameraPoseOriginal(Tc, L, Q, F);
 			const FVector Fw = Q.GetForwardVector(), Rt = Q.GetRightVector(), Up = Q.GetUpVector();
 			// what is on screen now: the Earth, the sprouts that are up, the rain still there
 			bool Full[GX][GY] = {};
@@ -657,7 +795,7 @@ void ASproutRollDirector::BuildPlan()
 			{
 				if (O.Role == ESproutRollRole::Sprout && O.Birth + 0.4f < Tc) Mark(O.Foot + FVector(0.f, 0.f, 0.5f * O.Height), 0.6f * O.Size);
 				else if (O.Role == ESproutRollRole::Rain && O.Birth < Tc && Tc < O.Burst + 0.3f)
-					Mark(O.Foot + FVector(0.f, 0.f, 0.5f * O.Height + RainHeight(O.FallSpeed, FMath::Max(0.f, O.Land - Tc))), 0.6f * O.Size);
+					Mark(O.bFlutter ? RainCenterAt(O, Tc) : O.Foot + FVector(0.f, 0.f, 0.5f * O.Height + RainHeight(O.FallSpeed, FMath::Max(0.f, O.Land - Tc))), 0.6f * O.Size);
 			}
 			int32 HereAdded = 0;
 			for (int32 Cy = GY - 1; Cy >= 1 && HereAdded < 3 && Added < FillMax; --Cy)       // from the bottom; never the top row
@@ -670,7 +808,7 @@ void ASproutRollDirector::BuildPlan()
 					const float K = (GroundZ - L.Z) / Dir.Z;
 					FVector G = L + Dir * K;
 					if (FVector::Dist(G, L) < 300.f || FVector::Dist(G, L) > 2600.f) continue;
-					const float Born = FMath::Max(FMath::Max(RollStart + 0.3f, FillStart - 0.3f), Tc - Rng.FRandRange(0.5f, 1.3f));
+					const float Born = FMath::Max(FMath::Max(RollStartInUse() + 0.3f, FillStart - 0.3f), Tc - Rng.FRandRange(0.5f, 1.3f));
 					// near the rainbow band (user, draft 10): the spot moves to the band's edge, on the stretch of band that is
 					// on screen nearest this white cell (and on the same side of the band)
 					if (FillBandReach > 0.f)
@@ -749,7 +887,7 @@ void ASproutRollDirector::BuildPlan()
 					{
 						FVector CL, CF;
 						FQuat CQ;
-						CameraPose(Tl, CL, CQ, CF);
+						CameraPoseOriginal(Tl, CL, CQ, CF);
 						if (FVector::Dist(CL, FVector(XY.X, XY.Y, GroundZ + 0.5f * P.Height)) < 260.f + 0.6f * P.Size) bOk = false;
 					}
 					// nor where a piece drifting down in front of the lens would pass through it
@@ -770,7 +908,8 @@ void ASproutRollDirector::BuildPlan()
 					{
 						if (!bOk) break;
 						if (O.Role != ESproutRollRole::Sprout && O.Role != ESproutRollRole::Rain) continue;
-						if (FVector2D::Distance(FVector2D(O.Foot.X, O.Foot.Y), XY) < 0.5f * (P.Size + O.Size) + 15.f) bOk = false;
+						const float Sway = O.bFlutter ? 1.45f * O.Flutter.AmpA + 1.35f * O.Flutter.AmpB : 0.f;     // (FeatherFlutter: room for its sway)
+						if (FVector2D::Distance(FVector2D(O.Foot.X, O.Foot.Y), XY) < 0.5f * (P.Size + O.Size) + 15.f + Sway) bOk = false;
 					}
 					if (!bOk) continue;
 					P.Role = ESproutRollRole::Sprout;
@@ -779,6 +918,7 @@ void ASproutRollDirector::BuildPlan()
 					P.BaseRot = FQuat(FVector::UpVector, Rng.FRandRange(0.f, 2.f * PI)) * P.BaseRot;
 					const float Az = Rng.FRandRange(0.f, 2.f * PI);
 					P.TiltAxis = FVector(FMath::Cos(Az), FMath::Sin(Az), 0.f);
+					P.bFill = true;
 					Pieces.Add(P);
 					Full[Cx][Cy] = true;
 					Full[MCx][MCy] = true;
@@ -822,7 +962,10 @@ void ASproutRollDirector::BuildPlan()
 		Pieces.Add(P);
 	}
 
+	BuildRefForeground();          // (14 Reference only: beside its way, for parallax; the camera's own way never avoids them)
 	CreateComponents();
+	ArcSideCache.Reset();          // (found again with every piece: during the plan the fill sprouts were not there yet)
+	ArcExitCache.Reset();
 	bPlanBuilt = true;
 }
 
@@ -1023,7 +1166,19 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 	{
 		if (bMain) return false;
 		float G;
-		if (Tau < 0.3f) G = 1.15f * SRM::EaseOutCubic(Tau / 0.3f);
+		const float Pop = IsRefCam() ? FMath::Max(0.f, RefPopStrength) : 0.f;
+		if (Pop > 0.f)
+		{
+			// 14 Reference: "pon" - shoots out past its size in 0.2 s, then a springy wobble back
+			const float Sw = 0.28f * Pop;
+			if (Tau < 0.2f) G = (1.f + Sw) * SRM::EaseOutCubic(Tau / 0.2f);
+			else
+			{
+				const float S = Tau - 0.2f;
+				G = 1.f + Sw * FMath::Exp(-3.2f * S) * FMath::Cos(2.f * PI * 2.2f * S);
+			}
+		}
+		else if (Tau < 0.3f) G = 1.15f * SRM::EaseOutCubic(Tau / 0.3f);
 		else
 		{
 			const float S = Tau - 0.3f;
@@ -1042,6 +1197,33 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 	{
 		if (bMain) return false;
 		// Squeezes up out of the (invisible) floor: grows from its foot, stretched and wriggling, then a springy settle.
+		const float Pop = IsRefCam() ? FMath::Max(0.f, RefPopStrength) : 0.f;
+		if (Pop > 0.f)
+		{
+			// 14 Reference: pops up out of the floor ("pon"), stretched as it shoots up, then a springy, squashy settle
+			const float D = FMath::Max(0.08f, RefSproutPopSeconds);
+			const float Sw = 0.3f * Pop;
+			float G, Q;
+			if (Tau < D)
+			{
+				const float E = Tau / D;
+				G = (1.f + Sw) * SRM::EaseOutCubic(E);
+				Q = 0.3f * Pop * FMath::Sin(PI * E);
+			}
+			else
+			{
+				const float S = Tau - D;
+				const float Env = FMath::Exp(-3.f * S);
+				G = 1.f + Sw * Env * FMath::Cos(2.f * PI * 2.f * S);
+				Q = -0.25f * Pop * Env * FMath::Sin(2.f * PI * 2.f * S);
+			}
+			if (G < 1e-3f) return false;
+			Out = FTransform(P.BaseRot, P.Foot, P.BaseScale * SRM::Squash(G, Q));
+			OutBloom = SRM::Smooth(0.2f * D, 0.2f * D + BudOpenSeconds, Tau);
+			OutJellyTime = Tau;
+			OutJellyAmp = 0.04f + SproutJelly * FMath::Exp(-1.6f * Tau);
+			return true;
+		}
 		const float D = FMath::Max(0.1f, EmergeSeconds);
 		const float E = Tau / D;
 		float G, Q, Tilt = 0.f;
@@ -1070,6 +1252,7 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 	case ESproutRollRole::Rain:
 	{
 		if (bMain) return false;
+		if (P.bFlutter) return FlutterPose(P, T, Out, OutJellyTime, OutJellyAmp);
 		const float G = 1.08f * SRM::EaseOutCubic(Tau / 0.45f) - 0.08f * SRM::Smooth(0.45f, 0.8f, Tau);
 		if (G < 1e-3f) return false;
 		const FVector HalfUp = P.BaseRot.RotateVector(P.BaseScale * (P.LocalCenter - P.LocalBottom));
@@ -1113,7 +1296,8 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 		CameraPose(T, L, Q, F);
 		const UCineCameraComponent* Cam = OverlayCamera ? OverlayCamera->GetCineCameraComponent() : nullptr;
 		const float SensorH = Cam ? Cam->Filmback.SensorHeight : 42.67f, SensorW = Cam ? Cam->Filmback.SensorWidth : 24.f;
-		const float HalfV = P.Depth * 0.5f * SensorH / 30.f, HalfH = P.Depth * 0.5f * SensorW / 30.f;
+		const float LensF = ActiveFocal(T);
+		const float HalfV = P.Depth * 0.5f * SensorH / LensF, HalfH = P.Depth * 0.5f * SensorW / LensF;
 		const float Edge = HalfV + 0.7f * P.Size;
 		const float Y = FMath::Lerp(Edge, -Edge, U);
 		const float X = P.Lateral * HalfH + P.SwayAmp.X * FMath::Sin(2.f * PI * (0.35f * T + P.Phase));
@@ -1134,7 +1318,8 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 		CameraPose(T, L, Q, F);
 		const UCineCameraComponent* Cam = OverlayCamera ? OverlayCamera->GetCineCameraComponent() : nullptr;
 		const float SensorH = Cam ? Cam->Filmback.SensorHeight : 42.67f, SensorW = Cam ? Cam->Filmback.SensorWidth : 24.f;
-		const float HalfV = CrossDistance * 0.5f * SensorH / 30.f, HalfH = CrossDistance * 0.5f * SensorW / 30.f;
+		const float LensF = ActiveFocal(T);
+		const float HalfV = CrossDistance * 0.5f * SensorH / LensF, HalfH = CrossDistance * 0.5f * SensorW / LensF;
 		const float Edge = HalfV + 0.6f * P.Size;
 		const float Y = FMath::Lerp(Edge, -Edge, FMath::Pow(U, 1.12f));
 		const FVector Center = L + Q.GetForwardVector() * CrossDistance + Q.GetUpVector() * Y + Q.GetRightVector() * (0.12f * HalfH);
@@ -1150,16 +1335,18 @@ bool ASproutRollDirector::PiecePose(const FSproutRollPiece& P, float T, FTransfo
 
 void ASproutRollDirector::Evaluate(float T)
 {
-	if (!bPlanBuilt) BuildPlan();
+	EnsurePlan();
 	T = FMath::Clamp(T, 0.f, TotalDuration);
 	LastEvaluated = T;
+	LastEvalPresetKey = CameraPresetKey;
+	const bool bHideFill = CamHidesFill();
 	for (const FSproutRollPiece& P : Pieces)
 	{
 		UStaticMeshComponent* C = PieceComps.IsValidIndex(P.Comp) ? PieceComps[P.Comp].Get() : nullptr;
 		if (!IsValid(C)) { bPlanBuilt = false; continue; }
 		FTransform X;
 		float JT = -1.f, JA = 0.f, BO = 1.f;
-		if (!PiecePose(P, T, X, JT, JA, BO))
+		if ((P.bFill && bHideFill) || !PiecePose(P, T, X, JT, JA, BO))
 		{
 			// waiting (or done): tiny and out of sight, still "visible" so nothing has to compile when it appears
 			C->SetWorldTransform(FTransform(FQuat::Identity, P.Foot - FVector(0.f, 0.f, 200.f), FVector(SRM::Dormant)));
@@ -1287,7 +1474,7 @@ void ASproutRollDirector::EvaluateTrail(float T)
 
 // ====================================================================== camera
 
-void ASproutRollDirector::CameraPose(float T, FVector& OutLoc, FQuat& OutRot, FVector& OutFocus) const
+void ASproutRollDirector::CameraPoseOriginal(float T, FVector& OutLoc, FQuat& OutRot, FVector& OutFocus) const
 {
 	auto LookFrom = [](const FVector& Loc, const FVector& At) { return FRotationMatrix::MakeFromXZ(At - Loc, FVector::UpVector).ToQuat(); };
 	if (T >= PosterCutTime)
@@ -1329,23 +1516,41 @@ void ASproutRollDirector::CameraPose(float T, FVector& OutLoc, FQuat& OutRot, FV
 	OutFocus = Ec;
 }
 
+FSproutCamPose ASproutRollDirector::CamOriginal(float T) const
+{
+	FSproutCamPose P;
+	FQuat Q;
+	CameraPoseOriginal(T, P.Loc, Q, P.Focus);
+	// the point it looks at, along its own view line (so a blend can move the place and the aim apart)
+	P.Aim = P.Loc + Q.GetForwardVector() * FMath::Max(100.f, FVector::Dist(P.Loc, P.Focus));
+	P.Focal = T >= PosterCutTime ? PosterFocal : 30.f;
+	P.Aperture = CamOriginalAperture(T);
+	P.YawHint = Q.Rotator().Yaw;
+	return P;
+}
+
 void ASproutRollDirector::GetCameraPoseAt(float Seconds, FVector& OutLocation, FRotator& OutRotation)
 {
-	if (!bPlanBuilt) BuildPlan();
+	EnsurePlan();
 	FQuat Q; FVector F;
 	CameraPose(FMath::Clamp(Seconds, 0.f, TotalDuration), OutLocation, Q, F);
 	OutRotation = Q.Rotator();
 }
 
+float ASproutRollDirector::CamOriginalAperture(float T) const
+{
+	return FMath::Lerp(4.f, 3.5f, SRM::Smooth(FollowStart, Cut2Time, T));
+}
+
 void ASproutRollDirector::GetFocusAt(float Seconds, float& OutDistance, float& OutAperture)
 {
-	if (!bPlanBuilt) BuildPlan();
+	EnsurePlan();
 	const float T = FMath::Clamp(Seconds, 0.f, TotalDuration);
-	FVector L; FQuat Q; FVector F;
-	CameraPose(T, L, Q, F);
-	OutDistance = FMath::Max(20.f, FVector::DotProduct(F - L, Q.GetForwardVector()));
+	const FSproutCamPose P = CamFinal(T);
+	const FQuat Q = CamRotation(P);
+	OutDistance = FMath::Max(20.f, FVector::DotProduct(P.Focus - P.Loc, Q.GetForwardVector()));
 	if (T >= PosterCutTime) { OutAperture = 8.f; return; }
-	OutAperture = FMath::Lerp(4.f, 3.5f, SRM::Smooth(FollowStart, Cut2Time, T));
+	OutAperture = P.Aperture;
 	// pull focus onto the object falling past the lens
 	OutDistance = FMath::Lerp(OutDistance, CrossDistance, SRM::Smooth(CrossTime - 0.05f, CrossTime + 0.25f, T));
 }
@@ -1353,7 +1558,7 @@ void ASproutRollDirector::GetFocusAt(float Seconds, float& OutDistance, float& O
 void ASproutRollDirector::GetLensAt(float Seconds, float& OutFocal, float& OutSensorOffset)
 {
 	const bool bPoster = Seconds >= PosterCutTime;
-	OutFocal = bPoster ? PosterFocal : 30.f;
+	OutFocal = bPoster ? PosterFocal : ActiveFocal(FMath::Clamp(Seconds, 0.f, TotalDuration));
 	OutSensorOffset = bPoster ? PosterSensorOffset : 0.f;
 }
 
@@ -1420,7 +1625,7 @@ void ASproutRollDirector::EvaluateOverlay(float T)
 		if (bShow)
 		{
 			const float Dw = CrossDistance + 70.f;
-			const float HalfV = CrossDistance * 0.5f * Cam->Filmback.SensorHeight / 30.f;    // as the falling object's path
+			const float HalfV = CrossDistance * 0.5f * Cam->Filmback.SensorHeight / ActiveFocal(T);    // as the falling object's path
 			const float Edge = HalfV + 0.6f * CrossSize;
 			const float Y = FMath::Lerp(Edge, -Edge, FMath::Pow(FMath::Min(U, 1.f), 1.12f)) * Dw / CrossDistance;
 			float W, Hh, Mid;
@@ -1552,10 +1757,10 @@ void ASproutRollDirector::ApplyColorGrade()
 
 TMap<FString, float> ASproutRollDirector::GetKeyEventTimes()
 {
-	if (!bPlanBuilt) BuildPlan();
+	EnsurePlan();
 	TMap<FString, float> Out;
 	Out.Add(TEXT("1 Earth pop"), EarthPopTime);
-	Out.Add(TEXT("Roll"), RollStart);
+	Out.Add(TEXT("Roll"), RollStartInUse());
 	Out.Add(TEXT("Follow"), FollowStart);
 	Out.Add(TEXT("Cross"), CrossTime);
 	Out.Add(TEXT("White"), WhiteFadeStart);
@@ -1566,7 +1771,7 @@ TMap<FString, float> ASproutRollDirector::GetKeyEventTimes()
 
 FString ASproutRollDirector::DumpPlan()
 {
-	if (!bPlanBuilt) BuildPlan();
+	EnsurePlan();
 	int32 Counts[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 	for (const FSproutRollPiece& P : Pieces) ++Counts[(int32)P.Role];
 	int32 Laid = 0;
@@ -1581,4 +1786,283 @@ FString ASproutRollDirector::DumpPlan()
 		S += FString::Printf(TEXT("%s %s foot (%.0f, %.0f, %.0f) size %.0f birth %.2f land %.2f\n"), Names[(int32)P.Role],
 			P.Mesh ? *P.Mesh->GetName() : TEXT("-"), P.Foot.X, P.Foot.Y, P.Foot.Z, P.Size, P.Birth, P.Land < 1e8f ? P.Land : -1.f);
 	return S;
+}
+
+// ====================================================================== 14 Reference: things right past the lens
+
+void ASproutRollDirector::BuildRefForeground()
+{
+	if (!IsRefCam()) return;
+	const FSproutArcCamSettings& A = ArcSettings();
+	const int32 Count = FMath::Clamp(A.ForegroundCount, 0, 30);
+	const int32 PassN = IsFlyCam() ? FMath::Clamp(A.PassByCount, 0, 30) : 0;      // (15 Flythrough: beside the lens as it surges)
+	if (Count == 0 && PassN == 0) return;
+	// the sprouts' meshes (as beside the band: not pale, not huge)
+	TArray<int32> Pool;
+	for (int32 I = 0; I < PosterItems.Num(); ++I)
+	{
+		const FSproutRollItem& It = PosterItems[I];
+		if (!It.Mesh || PaleMeshes.Contains(It.Mesh)) continue;
+		FSproutRollPiece Probe;
+		SproutRollInitPiece(Probe, It);
+		if (Probe.Size <= 150.f) Pool.Add(I);
+	}
+	if (Pool.Num() == 0) return;
+	FRandomStream Rng(RandomSeed + 7919);
+
+	// the camera in use every 0.05 s (its way does not depend on these pieces: FindSide skips them)
+	ArcSideCache.Reset();
+	ArcExitCache.Reset();
+	constexpr float Dt = 0.05f;
+	const float TEnd = WhiteFadeStart;
+	const int32 NC = FMath::CeilToInt(TEnd / Dt) + 1;
+	TArray<FVector> CL;
+	TArray<FQuat> CQ;
+	TArray<float> CF;
+	{
+		TGuardValue<bool> Real(bPlanningCamera, false);
+		for (int32 K = 0; K < NC; ++K)
+		{
+			FVector L, Fo;
+			FQuat Q;
+			CameraPose(K * Dt, L, Q, Fo);
+			CL.Add(L);
+			CQ.Add(Q);
+			CF.Add(ActiveFocal(K * Dt));
+		}
+	}
+	const UCineCameraComponent* Cine = OverlayCamera ? OverlayCamera->GetCineCameraComponent() : nullptr;
+	const float SensorW = Cine ? Cine->Filmback.SensorWidth : 24.f, SensorH = Cine ? Cine->Filmback.SensorHeight : 42.67f;
+	auto OnScreen = [&](int32 K, const FVector& P, float Margin)
+	{
+		const FVector V = P - CL[K];
+		const FVector F = CQ[K].GetForwardVector();
+		const float X = FVector::DotProduct(V, F);
+		if (X < 30.f) return false;
+		const float U = FVector::DotProduct(V, CQ[K].GetRightVector()) / X / (0.5f * SensorW / CF[K]);
+		const float W = FVector::DotProduct(V, CQ[K].GetUpVector()) / X / (0.5f * SensorH / CF[K]);
+		return FMath::Abs(U) < Margin && FMath::Abs(W) < Margin;
+	};
+	auto Tangent = [&](int32 K, const FVector& P, FVector2D& Out)
+	{
+		const FVector V = P - CL[K];
+		const float X = FVector::DotProduct(V, CQ[K].GetForwardVector());
+		if (X < 30.f) return false;
+		Out = FVector2D(FVector::DotProduct(V, CQ[K].GetRightVector()), FVector::DotProduct(V, CQ[K].GetUpVector())) / X;
+		return true;
+	};
+	const float Tab = ArcPassTime();
+	const float W0 = Tab - 0.3f, W1 = FMath::Min(FMath::Min(RefHandoffTime(), TEnd - 1.f), Tab + 5.f);
+	const float SStop = RollDistance(TEnd);
+	const bool bHideFill = CamHidesFill();
+	int32 Made = 0;
+	int32 NoGround = 0, NearCam = 0, OnWay = 0, Crowded = 0, Covers = 0;
+	for (int32 I = 0; I < Count; ++I)
+	{
+		// the moment it is in the picture: spread over the turn and the chase
+		const float Tk = FMath::Lerp(W0, W1, (I + Rng.FRandRange(0.2f, 0.8f)) / Count);
+		const int32 Kk = FMath::Clamp(FMath::RoundToInt(Tk / Dt), 0, NC - 1);
+		const float HalfW = 0.5f * SensorW / CF[Kk], HalfH = 0.5f * SensorH / CF[Kk];
+		// mostly on the side of the picture away from the Earth (its way is on the Earth's side)
+		FVector2D Pe0;
+		const float Away = Tangent(Kk, EarthCenterAt(Kk * Dt, false), Pe0) ? (Pe0.X > 0.f ? -1.f : 1.f) : 1.f;
+		for (int32 Try = 0; Try < 150; ++Try)
+		{
+			// a place on the ground seen low in the picture, toward a side, at that moment
+			const float Su = (Rng.FRand() < 0.8f ? Away : -Away) * Rng.FRandRange(0.2f, 0.95f), Sw = Rng.FRandRange(-0.95f, -0.2f);
+			const FVector Ray = (CQ[Kk].GetForwardVector() + CQ[Kk].GetRightVector() * (Su * HalfW) + CQ[Kk].GetUpVector() * (Sw * HalfH)).GetSafeNormal();
+			if (Ray.Z > -0.05f) { ++NoGround; continue; }
+			const FVector Hit = CL[Kk] + Ray * ((GroundZ - CL[Kk].Z) / Ray.Z);
+			const float D = FVector2D::Distance(FVector2D(Hit), FVector2D(CL[Kk]));
+			if (D < A.ForegroundRange.X || D > FMath::Max(A.ForegroundRange.X, A.ForegroundRange.Y)) { ++NoGround; continue; }
+			FSproutRollPiece P;
+			SproutRollInitPiece(P, PosterItems[Pool[Rng.RandHelper(Pool.Num())]]);
+			// (as small as the band's sprouts now are: RefSproutSize, user 2026-12-13)
+			const float Target = Rng.FRandRange(A.ForegroundRange.Z, FMath::Max(A.ForegroundRange.Z, A.ForegroundRange.W)) * FMath::Max(0.05f, RefSproutSize);
+			const float Kc = Target / FMath::Max(1.f, P.Size);
+			P.BaseScale *= Kc;
+			P.Height *= Kc;
+			P.Size = Target;
+			const FVector2D XY(Hit.X, Hit.Y);
+			const FVector Mid(XY.X, XY.Y, GroundZ + 0.5f * P.Height);
+			// never in the camera's way (it would push the camera), never on the Earth's way, room from the others
+			bool bOk = true;
+			const float NeedCam = 0.55f * P.Size + 80.f;
+			for (int32 K = 0; K < NC && bOk; ++K) if (FVector::Dist(CL[K], Mid) < NeedCam) bOk = false;
+			if (!bOk) { ++NearCam; continue; }
+			// it grows in before it first shows: the way the Earth has already gone by then only needs it off the trail
+			int32 First = -1;
+			for (int32 K = 0; K < NC && First < 0; ++K) if (OnScreen(K, Mid, 1.1f)) First = K;
+			if (First < 0) { ++NoGround; continue; }
+			const float Birth = First * Dt - FMath::Max(0.3f, EmergeSeconds) - 0.4f;
+			const float SBorn = RollDistance(FMath::Max(0.f, Birth - 0.5f));
+			for (float S = 0.f; S < SStop && bOk; S += 25.f)
+			{
+				FVector2D Q;
+				float Yw;
+				FQuat Rq;
+				PathAt(S, Q, Yw, Rq);
+				const float Need = (S >= SBorn ? 1.05f * EarthRadius + 15.f : 0.9f * EarthRadius) + 0.5f * P.Size;
+				if (FVector2D::Distance(Q, XY) < Need) bOk = false;
+			}
+			if (!bOk) { ++OnWay; continue; }
+			for (const FSproutRollPiece& O : Pieces)
+			{
+				if (!bOk) break;
+				if (O.Role != ESproutRollRole::Sprout && O.Role != ESproutRollRole::Rain) continue;
+				if (O.Role == ESproutRollRole::Sprout && O.bFill && bHideFill) continue;
+				if (O.Role == ESproutRollRole::Rain && O.Burst + 0.5f < Birth) continue;      // (popped before this one grows)
+				const float Sway = O.bFlutter ? 1.45f * O.Flutter.AmpA + 1.35f * O.Flutter.AmpB : 0.f;
+				if (FVector2D::Distance(FVector2D(O.Foot.X, O.Foot.Y), XY) < 0.5f * (P.Size + O.Size) + 15.f + Sway) bOk = false;
+			}
+			// nor where a piece drifting down in front of the lens would pass through it (only with the original fall)
+			{
+				TGuardValue<bool> Real(bPlanningCamera, false);
+				for (const FSproutRollPiece& O : Pieces)
+				{
+					if (!bOk) break;
+					if (O.Role != ESproutRollRole::Near || O.Land < Birth) continue;
+					for (float Tl = FMath::Max(Birth, O.Birth); Tl <= O.Land && bOk; Tl += 0.1f)
+					{
+						FTransform NX;
+						float J1, J2, J3;
+						if (!PiecePose(O, Tl, NX, J1, J2, J3)) continue;
+						if (FVector::Dist(NX.TransformPosition(O.LocalCenter), Mid) < 0.5f * (P.Size + O.Size) + 20.f) bOk = false;
+					}
+				}
+			}
+			if (!bOk) { ++Crowded; continue; }
+			// never in front of the Earth's middle
+			for (int32 K = First; K < NC && bOk; ++K)
+			{
+				if (!OnScreen(K, Mid, 1.1f)) continue;
+				const FVector Ek = EarthCenterAt(K * Dt, false);
+				FVector2D Po, Pe;
+				if (FVector::Dist(CL[K], Mid) < FVector::Dist(CL[K], Ek) && Tangent(K, Mid, Po) && Tangent(K, Ek, Pe)
+					&& FVector2D::Distance(Po, Pe) < 0.65f * P.Size / FMath::Max(30.f, FVector::Dist(CL[K], Mid)) + 0.5f * EarthRadius / FMath::Max(30.f, FVector::Dist(CL[K], Ek)))
+					bOk = false;
+			}
+			if (!bOk) { ++Covers; continue; }
+			P.Role = ESproutRollRole::Sprout;
+			P.bForeground = true;
+			P.Phase = Rng.FRand();
+			P.Foot = FVector(XY.X, XY.Y, GroundZ + FMath::Clamp(P.Foot.Z - GroundZ, -40.f, 10.f));
+			P.BaseRot = FQuat(FVector::UpVector, Rng.FRandRange(0.f, 2.f * PI)) * P.BaseRot;
+			const float Az = Rng.FRandRange(0.f, 2.f * PI);
+			P.TiltAxis = FVector(FMath::Cos(Az), FMath::Sin(Az), 0.f);
+			P.Birth = Birth;
+			Pieces.Add(P);
+			++Made;
+			break;
+		}
+	}
+	// ---- 15 Flythrough: low things right beside the lens while it surges, both sides (the lens rushes past them)
+	int32 PassMade = 0;
+	if (PassN > 0)
+	{
+		float S0, S1;
+		FlySurgeWindow(S0, S1);
+		FRandomStream Rp(RandomSeed + 104729);
+		for (int32 I = 0; I < PassN; ++I)
+		{
+			for (int32 Try = 0; Try < 80; ++Try)
+			{
+				// when the lens passes it, and the side (alternating; the other side when this one has no room)
+				const float Tp = FMath::Lerp(S0, S1, (I + Rp.FRandRange(0.15f, 0.85f)) / PassN);
+				const int32 Kp = FMath::Clamp(FMath::RoundToInt(Tp / Dt), 1, NC - 2);
+				FVector2D Vh(CL[Kp + 1] - CL[Kp - 1]);
+				if (Vh.Size() < 1.f) Vh = FVector2D(CQ[Kp].GetForwardVector());
+				Vh.Normalize();
+				const FVector2D Rt(-Vh.Y, Vh.X);
+				const float Sd = ((I + Try) % 2) ? 1.f : -1.f;
+				FSproutRollPiece P;
+				SproutRollInitPiece(P, PosterItems[Pool[Rp.RandHelper(Pool.Num())]]);
+				const float Target = Rp.FRandRange(A.PassBySize.X, FMath::Max(A.PassBySize.X, A.PassBySize.Y));
+				const float Kc = Target / FMath::Max(1.f, P.Size);
+				P.BaseScale *= Kc;
+				P.Height *= Kc;
+				P.Size = Target;
+				const float Lat = Rp.FRandRange(A.PassByLateral.X, FMath::Max(A.PassByLateral.X, A.PassByLateral.Y)) + 0.3f * Target;
+				const FVector2D XY = FVector2D(CL[Kp]) + Rt * (Sd * Lat) + Vh * Rp.FRandRange(-40.f, 40.f);
+				const FVector Mid(XY.X, XY.Y, GroundZ + 0.5f * P.Height);
+				bool bOk = true;
+				const float NeedCam = 0.55f * P.Size + 80.f;
+				for (int32 K = 0; K < NC && bOk; ++K) if (FVector::Dist(CL[K], Mid) < NeedCam) bOk = false;
+				if (!bOk) { ++NearCam; continue; }
+				int32 First = -1;
+				for (int32 K = 0; K < NC && First < 0; ++K) if (OnScreen(K, Mid, 1.1f)) First = K;
+				if (First < 0) { ++NoGround; continue; }
+				// born before it shows, or (where the Earth rolls by first) it pops up once the ball has cleared the spot,
+				// even in view: it only has to be full grown well before the lens reaches it
+				float Birth = First * Dt - FMath::Max(0.3f, EmergeSeconds) - 0.4f;
+				{
+					float SLast = -1.f;
+					const float NeedE = 1.05f * EarthRadius + 15.f + 0.5f * P.Size;
+					for (float S = 0.f; S < SStop; S += 25.f)
+					{
+						FVector2D Q;
+						float Yw;
+						FQuat Rq;
+						PathAt(S, Q, Yw, Rq);
+						if (FVector2D::Distance(Q, XY) < NeedE) SLast = S;
+					}
+					if (SLast >= 0.f) Birth = FMath::Max(Birth, TimeAtDistance(SLast + 25.f) + 0.1f);
+					if (Birth > Tp - FMath::Max(0.3f, RefSproutPopSeconds) - 0.5f) bOk = false;
+				}
+				if (!bOk) { ++OnWay; continue; }
+				for (const FSproutRollPiece& O : Pieces)
+				{
+					if (!bOk) break;
+					if (O.Role != ESproutRollRole::Sprout && O.Role != ESproutRollRole::Rain) continue;
+					if (O.Role == ESproutRollRole::Sprout && O.bFill && bHideFill) continue;
+					if (O.Role == ESproutRollRole::Rain && O.Burst + 0.5f < Birth) continue;
+					const float Sway = O.bFlutter ? 1.45f * O.Flutter.AmpA + 1.35f * O.Flutter.AmpB : 0.f;
+					if (FVector2D::Distance(FVector2D(O.Foot.X, O.Foot.Y), XY) < 0.5f * (P.Size + O.Size) + 15.f + Sway) bOk = false;
+				}
+				// nor where a piece drifting down in front of the lens would pass through it (only with the original fall)
+				{
+					TGuardValue<bool> Real(bPlanningCamera, false);
+					for (const FSproutRollPiece& O : Pieces)
+					{
+						if (!bOk) break;
+						if (O.Role != ESproutRollRole::Near || O.Land < Birth) continue;
+						for (float Tl = FMath::Max(Birth, O.Birth); Tl <= O.Land && bOk; Tl += 0.1f)
+						{
+							FTransform NX;
+							float J1, J2, J3;
+							if (!PiecePose(O, Tl, NX, J1, J2, J3)) continue;
+							if (FVector::Dist(NX.TransformPosition(O.LocalCenter), Mid) < 0.5f * (P.Size + O.Size) + 20.f) bOk = false;
+						}
+					}
+				}
+				if (!bOk) { ++Crowded; continue; }
+				for (int32 K = First; K < NC && bOk; ++K)
+				{
+					if (!OnScreen(K, Mid, 1.1f)) continue;
+					const FVector Ek = EarthCenterAt(K * Dt, false);
+					FVector2D Po, Pe;
+					if (FVector::Dist(CL[K], Mid) < FVector::Dist(CL[K], Ek) && Tangent(K, Mid, Po) && Tangent(K, Ek, Pe)
+						&& FVector2D::Distance(Po, Pe) < 0.65f * P.Size / FMath::Max(30.f, FVector::Dist(CL[K], Mid)) + 0.5f * EarthRadius / FMath::Max(30.f, FVector::Dist(CL[K], Ek)))
+						bOk = false;
+				}
+				if (!bOk) { ++Covers; continue; }
+				P.Role = ESproutRollRole::Sprout;
+				P.bForeground = true;
+				P.Phase = Rp.FRand();
+				P.Foot = FVector(XY.X, XY.Y, GroundZ + FMath::Clamp(P.Foot.Z - GroundZ, -40.f, 10.f));
+				P.BaseRot = FQuat(FVector::UpVector, Rp.FRandRange(0.f, 2.f * PI)) * P.BaseRot;
+				const float Az = Rp.FRandRange(0.f, 2.f * PI);
+				P.TiltAxis = FVector(FMath::Cos(Az), FMath::Sin(Az), 0.f);
+				P.Birth = Birth;
+				Pieces.Add(P);
+				++PassMade;
+				break;
+			}
+		}
+		UE_LOG(LogTemp, Log, TEXT("SPROUT v5 Flythrough: %d of %d pieces right beside the lens in the surge (%.2f-%.2f s)"), PassMade, PassN, S0, S1);
+	}
+	ArcSideCache.Reset();
+	ArcExitCache.Reset();
+	UE_LOG(LogTemp, Log, TEXT("SPROUT v5 Reference: %d of %d pieces beside the camera's way (tries out: %d not on the ground, %d near the camera, %d on the Earth's way, %d crowded, %d over the Earth)"),
+		Made, Count, NoGround, NearCam, OnWay, Crowded, Covers);
 }
