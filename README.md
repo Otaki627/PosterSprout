@@ -1,5 +1,9 @@
 # PosterSprout / Poster Rain
 
+> **🎬 共有：SPROUT 最後のポスター構図の動画**  
+> [`Renders/SPROUT_v5_draft10_poster_ending.mp4`](Renders/SPROUT_v5_draft10_poster_ending.mp4)  
+> draft 10（[`Renders/SPROUT_v5_draft10_30s.mp4`](Renders/SPROUT_v5_draft10_30s.mp4)）の 23.7〜30 秒（白からポスター構図に切り替わる所から最後まで）だけを切り出したものです。コマは draft 10 と同じ（6.3 秒・189 コマ・540×960・30 fps）。draft 10 の 0:23.7 に合わせると音がそのまま合います。
+
 ポスターの床にクレイ風のオブジェクトが降ってきて歩き回る作品です。
 動画（Unreal Engine 5.6）と Web 版（three.js）の両方のデータが、このリポジトリにまとまっています。
 
