@@ -2006,14 +2006,16 @@ void ASproutRollDirector::EvaluateOverlay(float T)
 	// The title (6): comes out of the white with the poster composition (no movement).
 	if (TitlePlaneComp)
 	{
-		const bool bShow = T >= PosterCutTime && TitleTexture != nullptr;
+		const bool bShow = T >= PosterCutTime + TitleDelay && TitleTexture != nullptr;
 		if (bShow)
 		{
 			PlaceImage(TitlePlaneComp, TitleTexture, 4.5f, TitleWidth, TitleY);
 			if (TitleMID)
 			{
 				TitleMID->SetVectorParameterValue(TEXT("Tint"), FLinearColor(TitleBrightness, TitleBrightness, TitleBrightness, 1.f));
-				TitleMID->SetScalarParameterValue(TEXT("LogoOpacity"), SRM::Smooth(PosterCutTime, PosterCutTime + FMath::Max(0.01f, TitleFadeIn), T));
+				TitleMID->SetScalarParameterValue(TEXT("LogoOpacity"), SRM::Smooth(PosterCutTime + TitleDelay, PosterCutTime + TitleDelay + FMath::Max(0.01f, TitleFadeIn), T));
+				TitleMID->SetScalarParameterValue(TEXT("BehindObjects"), bTitleBehindObjects ? 1.f : 0.f);
+				TitleMID->SetScalarParameterValue(TEXT("FloorZ"), GroundZ + TitleBehindHeight);
 			}
 		}
 		if (TitlePlaneComp->IsVisible() != bShow) TitlePlaneComp->SetVisibility(bShow);

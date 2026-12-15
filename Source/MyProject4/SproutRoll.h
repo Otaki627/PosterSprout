@@ -614,6 +614,18 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|7. 白・ロゴ・タイトル", meta = (DisplayName = "タイトルの縦位置（上端が0）"))
 	float TitleY = 0.893f;
 
+	/** タイトルが出始めるのを、ポスター画面への切り替えからずらす秒数 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|7. 白・ロゴ・タイトル", meta = (DisplayName = "タイトルが出始めるまでの遅れ（秒）", ClampMin = "0"))
+	float TitleDelay = 0.f;
+
+	/** タイトルを床の上の物（地球や生き物）の後ろに置く。物が重なった所はタイトルが隠れる */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|7. 白・ロゴ・タイトル", meta = (DisplayName = "タイトルを物の後ろに置く"))
+	bool bTitleBehindObjects = false;
+
+	/** 床（床の高さ）からこの高さより上にある物の後ろにタイトルが隠れる（cm）。虹の床がタイトルを隠すときは大きくする */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|7. 白・ロゴ・タイトル", meta = (DisplayName = "物とみなす床からの高さ（cm）", EditCondition = "bTitleBehindObjects"))
+	float TitleBehindHeight = 8.f;
+
 	/** ポスターの虹の床（メインビジュアルだけ） */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SPROUT v5|7. 白・ロゴ・タイトル", meta = (DisplayName = "ポスター画面の虹の床"))
 	FSproutRollItem RainbowFloor;
