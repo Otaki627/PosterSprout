@@ -98,6 +98,13 @@ struct FSproutTransitionCard
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="フェードアウト（秒）", ClampMin="0"))
 	float FadeOut = 0.5f;
+
+	// The card's background can come first (e.g. the picture melts to white) and the artwork a little later.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="絵が出始めるまで（表示開始からの秒・0で同時）", ClampMin="0"))
+	float ArtworkDelay = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayName="絵のフェードイン（秒）", ClampMin="0"))
+	float ArtworkFadeIn = 0.f;
 };
 
 USTRUCT(BlueprintType)
@@ -775,6 +782,7 @@ private:
 	int32 EarthIndex = INDEX_NONE;
 	int32 DriftFeatureIndex = INDEX_NONE;
 	bool bPlanBuilt = false;
+	bool bTransitionCardHasArtwork = false;
 	bool bUseFlybyEndingFall = false;
 	float LastEvaluated = -1.f;
 	float LastTrailS = -1.f;

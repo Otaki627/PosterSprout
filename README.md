@@ -1,5 +1,14 @@
 # PosterSprout / Poster Rain
 
+> **🎬 Flyby 最新版（v5）：タグライン → ポスター構図 → 藝大映像研究科ロゴ**  
+> [`Renders/SPROUT_v5_Flyby_v5.mp4`](Renders/SPROUT_v5_Flyby_v5.mp4)。30 秒・900 コマ・540×960・30 fps。
+> - 21.7 秒でタグライン（「世界が芽吹く。」「遊びがはじまる！」）がぱっと出て、ふわっと消えます。
+> - 23.7 秒から最後のポスター構図。27.7 秒で白に溶け、28.2 秒から藝大映像研究科の文字ロゴがふわっと出ます。
+> - 本編は、最後のポスター構図に近い、鮮やかだけど強すぎない色味にまとめています。地球の紫〜水色はなめらかなグラデーションです。
+> - 色味は本編の監督役（SPROUT_v5_Director）の「8. 見た目」で変えられます（色数をまとめる強さ 0.6、まとめる色の数 12 など）。色をまとめる材質は `M_FlybyColorUnify` です。
+> - 最後のロゴは、最後のポスター構図の監督役（SPROUT_v5_End_Overlay）のカード（画像 `T_FlybyLogoCard`、「絵が出始めるまで」「絵のフェードイン」）で調整できます。
+> - 編集の仕方は下の v3 と同じです（`L_Sprout_v5_Drift_Flyby_v2_Full` と `MRQ_Sprout_v5_Flyby_v2_Full`）。
+
 > **🎬 Flyby 修正版（v3）：ロゴ版と文字版**  
 > [`Renders/SPROUT_v5_Flyby_v3_logo.mp4`](Renders/SPROUT_v5_Flyby_v3_logo.mp4)（紋章＋大学名）／[`Renders/SPROUT_v5_Flyby_v3_text.mp4`](Renders/SPROUT_v5_Flyby_v3_text.mp4)（「世界が芽吹く。」「遊びがはじまる！」）。30 秒・900 コマ・540×960・30 fps。2 本の違いは 21.5〜23.7 秒のカードだけです。
 >

@@ -1856,7 +1856,7 @@ void ASproutRollDirector::EvaluateTransitionCard(UCineCameraComponent* Cam, floa
 			if (Image) Aspect = float(Image->GetSizeX()) / FMath::Max(1, Image->GetSizeY());
 		}
 		if (Artwork) TransitionCardMID->SetTextureParameterValue(TEXT("Artwork"), Artwork);
-		TransitionCardMID->SetScalarParameterValue(TEXT("HasArtwork"), Artwork ? 1.f : 0.f);
+		bTransitionCardHasArtwork = Artwork != nullptr;
 		TransitionCardMID->SetScalarParameterValue(TEXT("IsTextMask"), TransitionCardText ? 1.f : 0.f);
 		TransitionCardMID->SetScalarParameterValue(TEXT("ArtworkAspect"), Aspect);
 		TransitionCardMID->SetVectorParameterValue(TEXT("Placement"), FLinearColor(TransitionCard.X, TransitionCard.Y, TransitionCard.Width));
@@ -1866,6 +1866,10 @@ void ASproutRollDirector::EvaluateTransitionCard(UCineCameraComponent* Cam, floa
 	const float In = TransitionCard.FadeIn > 0.f ? SRM::Smooth(TransitionCard.Start, TransitionCard.Start + TransitionCard.FadeIn, T) : 1.f;
 	const float Out = TransitionCard.FadeOut > 0.f ? 1.f - SRM::Smooth(End - TransitionCard.FadeOut, End, T) : 1.f;
 	TransitionCardMID->SetScalarParameterValue(TEXT("CardOpacity"), In * Out);
+	// HasArtwork also works as the artwork's own opacity (1 = as before)
+	const float ArtStart = TransitionCard.Start + TransitionCard.ArtworkDelay;
+	const float Art = TransitionCard.ArtworkFadeIn > 0.f ? SRM::Smooth(ArtStart, ArtStart + TransitionCard.ArtworkFadeIn, T) : (T >= ArtStart ? 1.f : 0.f);
+	TransitionCardMID->SetScalarParameterValue(TEXT("HasArtwork"), bTransitionCardHasArtwork ? Art : 0.f);
 	PP.AddBlendable(TransitionCardMID.Get(), 1.f);
 }
 
